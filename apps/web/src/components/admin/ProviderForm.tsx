@@ -10,6 +10,7 @@ import {
   validateProviderSetup,
   type ProviderPurpose,
 } from "@/lib/provider-catalog";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 interface ModelPick {
   id: string;
@@ -40,6 +41,7 @@ const PURPOSE_CARDS: {
 ];
 
 export function ProviderForm() {
+  const b = useBi();
   const [purpose, setPurpose] = useState<ProviderPurpose>("text");
   const [providerKey, setProviderKey] = useState("google");
   const [displayName, setDisplayName] = useState("");
@@ -190,9 +192,7 @@ export function ProviderForm() {
     <form onSubmit={onSubmit} className="grid gap-4">
       {/* 1 — what the provider is for */}
       <div>
-        <p className="font-mono-x text-[10px] tracking-[0.18em] text-ink-soft uppercase">
-          ১ · কী কাজে ব্যবহার হবে?
-        </p>
+        <p className="font-mono-x text-[10px] tracking-[0.18em] text-ink-soft uppercase">{b("১ · কী কাজে ব্যবহার হবে?", "1 · What will it be used for?")}</p>
         <div className="mt-2 grid gap-2">
           {PURPOSE_CARDS.map((c) => (
             <button
@@ -210,9 +210,7 @@ export function ProviderForm() {
                 <span aria-hidden>{c.emoji}</span>
                 {c.title}
                 {purpose === c.value && (
-                  <span className="ml-auto font-mono-x text-[9.5px] text-cat-teal">
-                    নির্বাচিত
-                  </span>
+                  <span className="ml-auto font-mono-x text-[9.5px] text-cat-teal">{b("নির্বাচিত", "Selected")}</span>
                 )}
               </p>
               <p className="mt-1 text-[11.5px] leading-snug text-ink-soft">
@@ -225,9 +223,7 @@ export function ProviderForm() {
 
       {/* 2 — provider */}
       <div>
-        <p className="font-mono-x text-[10px] tracking-[0.18em] text-ink-soft uppercase">
-          ২ · প্রোভাইডার
-        </p>
+        <p className="font-mono-x text-[10px] tracking-[0.18em] text-ink-soft uppercase">{b("২ · প্রোভাইডার", "2 · Provider")}</p>
         <select
           className={field}
           value={providerKey}
@@ -291,9 +287,7 @@ export function ProviderForm() {
             {fetching ? "··· আনা হচ্ছে" : "⚡ প্রোভাইডার থেকে তালিকা আনুন"}
           </button>
           {purpose === "image" && (
-            <span className="text-[10.5px] text-ink-soft">
-              ছবির মডেলের তালিকা সব প্রোভাইডারে থাকে না — নাম হাতে লিখলেও চলবে।
-            </span>
+            <span className="text-[10.5px] text-ink-soft">{b("ছবির মডেলের তালিকা সব প্রোভাইডারে থাকে না — নাম হাতে লিখলেও চলবে।", "Not every provider lists image models — typing the name by hand works too.")}</span>
           )}
         </div>
         {fetchError && (
@@ -304,9 +298,7 @@ export function ProviderForm() {
         {models && (
           <div className="mt-3 grid max-h-52 gap-1 overflow-y-auto border border-ink/20 bg-paper p-2">
             {models.length === 0 && (
-              <p className="p-2 text-[12px] text-ink-soft">
-                কোনো মডেল পাওয়া যায়নি।
-              </p>
+              <p className="p-2 text-[12px] text-ink-soft">{b("কোনো মডেল পাওয়া যায়নি।", "No model found.")}</p>
             )}
             {models.map((m) => (
               <button
@@ -435,10 +427,7 @@ export function ProviderForm() {
           })}
         </dl>
         {providerKey === "cloudflare" && (
-          <p className="mt-2 text-[10.5px] leading-snug text-ink-soft">
-            প্রতিটি অ্যাকাউন্টের জন্য আলাদা রো যোগ করুন — প্রতিটি অ্যাকাউন্টের নিজের
-            দৈনিক ফ্রি কোটা।
-          </p>
+          <p className="mt-2 text-[10.5px] leading-snug text-ink-soft">{b("প্রতিটি অ্যাকাউন্টের জন্য আলাদা রো যোগ করুন — প্রতিটি অ্যাকাউন্টের নিজের দৈনিক ফ্রি কোটা।", "Add a separate row per account — each account has its own daily free quota.")}</p>
         )}
       </div>
 
@@ -456,9 +445,7 @@ export function ProviderForm() {
         {showAdvanced && (
           <div className="mt-2 grid gap-2 border border-ink/15 bg-ink/[0.03] p-3">
             <label className="block">
-              <span className="text-[10.5px] font-bold uppercase tracking-wide text-ink-soft">
-                চালু নাম (ঐচ্ছিক)
-              </span>
+              <span className="text-[10.5px] font-bold uppercase tracking-wide text-ink-soft">{b("চালু নাম (ঐচ্ছিক)", "Display name (optional)")}</span>
               <input
                 className={field}
                 placeholder={meta.label}
@@ -467,9 +454,7 @@ export function ProviderForm() {
               />
             </label>
             <label className="block">
-              <span className="text-[10.5px] font-bold uppercase tracking-wide text-ink-soft">
-                অগ্রাধিকার (ছোট সংখ্যা আগে)
-              </span>
+              <span className="text-[10.5px] font-bold uppercase tracking-wide text-ink-soft">{b("অগ্রাধিকার (ছোট সংখ্যা আগে)", "Priority (lower number first)")}</span>
               <input
                 type="number"
                 className={field}
@@ -482,12 +467,10 @@ export function ProviderForm() {
                 type="checkbox"
                 checked={free}
                 onChange={(e) => setFree(e.target.checked)}
-              />
-              ফ্রি টিয়ার — সবার আগে চেষ্টা হবে
-            </label>
+              />{b("ফ্রি টিয়ার — সবার আগে চেষ্টা হবে", "Free tier — tried first")}</label>
             {purpose === "image" && providerKey === "custom" && (
               <div className="text-[11px] leading-relaxed text-ink-soft">
-                <p className="font-bold text-ink">কাস্টম ইমেজ API-এর উদাহরণ</p>
+                <p className="font-bold text-ink">{b("কাস্টম ইমেজ API-এর উদাহরণ", "Example of a custom image API")}</p>
                 <p className="mt-1">
                   Cloudflare Workers AI:{" "}
                   <code>
@@ -502,9 +485,7 @@ export function ProviderForm() {
                   · `@cf/black-forest-labs/flux-1-schnell`
                 </p>
                 <p>
-                  Together AI: <code>https://api.together.ai/v1</code> ·
-                  `black-forest-labs/FLUX.1-schnell` (বিল হয়)
-                </p>
+                  Together AI: <code>https://api.together.ai/v1</code>{b("· `black-forest-labs/FLUX.1-schnell` (বিল হয়)", "· `black-forest-labs/FLUX.1-schnell` (billed)")}</p>
               </div>
             )}
           </div>
@@ -512,16 +493,11 @@ export function ProviderForm() {
       </div>
 
       {!canImage && purpose === "image" && (
-        <p className="border border-amberx bg-amberx/10 px-3 py-2 text-[12px] font-bold text-ink">
-          ⚠ এই প্রোভাইডার ছবি তৈরি করতে পারে না — Google, OpenAI বা কাস্টম বেছে
-          নিন।
-        </p>
+        <p className="border border-amberx bg-amberx/10 px-3 py-2 text-[12px] font-bold text-ink">{b("⚠ এই প্রোভাইডার ছবি তৈরি করতে পারে না — Google, OpenAI বা কাস্টম বেছে নিন।", "⚠ This provider cannot generate images — pick Google, OpenAI or Custom.")}</p>
       )}
 
       {status === "ok" && (
-        <p className="border border-cat-teal bg-cat-teal/10 px-3 py-2 text-[12px] font-bold text-ink">
-          ✓ প্রোভাইডার যোগ হয়েছে।
-        </p>
+        <p className="border border-cat-teal bg-cat-teal/10 px-3 py-2 text-[12px] font-bold text-ink">{b("✓ প্রোভাইডার যোগ হয়েছে।", "✓ Provider added.")}</p>
       )}
       {status === "err" && (
         <p className="border border-alizarin bg-alizarin/10 px-3 py-2 text-[12px] font-bold text-ink">
@@ -529,9 +505,7 @@ export function ProviderForm() {
         </p>
       )}
       {status === "denied" && (
-        <p className="border border-alizarin bg-alizarin/10 px-3 py-2 text-[12px] font-bold text-ink">
-          অনুমতি নেই — admin প্রয়োজন।
-        </p>
+        <p className="border border-alizarin bg-alizarin/10 px-3 py-2 text-[12px] font-bold text-ink">{b("অনুমতি নেই — admin প্রয়োজন।", "No permission — admin required.")}</p>
       )}
 
       <button className="w-fit border-2 border-ink bg-ink px-5 py-2 text-[12.5px] font-bold text-on-accent transition hover:bg-alizarin">

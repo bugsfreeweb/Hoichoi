@@ -6,6 +6,7 @@ import type { Source, SourcePlatform } from "@hoichoi/shared-types";
 import { normalizePlatform } from "@hoichoi/shared-types";
 import { ExternalLink } from "./ExternalLink";
 import { useToast } from "@/components/admin/ui/toast";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 type CategoryOption = { slug: string; label: string };
 
@@ -41,6 +42,7 @@ export function SourceRow({
    */
   variant?: "row" | "card";
 }) {
+  const b = useBi();
   const router = useRouter();
   const [active, setActive] = useState(source.is_active);
   const [verified, setVerified] = useState(source.is_verified);
@@ -207,9 +209,7 @@ export function SourceRow({
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-              প্ল্যাটফর্ম
-            </span>
+            <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("প্ল্যাটফর্ম", "Platform")}</span>
             <select
               className={field}
               value={editForm.platform}
@@ -229,9 +229,7 @@ export function SourceRow({
           </label>
           {editForm.platform === "facebook" && (
             <label className="block">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-                ধরন
-              </span>
+              <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("ধরন", "Type")}</span>
               <select
                 className={field}
                 value={editForm.kind}
@@ -242,16 +240,14 @@ export function SourceRow({
                   })
                 }
               >
-                <option value="page">পেজ</option>
-                <option value="group">গ্রুপ</option>
+                <option value="page">{b("পেজ", "Page")}</option>
+                <option value="group">{b("গ্রুপ", "Group")}</option>
               </select>
             </label>
           )}
         </div>
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            পেজ URL
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("পেজ URL", "Page URL")}</span>
           <input
             required
             className={field}
@@ -262,9 +258,7 @@ export function SourceRow({
           />
         </label>
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            পেজ নাম
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("পেজ নাম", "Page name")}</span>
           <input
             className={field}
             value={editForm.pageName}
@@ -274,9 +268,7 @@ export function SourceRow({
           />
         </label>
         <fieldset>
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            ক্যাটাগরি
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("ক্যাটাগরি", "Desk")}</span>
           <div className="mt-1 grid gap-1.5">
             {categories.map((c) => (
               <label
@@ -315,14 +307,10 @@ export function SourceRow({
                   }));
                 }}
                 className="accent-ink"
-              />
-              সব বিভাগ
-            </label>
+              />{b("সব বিভাগ", "All desks")}</label>
           </div>
           {editForm.allCategories && (
-            <p className="mt-1.5 text-[11.5px] text-ink-soft">
-              সব বিভাগ নির্বাচিত। কোনো একটি বাকি দিলে সেটি বাদ যাবে।
-            </p>
+            <p className="mt-1.5 text-[11.5px] text-ink-soft">{b("সব বিভাগ নির্বাচিত। কোনো একটি বাকি দিলে সেটি বাদ যাবে।", "All desks selected. Uncheck one and it drops out.")}</p>
           )}
         </fieldset>
         {err && (
@@ -334,16 +322,12 @@ export function SourceRow({
           <button
             className="px-4 py-2 text-[12.5px] font-bold text-on-accent transition disabled:opacity-50 bg-ink hover:bg-alizarin"
             disabled={busy}
-          >
-            ✓ সংরক্ষণ
-          </button>
+          >{b("✓ সংরক্ষণ", "✓ Save")}</button>
           <button
             type="button"
             className="px-4 py-2 text-[12.5px] font-bold text-ink border border-ink/30 hover:border-ink"
             onClick={() => setEditing(false)}
-          >
-            বাতিল
-          </button>
+          >{b("বাতিল", "Cancel")}</button>
         </div>
       </form>
     );
@@ -415,7 +399,7 @@ export function SourceRow({
         <button
           onClick={() => setEditing(true)}
           disabled={busy}
-          title="সম্পাদনা"
+          title={b("সম্পাদনা", "Edit")}
           className="flex h-7 w-7 items-center justify-center border border-ink/25 text-ink transition hover:border-ink hover:bg-ink hover:text-paper disabled:opacity-50"
         >
           <svg
@@ -436,7 +420,7 @@ export function SourceRow({
         <button
           onClick={remove}
           disabled={busy}
-          title="মুছুন"
+          title={b("মুছুন", "Delete")}
           className="flex h-7 w-7 items-center justify-center border border-alizarin/40 text-alizarin transition hover:bg-alizarin hover:text-on-accent disabled:opacity-50"
         >
           <svg

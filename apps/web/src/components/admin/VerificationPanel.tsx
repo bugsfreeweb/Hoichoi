@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { ClaimCandidate } from "@hoichoi/shared-types";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * যাচাই প্যানেল — গ্রেড, দাবি ও সংশোধনের রেকর্ড।
@@ -78,6 +79,7 @@ export default function VerificationPanel({
   postId: string;
   canEdit: boolean;
 }) {
+  const b = useBi();
   const [data, setData] = useState<Payload | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
@@ -198,13 +200,8 @@ export default function VerificationPanel({
     <section className="mt-10 border-t border-ink/15 pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-mono-x text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">
-            যাচাই ও সংশোধন
-          </h2>
-          <p className="mt-1 font-mono-x text-[10.5px] text-ink-soft">
-            গ্রেড রেকর্ড থেকেই আসে — প্রমাণসহ দাবি যোগ করুন, তারপরই “যাচাইকৃত” সম্ভব।
-            AI পুনর্লিখনের স্কোর এই গ্রেড বদলায় না।
-          </p>
+          <h2 className="font-mono-x text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">{b("যাচাই ও সংশোধন", "Verification and corrections")}</h2>
+          <p className="mt-1 font-mono-x text-[10.5px] text-ink-soft">{b("গ্রেড রেকর্ড থেকেই আসে — প্রমাণসহ দাবি যোগ করুন, তারপরই “যাচাইকৃত” সম্ভব। AI পুনর্লিখনের স্কোর এই গ্রেড বদলায় না।", "The grade comes from the record — add claims with evidence, and only then is “verified” possible. The AI rewrite score does not change this grade.")}</p>
         </div>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-x text-[10px] font-bold uppercase tracking-wide ${
@@ -240,13 +237,11 @@ export default function VerificationPanel({
 
       {canEdit && (
         <div className="mt-4 flex flex-wrap items-end gap-2">
-          <label className={labelCls}>
-            নোট (ব্যাজের টুলটিপে দেখাবে)
-            <input
+          <label className={labelCls}>{b("নোট (ব্যাজের টুলটিপে দেখাবে)", "Note (shown in the badge tooltip)")}<input
               className={`${inputCls} w-72`}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="দুই সূত্র মিলে গেছে"
+              placeholder={b("দুই সূত্র মিলে গেছে", "Two sources agreed")}
             />
           </label>
           <button
@@ -285,7 +280,7 @@ export default function VerificationPanel({
                 onClick={() => void removeClaim(c.id)}
                 disabled={busy}
                 className="text-ink-soft disabled:opacity-50"
-                aria-label="দাবি মুছুন"
+                aria-label={b("দাবি মুছুন", "Delete the claim")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -293,23 +288,14 @@ export default function VerificationPanel({
           </div>
         ))}
         {data && data.claims.length === 0 && (
-          <p className="font-mono-x text-[11px] text-ink-soft">
-            কোনো দাবি এখনও যোগ করা হয়নি — তাই গ্রেড “আংশিক যাচাইকৃত” এর বেশি হতে
-            পারবে না।
-          </p>
+          <p className="font-mono-x text-[11px] text-ink-soft">{b("কোনো দাবি এখনও যোগ করা হয়নি — তাই গ্রেড “আংশিক যাচাইকৃত” এর বেশি হতে পারবে না।", "No claim has been added yet — so the grade cannot rise above “partially verified”.")}</p>
         )}
       </div>
 
       {canEdit && proposals && proposals.length > 0 && (
         <div className="mt-3 border border-ink/20 bg-paper-deep p-3">
-          <p className="font-mono-x text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-            প্রস্তাব — লেখা থেকে, অনুমান নয়
-          </p>
-          <p className="mt-1 font-mono-x text-[10px] text-ink-soft">
-            বাক্যগুলো পোস্টের নিজের লেখা থেকেই বাছা হয়েছে (সংখ্যা, তারিখ, নামকরা
-            পক্ষ, উদ্ধৃতি)। কোনো প্রস্তাব নিজে থেকে রেকর্ড হয় না — যেটি রাখবেন, সেটিই
-            দাবি হবে।
-          </p>
+          <p className="font-mono-x text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-soft">{b("প্রস্তাব — লেখা থেকে, অনুমান নয়", "Suggestions — from the text, not guesses")}</p>
+          <p className="mt-1 font-mono-x text-[10px] text-ink-soft">{b("বাক্যগুলো পোস্টের নিজের লেখা থেকেই বাছা হয়েছে (সংখ্যা, তারিখ, নামকরা পক্ষ, উদ্ধৃতি)। কোনো প্রস্তাব নিজে থেকে রেকর্ড হয় না — যেটি রাখবেন, সেটিই দাবি হবে।", "These sentences are picked from the post's own text (numbers, dates, named parties, quotes). No suggestion is recorded on its own — what you keep becomes the claim.")}</p>
           <div className="mt-2 space-y-1">
             {proposals.map((p) => (
               <div
@@ -338,35 +324,27 @@ export default function VerificationPanel({
                       );
                     }}
                     className="border border-ink/25 px-1.5 py-0.5 font-mono-x text-[9.5px] tracking-[0.1em] text-ink uppercase"
-                  >
-                    ফর্মে নিন
-                  </button>
+                  >{b("ফর্মে নিন", "Put it in the form")}</button>
                 </span>
               </div>
             ))}
           </div>
           {proposals.length === 0 && (
-            <p className="mt-1 font-mono-x text-[10.5px] text-ink-soft">
-              লেখায় যাচাইযোগ্য বাক্য পাওয়া যায়নি।
-            </p>
+            <p className="mt-1 font-mono-x text-[10.5px] text-ink-soft">{b("লেখায় যাচাইযোগ্য বাক্য পাওয়া যায়নি।", "No verifiable sentence was found in the text.")}</p>
           )}
         </div>
       )}
 
       {canEdit && (
         <div className="mt-3 grid gap-2 border border-ink/20 bg-paper-deep p-3 md:grid-cols-4">
-          <label className={labelCls}>
-            যাচাইযোগ্য দাবি
-            <input
+          <label className={labelCls}>{b("যাচাইযোগ্য দাবি", "Verifiable claim")}<input
               className={inputCls}
               value={claim.claim_bn}
               onChange={(e) => setClaim({ ...claim, claim_bn: e.target.value })}
-              placeholder="ঘটনাটি ঘটেছে X তারিখে"
+              placeholder={b("ঘটনাটি ঘটেছে X তারিখে", "The event happened on date X")}
             />
           </label>
-          <label className={labelCls}>
-            ফল
-            <select
+          <label className={labelCls}>{b("ফল", "Result")}<select
               className={inputCls}
               value={claim.status}
               onChange={(e) => setClaim({ ...claim, status: e.target.value })}
@@ -378,9 +356,7 @@ export default function VerificationPanel({
               ))}
             </select>
           </label>
-          <label className={labelCls}>
-            প্রমাণের লিংক
-            <input
+          <label className={labelCls}>{b("প্রমাণের লিংক", "Link to the evidence")}<input
               className={inputCls}
               value={claim.evidence_url}
               onChange={(e) =>
@@ -395,10 +371,9 @@ export default function VerificationPanel({
               onClick={() => void propose()}
               disabled={busy}
               className="inline-flex w-full items-center justify-center gap-1.5 border border-ink/25 px-2 py-1.5 font-mono-x text-[10.5px] font-bold text-ink disabled:opacity-50"
-              title="পোস্টের লেখা থেকে যাচাইযোগ্য বাক্য বের করুন"
+              title={b("পোস্টের লেখা থেকে যাচাইযোগ্য বাক্য বের করুন", "Pull a verifiable sentence out of the post text")}
             >
-              <ListChecks className="h-3.5 w-3.5" /> প্রস্তাব
-            </button>
+              <ListChecks className="h-3.5 w-3.5" />{b("প্রস্তাব", "Suggest")}</button>
             <button
               type="button"
               onClick={async () => {
@@ -415,17 +390,14 @@ export default function VerificationPanel({
               disabled={busy}
               className="inline-flex w-full items-center justify-center gap-1.5 border border-ink/25 bg-ink px-3 py-1.5 font-mono-x text-[10.5px] font-bold text-paper disabled:opacity-50"
             >
-              <Plus className="h-3.5 w-3.5" /> দাবি যোগ
-            </button>
+              <Plus className="h-3.5 w-3.5" />{b("দাবি যোগ", "Add claim")}</button>
           </div>
         </div>
       )}
 
       {(data?.corrections.length ?? 0) > 0 && (
         <div className="mt-4">
-          <p className="font-mono-x text-[10.5px] font-bold uppercase tracking-[0.18em] text-ink-soft">
-            সংশোধনের ইতিহাস
-          </p>
+          <p className="font-mono-x text-[10.5px] font-bold uppercase tracking-[0.18em] text-ink-soft">{b("সংশোধনের ইতিহাস", "Correction history")}</p>
           <div className="mt-2 space-y-1.5">
             {data!.corrections.map((h) => (
               <p key={h.id} className="font-mono-x text-[10.5px] text-ink-soft">

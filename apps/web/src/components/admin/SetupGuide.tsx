@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SecretSpec } from "@hoichoi/shared-types";
 import { RUN_SUCCESS_STATUS } from "@/lib/setup-readiness";
 import { ExternalLink } from "./ExternalLink";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * On-screen guide for configuring the automation.
@@ -38,6 +39,7 @@ const BADGE: Record<
 };
 
 function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }) {
+  const b = useBi();
   const badge = BADGE[s.requirement];
   const dotCls = unknown
     ? "bg-white/8 text-white/60"
@@ -70,9 +72,7 @@ function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }
               {badge.label}
             </span>
             {s.present && !unknown && (
-              <span className="rounded-full border border-lime/30 bg-lime/10 px-2 py-0.5 font-mono-x text-[9px] text-lime">
-                সেট হয়েছে
-              </span>
+              <span className="rounded-full border border-lime/30 bg-lime/10 px-2 py-0.5 font-mono-x text-[9px] text-lime">{b("সেট হয়েছে", "Set")}</span>
             )}
           </span>
           <span className="mt-0.5 block text-[12.5px] text-white/55">{s.labelBn}</span>
@@ -86,9 +86,7 @@ function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }
         <p className="text-[13px] leading-relaxed text-white/75">{s.purposeBn}</p>
 
         <div>
-          <p className="font-mono-x text-[10px] tracking-[0.2em] text-white/70 uppercase">
-            যেভাবে পাবেন
-          </p>
+          <p className="font-mono-x text-[10px] tracking-[0.2em] text-white/70 uppercase">{b("যেভাবে পাবেন", "How to get it")}</p>
           <ol className="mt-2 space-y-2">
             {s.howToBn.map((step, i) => (
               <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed text-white/80">
@@ -111,9 +109,7 @@ function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }
         )}
 
         <div>
-          <p className="font-mono-x text-[10px] tracking-[0.2em] text-white/70 uppercase">
-            .env লাইন
-          </p>
+          <p className="font-mono-x text-[10px] tracking-[0.2em] text-white/70 uppercase">{b(".env লাইন", ".env line")}</p>
           <pre className="mt-1.5 overflow-x-auto border border-white/10 bg-black/40 p-3 font-mono-x text-[11.5px] leading-relaxed whitespace-pre-wrap text-lime">
             {s.envExample}
           </pre>
@@ -121,13 +117,13 @@ function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }
 
         {s.costNoteBn && (
           <p className="text-[12.5px] text-white/55">
-            <span className="font-bold text-white/70">খরচ: </span>
+            <span className="font-bold text-white/70">{b("খরচ:", "Cost:")}</span>
             {s.costNoteBn}
           </p>
         )}
 
         <p className="border-l-2 border-alizarin/50 pl-3 text-[12.5px] text-white/60">
-          <span className="font-bold text-alizarin">না দিলে: </span>
+          <span className="font-bold text-alizarin">{b("না দিলে:", "If omitted:")}</span>
           {s.ifMissingBn}
         </p>
 
@@ -163,6 +159,7 @@ export function SetupGuide({
   /** The run-history read failed, so per-secret presence is unknown, not absent. */
   dbUnavailable?: boolean;
 }) {
+  const b = useBi();
   const missingRequired = dbUnavailable
     ? []
     : secrets.filter((s) => s.requirement === "required" && !s.satisfied);
@@ -193,14 +190,12 @@ export function SetupGuide({
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/70">
               {dbUnavailable ? (
                 <>
-                  <strong className="text-amber">ডেটাবেসে এখন পৌঁছানো যাচ্ছে না।</strong>{" "}
+                  <strong className="text-amber">{b("ডেটাবেসে এখন পৌঁছানো যাচ্ছে না।", "The database cannot be reached right now.")}</strong>{" "}
                   তাই কোন সিক্রেট সেট আছে তা পড়ে দেখা গেল না — নিচের চেকলিস্ট এখন শুধু
                   রেফারেন্স, “অনুপস্থিত” নয়। ডেটাবেস ঠিক হলে পেজটি রিফ্রেশ করে আবার দেখুন।
                 </>
               ) : allReady ? (
-                <>
-                  সব আবশ্যক সিক্রেট GitHub-এ সেট আছে। নিচের ধাপগুলো শুধু ঐচ্ছিক উন্নতির জন্য।
-                </>
+                <>{b("সব আবশ্যক সিক্রেট GitHub-এ সেট আছে। নিচের ধাপগুলো শুধু ঐচ্ছিক উন্নতির জন্য।", "All required secrets are set on GitHub. The steps below are only for optional improvements.")}</>
               ) : (
                 <>
                   <strong className="text-alizarin">
@@ -236,7 +231,7 @@ export function SetupGuide({
               >
                 {lastRun.status}
               </span>
-              <span className="text-white/55">সর্বশেষ পাইপলাইন রান</span>
+              <span className="text-white/55">{b("সর্বশেষ পাইপলাইন রান", "Latest pipeline run")}</span>
               {lastRun.started_at && (
                 <span className="font-mono-x text-[11px] text-white/55">
                   {new Date(lastRun.started_at).toLocaleString("bn-BD")}
@@ -244,10 +239,7 @@ export function SetupGuide({
               )}
             </div>
             {preflightBlocked && (
-              <p className="mt-2 border-l-2 border-alizarin/50 pl-3 text-[12.5px] text-white/70">
-                রানটি প্রিফ্লাইটে বন্ধ হয়েছে, অর্থাৎ উপরের সিক্রেটগুলোর একটি এখনো
-                GitHub-এ নেই। ওয়ার্কফ্লো লগে ঠিক কোনটি নেই তা লেখা থাকে।
-              </p>
+              <p className="mt-2 border-l-2 border-alizarin/50 pl-3 text-[12.5px] text-white/70">{b("রানটি প্রিফ্লাইটে বন্ধ হয়েছে, অর্থাৎ উপরের সিক্রেটগুলোর একটি এখনো GitHub-এ নেই। ওয়ার্কফ্লো লগে ঠিক কোনটি নেই তা লেখা থাকে।", "The run stopped at preflight, meaning one of the secrets above is not on GitHub yet. The workflow log says which one.")}</p>
             )}
             {lastRun.error && !preflightBlocked && (
               <p className="mt-2 border-l-2 border-white/20 pl-3 font-mono-x text-[11.5px] break-all text-white/60">
@@ -260,38 +252,28 @@ export function SetupGuide({
 
       {/* ============ STEP 0: WHERE TO GO ============ */}
       <section className="rounded-2xl border border-white/10 bg-panel/50 p-6">
-        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-lime uppercase">
-          ধাপ ০ · কোথায় যাবেন
-        </h3>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-white/70">
-          সিক্রেট যোগ করার জায়গা একটাই — সেটি খুলে রাখুন, নিচের কার্ডগুলো থেকে মান
-          সংগ্রহ করে একে একে সেখানে পেস্ট করবেন।
-        </p>
+        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-lime uppercase">{b("ধাপ ০ · কোথায় যাবেন", "Step 0 · Where to go")}</h3>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-white/70">{b("সিক্রেট যোগ করার জায়গা একটাই — সেটি খুলে রাখুন, নিচের কার্ডগুলো থেকে মান সংগ্রহ করে একে একে সেখানে পেস্ট করবেন।", "There is exactly one place to add secrets — keep it open, collect the values from the cards below and paste them there one by one.")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <ExternalLink
             href={ACTIONS_SECRETS_URL}
             className="rounded-lg border border-lime/40 bg-lime/10 p-4 transition-colors hover:bg-lime/15"
           >
-            <p className="text-[13px] font-bold text-lime">Repository Secrets (প্রধান জায়গা)</p>
+            <p className="text-[13px] font-bold text-lime">{b("Repository Secrets (প্রধান জায়গা)", "Repository Secrets (the main place)")}</p>
             <p className="mt-1 font-mono-x text-[11px] break-all text-white/50">
               {ACTIONS_SECRETS_URL}
             </p>
-            <p className="mt-2 text-[12px] text-white/60">
-              এখানে "New repository secret" বাটনে ক্লিক করে নাম ও মান দুটোই পেস্ট করুন।
-            </p>
+            <p className="mt-2 text-[12px] text-white/60">{b("এখানে \"New repository secret\" বাটনে ক্লিক করে নাম ও মান দুটোই পেস্ট করুন।", "Click \"New repository secret\" here and paste both the name and the value.")}</p>
           </ExternalLink>
           <ExternalLink
             href={ACTIONS_VARS_URL}
             className="rounded-lg border border-white/15 bg-white/5 p-4 transition-colors hover:border-white/30"
           >
-            <p className="text-[13px] font-bold text-white/70">Repository Variables (ঐচ্ছিক টিউনিং)</p>
+            <p className="text-[13px] font-bold text-white/70">{b("Repository Variables (ঐচ্ছিক টিউনিং)", "Repository Variables (optional tuning)")}</p>
             <p className="mt-1 font-mono-x text-[11px] break-all text-white/50">
               {ACTIONS_VARS_URL}
             </p>
-            <p className="mt-2 text-[12px] text-white/60">
-              MAX_POSTS_PER_RUN, ARCHIVE_RETENTION_DAYS ইত্যাদি সংখ্যা টিউনিং এখানে যায়।
-              এগুলো সিক্রেট নয়, তাই গোপন রাখার দরকার নেই।
-            </p>
+            <p className="mt-2 text-[12px] text-white/60">{b("MAX_POSTS_PER_RUN, ARCHIVE_RETENTION_DAYS ইত্যাদি সংখ্যা টিউনিং এখানে যায়। এগুলো সিক্রেট নয়, তাই গোপন রাখার দরকার নেই।", "Numeric tuning like MAX_POSTS_PER_RUN, ARCHIVE_RETENTION_DAYS goes here. These are not secrets, so they need no hiding.")}</p>
           </ExternalLink>
         </div>
         <p className="mt-4 text-[12.5px] text-white/50">
@@ -304,9 +286,7 @@ export function SetupGuide({
 
       {/* ============ SECRET CARDS ============ */}
       <section className="space-y-3">
-        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-white/70 uppercase">
-          ধাপ ১ · প্রতিটি সিক্রেট বিস্তারিত
-        </h3>
+        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-white/70 uppercase">{b("ধাপ ১ · প্রতিটি সিক্রেট বিস্তারিত", "Step 1 · Each secret in detail")}</h3>
         {secrets.map((s) => (
           <SecretCard key={s.name} s={s} unknown={dbUnavailable} />
         ))}
@@ -314,13 +294,8 @@ export function SetupGuide({
 
       {/* ============ STEP 2: MANUAL RUN ============ */}
       <section className="rounded-2xl border border-white/10 bg-panel/50 p-6">
-        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-lime uppercase">
-          ধাপ ২ · ওয়েবসাইটের "Run pipeline" বাটন
-        </h3>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-white/70">
-          ড্যাশবোর্ডের বাটনটি GitHub-কে সরাসরি স্ক্র্যাপ চালু করতে বলে। এর জন্য সিক্রেট
-          Actions-এ নয়, Vercel-এর Environment Variables-এ বসাতে হয়।
-        </p>
+        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-lime uppercase">{b("ধাপ ২ · ওয়েবসাইটের \"Run pipeline\" বাটন", "Step 2 · The website's \"Run pipeline\" button")}</h3>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-white/70">{b("ড্যাশবোর্ডের বাটনটি GitHub-কে সরাসরি স্ক্র্যাপ চালু করতে বলে। এর জন্য সিক্রেট Actions-এ নয়, Vercel-এর Environment Variables-এ বসাতে হয়।", "The dashboard button asks GitHub to start a scrape directly. For that the secret goes not in Actions but in Vercel's Environment Variables.")}</p>
 
         <div
           className={`mt-4 rounded-lg border p-4 ${
@@ -341,10 +316,7 @@ export function SetupGuide({
                 <code className="font-mono-x text-lime">{manualRun.repo}</code>
               </>
             ) : (
-              <>
-                এখন বাটনটি চাপলে "রানার কনফিগার্ড নেই" বার্তা দেবে। নিচের দুটি ভ্যারিয়েবল
-                Vercel-এ যোগ করলেই ঠিক হয়ে যাবে।
-              </>
+              <>{b("এখন বাটনটি চাপলে \"রানার কনফিগার্ড নেই\" বার্তা দেবে। নিচের দুটি ভ্যারিয়েবল Vercel-এ যোগ করলেই ঠিক হয়ে যাবে।", "Right now pressing the button says \"runner not configured\". Adding the two variables below in Vercel fixes it.")}</>
             )}
           </p>
         </div>
@@ -373,18 +345,14 @@ export function SetupGuide({
             <ExternalLink
               href={NEW_TOKEN_URL}
               className="inline-block border border-white/20 px-4 py-2 text-[12px] font-bold text-on-accent transition-colors hover:border-alizarin hover:bg-alizarin"
-            >
-              নতুন PAT তৈরি করুন ↗
-            </ExternalLink>
+            >{b("নতুন PAT তৈরি করুন ↗", "Create a new PAT ↗")}</ExternalLink>
           </div>
         )}
       </section>
 
       {/* ============ STEP 3: VERIFY ============ */}
       <section className="rounded-2xl border border-white/10 bg-panel/50 p-6">
-        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-lime uppercase">
-          ধাপ ৩ · যাচাই
-        </h3>
+        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-lime uppercase">{b("ধাপ ৩ · যাচাই", "Step 3 · Verification")}</h3>
         <ol className="mt-3 space-y-2">
           {[
             "সব সিক্রেট যোগ হলে এই পেজের উপরের সবুজ ব্যানার দেখা যাবে।",
@@ -404,22 +372,18 @@ export function SetupGuide({
         <Link
           href="/admin/logs"
           className="mt-4 inline-block border border-white/20 px-4 py-2 text-[12px] font-bold text-white transition-colors hover:border-lime hover:bg-lime hover:text-ink"
-        >
-          রান লগ দেখুন →
-        </Link>
+        >{b("রান লগ দেখুন →", "View the run log →")}</Link>
       </section>
 
       {/* ============ SAFETY ============ */}
       <section className="rounded-2xl border border-alizarin/30 bg-alizarin/[0.05] p-6">
-        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-alizarin uppercase">
-          নিরাপত্তা
-        </h3>
+        <h3 className="font-mono-x text-[10px] tracking-[0.24em] text-alizarin uppercase">{b("নিরাপত্তা", "Security")}</h3>
         <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-white/75">
-          <li>• কখনো কোনো সিক্রেটের মান গিট-এ কমিট, চ্যাটে বা ইমেইলে পাঠাবেন না।</li>
-          <li>• FB_SESSION_COOKIE হলো আপনার ফেসবুক লগইন — এটি চুরি হলে অ্যাকাউন্ট ঝুঁকিতে পড়বে। শেয়ার করবেন না।</li>
-          <li>• Turso টোকেন ও LLM কী একবার দেখায়, পরে আর দেখায় না — সেদিনই সেভ করে রাখুন।</li>
-          <li>• সিক্রেট বদলাতে চাইলে GitHub-এ ডিলিট করে নতুন করে যোগ করুন; এডিট করা যায় না।</li>
-          <li>• ডেস্ক অ্যাপের ভল্ট AES-256 দিয়ে এনক্রিপ্ট করা, এবং কখনো রিপোতে যায় না।</li>
+          <li>{b("• কখনো কোনো সিক্রেটের মান গিট-এ কমিট, চ্যাটে বা ইমেইলে পাঠাবেন না।", "• Never commit a secret value to git, or send it in chat or email.")}</li>
+          <li>{b("• FB_SESSION_COOKIE হলো আপনার ফেসবুক লগইন — এটি চুরি হলে অ্যাকাউন্ট ঝুঁকিতে পড়বে। শেয়ার করবেন না।", "• FB_SESSION_COOKIE is your Facebook login — if it is stolen your account is at risk. Don't share it.")}</li>
+          <li>{b("• Turso টোকেন ও LLM কী একবার দেখায়, পরে আর দেখায় না — সেদিনই সেভ করে রাখুন।", "• The Turso token and LLM keys are shown once and never again — save them that same day.")}</li>
+          <li>{b("• সিক্রেট বদলাতে চাইলে GitHub-এ ডিলিট করে নতুন করে যোগ করুন; এডিট করা যায় না।", "• To change a secret, delete it on GitHub and add it again; it cannot be edited.")}</li>
+          <li>{b("• ডেস্ক অ্যাপের ভল্ট AES-256 দিয়ে এনক্রিপ্ট করা, এবং কখনো রিপোতে যায় না।", "• The desk app's vault is encrypted with AES-256 and never goes into the repo.")}</li>
         </ul>
       </section>
     </div>
