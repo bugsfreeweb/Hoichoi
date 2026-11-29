@@ -53,13 +53,18 @@ anything. The current priority is correctness, trust and small verified fixes.
   `sources=36 scraped=81 rewritten=8 published=7 review=1 duplicates=62 failed=30`
 - Latest media repair: `checked=848 missing=0 failed=0`
 - Facebook ingestion: **30 Facebook sources + 6 news sources**; the latest raw
-  rows were scraped at `2026-11-26T09:39Z`. The collector already turns those
-  posts into published stories automatically; no manual Facebook export is in
-  the loop.
-- Outbound auto-posting **to** a Facebook Page is not implemented. It needs a
-  Page id and a token with `pages_manage_posts`; do not invent one.
-- Open GitHub code-scanning alerts: **0** after `922db21` fixed the four
-  hostname-substring findings in `source-type.ts` / `taxonomy.ts`.
+  rows were scraped at `2026-11-28T17:09Z` (run `de8485e4`: sources=36
+  skipped=0 failed=27 scraped=86 rewritten=30 published=23 review=7
+  duplicates=56). 27 sources failed — Hacker News-adjacent and login-walled
+  pages dominate the error list; that is a source-quality question, not a bug.
+- Outbound auto-posting **to** a Facebook Page is now implemented
+  (`apps/scraper/src/facebook-publish.ts`, pipeline step 6.5) and is **off**
+  until `FACEBOOK_PAGE_ID` + `FACEBOOK_PAGE_TOKEN` exist as Actions secrets.
+  Neither secret is set in this repository as of this handoff; verify with
+  `npx tsx src/cli.ts facebook:share --last 2 --dry-run` before setting them.
+- Open GitHub code-scanning alerts: **0** after `24dcde5` replaced the two
+  trailing-slash regexes flagged as polynomial ReDoS and the test's URL
+  substring assertion.
 - Root `Bangla Fonts/` is intentionally gitignored. The tracked library is
   `packages/bangla-fonts/`.
 
@@ -181,8 +186,7 @@ Playwright scripts live in `apps/web/.scratch/` and are gitignored. Useful ones:
 Do not redo these unless a regression is proven.
 
 ### Posters
-- Posters print **headline + photo + badge + brand + factual footer only**.
-  Description paragraphs, bullets and pull-quotes are deliberately not rendered.
+- Posters print **headline + photo + badge + brand + factual footer only**.  Description paragraphs, bullets and pull-quotes are deliberately not rendered.
 - Headline type was enlarged and balanced after prose removal.
 - `editorial_magazine_grid` centres its headline in the copy column.
 - `breaking_spotlight` vertically centres its badge/headline block.
@@ -217,6 +221,39 @@ Do not redo these unless a regression is proven.
 - The GitHub reader compares **hostname labels** for `sourceTypeFromUrl` /
   `inferSourceType`; the four `js/incomplete-url-substring-sanitization` alerts
   are fixed in code rather than dismissed.
+
+### Outbound Facebook Page posting (`36d86c1`)
+- `apps/scraper/src/facebook-publish.ts` reads `FACEBOOK_PAGE_ID` +
+  `FACEBOOK_PAGE_TOKEN` at call time and posts the run's published stories to
+  `POST /{graph-version}/{page-id}/feed`.
+- Off unless **both** secrets exist. A Graph error (190 invalid token, rate
+  limit, DNS drop) is counted as `facebookFailed`, appended to the run's error
+  list as `[facebook:out] …`, and never fails the run.
+- Guard rails: sensitive desks (`child-sexual-abuse`, `extramarital-crime`,
+  `missing-children`, `politics`) and any `critical` safety flag are never
+  shared; `FACEBOOK_SHARE_MIN_VERIFICATION` (default `unverified`, i.e. share
+  what the site published) raises the bar; `FACEBOOK_MAX_POSTS_PER_RUN` (5) and
+  `FACEBOOK_POST_DELAY_MS` (5000) throttle the Page.
+- The token never reaches a log line: `redactToken()` scrubs it from Graph error
+  text and the run stats carry counts only.
+- Manual check without a scrape:
+  `cd apps/scraper && npx tsx src/cli.ts facebook:share --last 2 --dry-run`
+  prints the exact message; `--slug <slug>` posts one story.
+- Verified locally: dry runs for three desk samples (one skipped as a sensitive
+  desk) and a deliberately bogus token returning `Invalid OAuth access token`
+  as a contained, non-fatal failure.
+
+### English console page copy (`24dcde5`)
+- `PageHeading` accepts optional `*En` copy; async pages use
+  `biFor(await getLocale())`. Every console page heading, kicker and
+  description is bilingual, plus the settings tab bar, the design/font studio
+  headings, the save/reset buttons and their status messages.
+- Verified in a local production build with a minted admin code: `/admin/posts`,
+  `categories`, `sources`, `setup`, `providers`, `reports`, `submissions`,
+  `logs`, `settings`, `media`, `notices`, `comments`, `removals`, `live`,
+  `backup`, `notifications`, `polls`, `ads`, `archive`, `moderation` and
+  `security` all return 200 with an English `<h1>` under `?lang=en`; the Bangla
+  default is unchanged.
 
 ### Font dropdowns
 - Web admin font selects pin `colorScheme: light`, white background and
@@ -281,23 +318,40 @@ These are product rules, not suggestions.
 
 ## 9. Current next steps (priority order)
 
-1. **Outbound Facebook auto-post.** Ingestion is already working (30 Facebook
-   sources + 6 news). Publishing our stories **to** a Facebook Page is the one
-   missing piece. It needs operator-supplied `FACEBOOK_PAGE_ID` and
-   `FACEBOOK_PAGE_TOKEN` (`pages_manage_posts`). Do not hard-code or commit
-   either; wire it as a deployment secret and make a failed post non-fatal.
-2. **Bilingual admin page copy.** The shell and public footer are fixed. Remaining
-   Bangla on English admin screens is page headings/descriptions (dashboard
-   section names, settings descriptions) and `LiveDeskMonitor`. Fix copy only,
-   never layout.
-3. **Poster regressions.** Newly generated posters are description-free. Saved
+1. **Turn outbound posting on.** The code is in place (`36d86c1`); nothing posts
+   yet because the two secrets are absent. Add `FACEBOOK_PAGE_ID` and
+   `FACEBOOK_PAGE_TOKEN` (a **Page** token with `pages_manage_posts`) under
+   Settings → Secrets → Actions, then run
+   `npx tsx src/cli.ts facebook:share --slug <slug>` once and check the Page.
+   Do not lower `FACEBOOK_SHARE_MIN_VERIFICATION` to `any` while the desks are
+   mostly `unverified`.
+2. **Inner settings copy is still Bangla.** Page headings are done; the field
+   labels, helper text and section bodies inside `components/admin/settings/*`
+   (SiteSection, VisibilitySection, MaintenanceEditor, MediaStorageSection,
+   MailSection, LiveEventsSettings, AdsSection, OperationsSection,
+   TypographySection) are not. That is ~9k Bangla characters — do it one section
+   per commit with `useBi`, never restructure the form.
+3. **Manual desk corrections (guard has no opinion).** The read-only sweep
+   (`.scratch/category-sweep.ts`, guard agrees with all 758 posts published in
+   the last 14 days) cannot see these, so fix them by hand in
+   `/admin/moderation`:
+   - `bangladesh` · “ফকল্যান্ডে তেল অনুসন্ধান বন্ধের আর্জেন্টিনার আবেদন
+     যুক্তরাজ্য প্রত্যাখ্যান” (BBC Bangla) — no Bangladesh reference, should be
+     `international`.
+   - `misc` · “গোপালগঞ্জে বিদ্যুৎ বন্ধের সতর্কতা, এক মামলায় পাঁচ হাজারেরও বেশি
+     আসামি” — reads `bangladesh` / `law-order`.
+4. **Hacker News is flooding the site with link-dump rewrites.** 23 of the last
+   40 published posts are `technology` items from Hacker News, including
+   non-news (an auction of George Washington's hair, a 2013 dome article).
+   Decide as an editor whether that source stays active; do not paper over it
+   with new category heuristics.
+5. **Poster regressions.** Newly generated posters are description-free. Saved
    poster images are immutable: regenerate a post once if it still shows an old
-   poster with prose.
-4. **Category quality sweep.** Re-run the category audit after a fresh collector
-   run. Prefer manual correction through `/admin/moderation` over new heuristics.
-5. **Facebook preview refresh.** Open the post URL in Facebook Sharing Debugger
+   poster with prose. `packages/poster/src/__tests__/design-poster.test.ts`
+   (11 checks) proves the markup carries no prose.
+6. **Facebook preview refresh.** Open the post URL in Facebook Sharing Debugger
    and re-scrape to confirm the 4:5 `og:image` and 1080×1350 dimensions.
-6. **Security alerts.** Weekly: `gh api
+7. **Security alerts.** Weekly: `gh api
    repos/bugsfreeweb/Hoichoi/code-scanning/alerts?state=open`. Currently 0.
 
 Do not start by generating lots of posters. Each image costs allowance and the
@@ -309,6 +363,24 @@ layout is deterministic enough to verify locally first with
 ## 10. Handoff log
 
 Append a short entry after every completed task. Keep newest first.
+
+### 2026-11-29 — outbound Facebook posting, English console copy, alert cleanup
+- `36d86c1` adds outbound Page posting (off until the two secrets exist) plus
+  `facebook:share`; `24dcde5` makes every console page heading bilingual and
+  fixes the three CodeQL findings the first commit introduced.
+- Production is live at `24dcde5` (`/api/health`); home, `?lang=en` and
+  `/api/stats` all return 200. Open code-scanning alerts: 0.
+- Checked locally against a production build with a minted admin code: 21
+  console pages render an English `<h1>` under `?lang=en`, Bangla default
+  unchanged; `design-poster` 11 checks, `desk-bilingual` 6, `i18n` 7,
+  `trust-surfaces` 14, `admin-sections` 9, `desk-rail-keys` 8, `visibility` 7,
+  and the new `facebook-publish` scraper test.
+- Category sweep (read-only, last 14 days, 758 posts): the taxonomy guard
+  disagrees with **0** rows. Two manual cases and the Hacker News flood are
+  listed in §9.3–9.4 because they need an editorial decision.
+- Not done by this agent: adding the Facebook secrets (operator-only), the
+  Facebook Sharing Debugger re-scrape (needs a browser session), and the inner
+  settings-section copy in §9.2.
 
 ### 2026-11-26 — session stop / handoff
 - Production is live at `589f2b5`. Working tree clean.
