@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { MediaFrame } from "./MediaFrame";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * Article media viewer. The primary image keeps its exact production layout
@@ -26,6 +27,7 @@ export function PostGallery({
   fallbackText: string;
   images: string[];
 }) {
+  const b = useBi();
   const all =
     primarySrc && primaryKind !== "video" ? [primarySrc, ...images] : images;
   const [open, setOpen] = useState(false);
@@ -78,7 +80,7 @@ export function PostGallery({
                 type="button"
                 onClick={() => openAt(primarySrc)}
                 className="group relative block w-full cursor-zoom-in"
-                aria-label="ছবিটি বড় করে দেখুন"
+                aria-label={b("ছবিটি বড় করে দেখুন", "View the image larger")}
               >
                 {/*
                   The hero keeps its original aspect (max 76vh tall) and is
@@ -93,9 +95,7 @@ export function PostGallery({
                   heightClass="max-h-[76vh] min-h-[240px]"
                   priority
                 />
-                <span className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-night/70 px-3 py-1.5 font-mono-x text-[9.5px] tracking-[0.16em] text-white uppercase opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-                  ⛶ বড় করুন
-                </span>
+                <span className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-night/70 px-3 py-1.5 font-mono-x text-[9.5px] tracking-[0.16em] text-white uppercase opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">{b("⛶ বড় করুন", "⛶ Enlarge")}</span>
               </button>
             )
           ) : (
@@ -109,7 +109,7 @@ export function PostGallery({
           )}
         </div>
         <figcaption className="mt-3 flex items-center justify-between text-[10.5px] text-ink-soft/85">
-          <span>{author ? `ছবি: ${author}` : "ছবি: সংগৃহীত"}</span>
+          <span>{author ? `${b("ছবি", "Photo")}: ${author}` : b("ছবি: সংগৃহীত", "Photo: collected")}</span>
           <span className="font-mono-x tracking-wide">
             SHOT_{hash.toUpperCase()}.PNG · PLAYWRIGHT CAPTURE · 1440×900
           </span>
@@ -154,7 +154,7 @@ export function PostGallery({
             type="button"
             onClick={close}
             className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-[22px] text-white transition-colors hover:bg-white/20"
-            aria-label="বন্ধ করুন"
+            aria-label={b("বন্ধ করুন", "Close")}
           >
             ✕
           </button>
@@ -167,7 +167,7 @@ export function PostGallery({
                   step(-1);
                 }}
                 className="absolute left-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-[26px] text-white transition-colors hover:bg-white/20 md:left-8"
-                aria-label="আগের ছবি"
+                aria-label={b("আগের ছবি", "Previous image")}
               >
                 ‹
               </button>
@@ -178,7 +178,7 @@ export function PostGallery({
                   step(1);
                 }}
                 className="absolute right-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-[26px] text-white transition-colors hover:bg-white/20 md:right-8"
-                aria-label="পরের ছবি"
+                aria-label={b("পরের ছবি", "Next image")}
               >
                 ›
               </button>

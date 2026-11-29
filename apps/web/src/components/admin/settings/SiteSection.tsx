@@ -11,7 +11,7 @@ import {
   type FooterSocialLink,
 } from "@hoichoi/shared-types";
 import HeroPanels from "@/components/home/HeroPanels";
-import { useBi } from "@/components/i18n/LocaleProvider";
+import { useBi, useLocale } from "@/components/i18n/LocaleProvider";
 
 const SOCIAL_ICONS = [
   "facebook",
@@ -209,6 +209,7 @@ type SiteView = (typeof SITE_VIEWS)[number]["key"];
 export function SiteSection() {
   const { identity, setIdentity, cfg, setCfg } = useSettings();
   const b = useBi();
+  const { locale } = useLocale();
   const [view, setView] = useState<SiteView>("identity");
   return (
     <div className="space-y-6">
@@ -490,14 +491,14 @@ export function SiteSection() {
                     <span
                       className={`block text-[12px] font-bold ${active ? "text-alizarin" : "text-ink"}`}
                     >
-                      {st.name}
+                      {locale === "en" ? st.nameEn : st.name}
                       {active ? b(" · নির্বাচিত", " · selected") : ""}
                     </span>
                     <span className="block font-mono-x text-[9px] tracking-[0.12em] text-ink-soft uppercase">
                       {st.latin} · {st.tone === "dark" ? b("গাঢ়", "dark") : b("হালকা", "light")}
                     </span>
                     <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-soft">
-                      {st.note}
+                      {locale === "en" ? st.noteEn : st.note}
                     </span>
                   </span>
                 </button>
