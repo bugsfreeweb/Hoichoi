@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SecretSpec } from "@hoichoi/shared-types";
 import { RUN_SUCCESS_STATUS } from "@/lib/setup-readiness";
 import { ExternalLink } from "./ExternalLink";
-import { useBi } from "@/components/i18n/LocaleProvider";
+import { serverBi } from "@/lib/bi-server";
 
 /**
  * On-screen guide for configuring the automation.
@@ -38,8 +38,8 @@ const BADGE: Record<
   optional: { label: "ঐচ্ছিক", cls: "border-white/15 bg-white/5 text-white/50" },
 };
 
-function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }) {
-  const b = useBi();
+async function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }) {
+  const { b } = await serverBi();
   const badge = BADGE[s.requirement];
   const dotCls = unknown
     ? "bg-white/8 text-white/60"
@@ -139,7 +139,7 @@ function SecretCard({ s, unknown = false }: { s: SecretView; unknown?: boolean }
   );
 }
 
-export function SetupGuide({
+export async function SetupGuide({
   secrets,
   manualRun,
   lastRun,
@@ -159,7 +159,7 @@ export function SetupGuide({
   /** The run-history read failed, so per-secret presence is unknown, not absent. */
   dbUnavailable?: boolean;
 }) {
-  const b = useBi();
+  const { b } = await serverBi();
   const missingRequired = dbUnavailable
     ? []
     : secrets.filter((s) => s.requirement === "required" && !s.satisfied);

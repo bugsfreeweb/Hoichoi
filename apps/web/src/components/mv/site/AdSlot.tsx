@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { ArrowUpRight, BadgeCheck, Megaphone } from "lucide-react";
 import { Btn, SectionShell } from "@/components/mv/ui/primitives";
-import { useBi } from "@/components/i18n/LocaleProvider";
+import { serverBi } from "@/lib/bi-server";
 
 export interface AdConfig {
   advertiser: string;
@@ -27,7 +27,7 @@ function safeHref(value: string) {
     : "#newsletter";
 }
 
-export default function AdSlot({
+export default async function AdSlot({
   variant,
   config,
   density,
@@ -36,7 +36,7 @@ export default function AdSlot({
   config?: Record<string, unknown>;
   density: "compact" | "comfortable" | "spacious";
 }) {
-  const b = useBi();
+  const { b } = await serverBi();
   const ad = { ...DEFAULTS, ...(config ?? {}) } as AdConfig;
   const href = safeHref(ad.href);
 

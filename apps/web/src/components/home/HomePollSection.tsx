@@ -1,16 +1,16 @@
 import Link from "next/link";
 import type { Poll } from "@hoichoi/db";
 import { PollWidget } from "@/components/polls/PollWidget";
-import { useBi } from "@/components/i18n/LocaleProvider";
+import { serverBi } from "@/lib/bi-server";
 
-export function HomePollSection({
+export async function HomePollSection({
   poll,
   results,
 }: {
   poll: Poll | null;
   results: { optionId: string; votes: number }[];
 }) {
-  const b = useBi();
+  const { b } = await serverBi();
   if (!poll) return null;
   return (
     <section className="mx-auto max-w-[1400px] px-4 py-10 md:px-8 md:py-14">

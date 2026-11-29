@@ -1,5 +1,5 @@
 import { sourceVisual, sourcePhraseBn } from "@/lib/source-meta";
-import { useBi } from "@/components/i18n/LocaleProvider";
+import { serverBi } from "@/lib/bi-server";
 
 /**
  * Archived original post card.
@@ -11,7 +11,7 @@ import { useBi } from "@/components/i18n/LocaleProvider";
  * the source name, the collection time and the captured text. Fabricated
  * reaction numbers are gone.
  */
-export function SourceArchive({
+export async function SourceArchive({
   author,
   sourceName,
   text,
@@ -27,7 +27,7 @@ export function SourceArchive({
   /** Drives platform detection + the archive badge wording. */
   sourceUrl?: string | null;
 }) {
-  const b = useBi();
+  const { b } = await serverBi();
   const v = sourceVisual({ source_url: sourceUrl, source_name: sourceName });
   return (
     <div className="relative overflow-hidden rounded-xl border border-ink/25 bg-white text-[#1c1e21]">

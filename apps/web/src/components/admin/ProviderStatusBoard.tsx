@@ -7,7 +7,6 @@ import {
 } from "@hoichoi/db";
 import { Card, CardHead } from "@/components/admin/ui/Card";
 import { serverBi } from "@/lib/bi-server";
-import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * Every AI provider's state, at once.
@@ -86,8 +85,8 @@ function reason(row: AiProviderStatusRow, verdict: ProviderVerdict): string {
   return `শেষ কল সফল${latency}`;
 }
 
-function HourBars({ row }: { row: AiProviderStatusRow }) {
-  const b = useBi();
+async function HourBars({ row }: { row: AiProviderStatusRow }) {
+  const { b } = await serverBi();
   const buckets = row.stats.hourly;
   const max = Math.max(1, ...buckets.map((b) => b.calls));
   return (
@@ -129,14 +128,14 @@ function HourBars({ row }: { row: AiProviderStatusRow }) {
   );
 }
 
-function ProviderCard({
+async function ProviderCard({
   row,
   envKeyPresent,
 }: {
   row: AiProviderStatusRow;
   envKeyPresent: boolean;
 }) {
-  const b = useBi();
+  const { b } = await serverBi();
   const verdict = providerVerdict(row);
   const style = VERDICT_STYLE[verdict];
   const glow = PROVIDER_VERDICT_GLOW[verdict];
@@ -231,7 +230,7 @@ function ProviderCard({
   );
 }
 
-function Group({
+async function Group({
   title,
   kicker,
   rows,
@@ -242,7 +241,7 @@ function Group({
   rows: AiProviderStatusRow[];
   present: Set<string>;
 }) {
-  const b = useBi();
+  const { b } = await serverBi();
   if (rows.length === 0) {
     return (
       <div className="mt-4">

@@ -1,5 +1,5 @@
 import type { RadarSnapshot, RunDayPoint } from "@hoichoi/db";
-import { useBi } from "@/components/i18n/LocaleProvider";
+import { serverBi } from "@/lib/bi-server";
 
 /**
  * Server-rendered SVG charts for the admin dashboard.
@@ -39,8 +39,8 @@ const SERIES = [
   { key: "duplicates" as const, label: "ডুপ্লিকেট ব্লকড", color: "var(--chart-duplicates)" },
 ];
 
-export function RunTrendChart({ series }: { series: RunDayPoint[] }) {
-  const b = useBi();
+export async function RunTrendChart({ series }: { series: RunDayPoint[] }) {
+  const { b } = await serverBi();
   const W = 760;
   const H = 224;
   const padL = 44;
@@ -177,8 +177,8 @@ export function RunTrendChart({ series }: { series: RunDayPoint[] }) {
   );
 }
 
-export function CategoryFunnel({ radar }: { radar: RadarSnapshot }) {
-  const b = useBi();
+export async function CategoryFunnel({ radar }: { radar: RadarSnapshot }) {
+  const { b } = await serverBi();
   const rows = radar.categories.map((c) => {
     const collected = radar.stages.collected[c.slug] ?? 0;
     const queued = radar.stages.queued[c.slug] ?? 0;

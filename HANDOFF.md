@@ -38,13 +38,13 @@ anything. The current priority is correctness, trust and small verified fixes.
 
 ## 2. Snapshot at handoff
 
-- Date: **2026-11-26**
+- Date: **2026-11-29**
 - Repository: `https://github.com/bugsfreeweb/Hoichoi.git`, branch `main`
 - Production: **https://hoichoifeed.vercel.app**
 - Last production-verified commit at creation of this file: **`4c931f9`**
   (the desktop option-colour fix is in this handoff commit; check `/api/health`
   after it deploys)
-- Database: Turso/libSQL, **49 migrations applied**
+- Database: Turso/libSQL, **51 migrations applied**
 - Media CDN: `https://cdn.jsdelivr.net/gh/bugsfreeweb/HoichoiMedia@main/media/<relative path>`
   Production has no `MEDIA_GITHUB_TOKEN`, so the DB media fallback is live.
 - Latest observed public totals: roughly **1,500 published posts**; the exact
@@ -344,9 +344,26 @@ These are product rules, not suggestions.
 2. **Admin copy is now bilingual end to end.** Page headings (`24dcde5`), the
    ads / collection-switch / pipeline / media / mail panels (`4764428`) and the
    site / visibility / live-event / font / maintenance panels (`b0743a7`).
-   What stays Bangla on purpose: preview sample posts, the font specimen, the
-   hero brand word, and the dashboard hero scene (`packages/dash`), which is a
-   designed scene matched to the mockups rather than page chrome.
+   The public site followed in this session — see §10 entry of 2026-11-29
+   "English locale stops leaking Bangla" for what is covered and what is not.
+   What still stays Bangla on purpose: post titles/bodies and summaries (the
+   articles are Bangla), source names, preview sample posts, the font specimen
+   and the hero brand word.
+   **Next task in this thread:** home is still ~100% Bangla chrome in English
+   mode. It renders the classic variant (`components/home/*`) whose scene and
+   live strip come from `packages/dash`, which has no locale plumbing. The
+   cheapest honest path: add an optional `locale` prop to the `@hoichoi/dash`
+   views, default it to `"bn"`, and pass `locale` from the two web callers —
+   then `bn`/`en` pairs inside the package start rendering by locale instead of
+   always Bangla. Verify with `.tmp/measure-en.py`, which prints counts per
+   page; home should fall from ~101 fragments to single digits.
+   **Still Bangla inside the English console** (the honest remaining list, all
+   inside `packages/dash`, which has no locale plumbing yet): the dashboard KPI
+   labels/hints, the pipeline-trend and category-funnel cards, the desk monitor
+   tabs (`সারসংক্ষেপ / বিশ্লেষণ / পাইপলাইন / ইনসাইট / …`), the traffic and storage
+   views, and the `admin-dashboard.ts` `hint` strings. Fixing it means adding a
+   `locale` prop to `@hoichoi/dash` views and a `hintEn` beside every `bn/en`
+   pair; `/admin/logs` row text is operator data and stays as written.
 3. **Manual desk corrections — the two flagged ones are done.** Applied
    `2026-11-29T04:59Z` with `category.reclassify` audit rows
    (`editor: agent:handoff-9.3`): the Falklands story left `bangladesh` for
@@ -377,6 +394,88 @@ layout is deterministic enough to verify locally first with
 ## 10. Handoff log
 
 Append a short entry after every completed task. Keep newest first.
+
+### 2026-11-29 — the English locale stops leaking Bangla (public site + console)
+
+The complaint was concrete: choose English and half the page is still Bangla.
+Measured before and after by rendering `?lang=en` and counting Bangla text
+nodes, not by eye.
+
+**Public pages** (`e3a38ea`, `aea817a`, `a8de9c5`, `83b1a42`, `1f7de9f`).
+Measured by rendering `?lang=en` and counting Bangla text nodes:
+
+| page | before | after |
+|---|---|---|
+| about/editorial | 29 | 21 |
+| privacy / terms / dmca / contact | 15–24 | 13–14 |
+| cookies | 46 | 16 |
+| system | 44 | 14 |
+| about | 37 | 26 |
+| post | 75 | 68 |
+| home | 101 | 101 |
+
+Read that table honestly: the policy and about pages lost most of their Bangla
+chrome, the post page lost its labels, and **home did not move**. Home renders
+`components/home/*` (the classic variant) as well as the marquee widgets, and
+the classic variant is fed by `packages/dash` scenes plus a live-events strip;
+those are the largest remaining leak and the next task, not a finished one. A
+post article stays Bangla on purpose — the article *is* Bangla; its labels,
+kickers, comment form and related list are what was translated.
+
+Decisions worth keeping:
+- **Tab titles too.** Eleven static `export const metadata` became
+  `generateMetadata()` reading the locale — a browser tab is part of what an
+  English reader sees.
+- **`timeAgo(d, locale)`** in `lib/mv/format.ts` now takes the locale: “N min
+  ago” with Latin digits, not “N মিনিট আগে” inside English copy.
+- **Ad inventory is bilingual in the database.** Slot names lived only as
+  Bangla; migration `050_ad_slot_names_en.sql` adds `name_en`/`description_en`,
+  `listAdSlots()` falls back to Bangla, and `ensureAdSlotInventory()` backfills
+  existing databases (migrations only run on an empty one).
+- **`applyMigration()` survives a re-added column (`4f22e99`).** `050` adds columns the
+  runtime helper also adds, so `db:migrate` died with “duplicate column name”
+  and took the web build with it. It now retries statement by statement and
+  skips only those ALTERs — the splitter ignores `;` inside strings and comments.
+- **“FACT-CHECKED” is a claim.** The first English wording for the editorial
+  page reintroduced the phrase; `trust-claims.test.ts` caught it and the copy
+  now says “we don't put a rubber stamp on a story”.
+
+**Admin console** (`3dea228`, `d4cbcea`, `782dd9f`, `acbbc2e`, `0fa13f1`,
+`0e886b5`): post editor, image generator, setup
+guide, source rows, provider form/status, verification, live event form and
+control page, ads section, invoices, desks, credentials, MFA, dashboard charts,
+the sidebar template catalogue (`nameEn`/`noteEn` in `@hoichoi/shared-types`)
+and the ad-slot picker all read the locale now.
+
+**Tooling** (gitignored `.tmp/`, keep it):
+```bash
+python .tmp/i18n-list.py <file>            # ordered Bangla strings in the file
+python .tmp/i18n-apply.py <file> <en.json> --hook all|server|none
+python .tmp/measure-en.py                  # Bangla fragments per public page
+python .tmp/measure-admin.py               # same for the admin console (needs
+                                           # .tmp/adm.cookies — see §4)
+```
+`i18n-apply.py` consumes the list **positionally**, so no Bengali is ever
+retyped by hand (that is where Unicode-form mismatches come from); `__keep__`
+leaves a string alone. `--hook server` makes a sync page async because
+`serverBi()` awaits the locale.
+
+**One trap worth writing down.** `useBi()` is a client hook. Adding it to a
+component that has no `"use client"` builds fine and then throws at runtime —
+`Attempted to call useBi() from the server` — which is a 500 on the home page,
+not a cosmetic bug. Six such components (`FbPost`, `HomePollSection`, `AdSlot`,
+`DashboardCharts`, `ProviderStatusBoard`, `SetupGuide`) were converted to
+`serverBi()` and made `async`. Rule of thumb: if the file has no
+`"use client"`, use `serverBi()`; if it has one, use `useBi()`.
+
+Verified at `HEAD`: `pnpm typecheck` 10/10, the full web suite (43 blocks,
+all green), `pnpm --filter @hoichoi/db test`, migrations-sync 51/51, and a
+production build serving `/`, `/post/<slug>`, `/about`, `/privacy`,
+`/advertise`, `/poll` and `/admin` with 200 under `?lang=en` (checked with the
+admin cookie jar; the 500s from the `useBi()`-in-a-server-component mistake
+are gone).
+
+Still blocked on the operator: `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN`.
 
 ### 2026-11-29 — Facebook sharing is now per-story (`d8846fb`)
 - Publishing and sharing are separate decisions. Migration 049 adds
