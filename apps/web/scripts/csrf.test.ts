@@ -102,9 +102,23 @@ check("an explicitly allowed origin passes", () => {
 check("the guard is wired centrally, not per route", () => {
   const mw = fs.readFileSync(path.resolve(import.meta.dirname, "../src/middleware.ts"), "utf8");
   assert.match(mw, /csrfVerdict/);
-  assert.match(mw, /"\/api\/:path\*"/);
-  assert.match(mw, /"\/admin\/:path\*"/);
-  assert.match(mw, /"\/portal\/:path\*"/);
+  // The matcher is one negative lookahead over every path (only `_next/`,
+  // `fonts/` and file requests are skipped), so a route written tomorrow is
+  // covered without editing anything. This used to assert three literal
+  // prefixes (`/api/:path*` and friends); when the matcher was widened to carry
+  // `?lang=` onto public pages the old assertion failed even though coverage had
+  // grown, so the check now proves the property instead of the spelling.
+  const matcher = /matcher:\s*\[([^\]]*)\]/.exec(mw)?.[1]?.trim() ?? "";
+  assert.ok(matcher.length > 0, "middleware must declare a matcher");
+  assert.match(matcher, /\(\?!/, "matcher must be a negative lookahead over all paths");
+  assert.match(matcher, /_next\//, "static build output must be skipped");
+  for (const must of ["/api", "/admin", "/portal"]) {
+    assert.equal(
+      matcher.includes(`"${must}/:path*"`) || matcher.includes(`"${must}`),
+      false,
+      `the matcher must not be narrowed to ${must}`,
+    );
+  }
   assert.match(mw, /status: 403/);
 });
 
