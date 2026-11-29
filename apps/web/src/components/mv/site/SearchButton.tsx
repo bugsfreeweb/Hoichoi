@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { BookmarkCheck, Clock3, CornerDownLeft, Search, X } from "lucide-react";
 import { playClick } from "@/lib/mv/sound";
 import { bn } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 interface Hit {
   slug: string;
@@ -49,6 +50,7 @@ function Row({ hit, onPick }: { hit: Hit; onPick: () => void }) {
 }
 
 export default function SearchButton({ className }: { className?: string }) {
+  const b = useBi();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -135,8 +137,8 @@ export default function SearchButton({ className }: { className?: string }) {
           playClick(720);
           setOpen(true);
         }}
-        aria-label="খুঁজুন"
-        title="খুঁজুন (/)"
+        aria-label={b("খুঁজুন", "Search")}
+        title={b("খুঁজুন (/)", "Search (/)")}
         className={clsx(
           "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 text-mist-300 transition-colors hover:border-white/25 hover:text-mist-100",
           className,
@@ -146,7 +148,7 @@ export default function SearchButton({ className }: { className?: string }) {
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[120] flex items-start justify-center px-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="প্রতিবেদন খুঁজুন">
+        <div className="fixed inset-0 z-[120] flex items-start justify-center px-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label={b("প্রতিবেদন খুঁজুন", "Search stories")}>
           <div className="absolute inset-0 bg-ink-950/80 backdrop-blur-md" onClick={close} />
           <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-ink-900 shadow-2xl">
             <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
@@ -156,12 +158,12 @@ export default function SearchButton({ className }: { className?: string }) {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="শিরোনাম, বিষয় বা ট্যাগ লিখে খুঁজুন…"
-                aria-label="খোঁজার শব্দ"
+                placeholder={b("শিরোনাম, বিষয় বা ট্যাগ লিখে খুঁজুন…", "Type a headline, topic or tag to search…")}
+                aria-label={b("খোঁজার শব্দ", "Search terms")}
                 className="w-full bg-transparent text-[16px] text-mist-100 outline-none placeholder:text-mist-400"
               />
-              {busy ? <span className="mono-label shrink-0 animate-pulse text-mist-400">খোঁজা হচ্ছে…</span> : null}
-              <button onClick={close} aria-label="বন্ধ করুন" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 text-mist-300 hover:bg-white/5">
+              {busy ? <span className="mono-label shrink-0 animate-pulse text-mist-400">{b("খোঁজা হচ্ছে…", "Searching…")}</span> : null}
+              <button onClick={close} aria-label={b("বন্ধ করুন", "Close")} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 text-mist-300 hover:bg-white/5">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -183,14 +185,13 @@ export default function SearchButton({ className }: { className?: string }) {
                   {saved.length ? (
                     <>
                       <p className="mono-label flex items-center gap-1.5 px-2.5 pb-1.5 pt-1 text-mist-400">
-                        <BookmarkCheck className="h-3 w-3 text-mint-400" /> আপনার সংরক্ষিত পাঠ
-                      </p>
+                        <BookmarkCheck className="h-3 w-3 text-mint-400" />{b("আপনার সংরক্ষিত পাঠ", "Your saved reading")}</p>
                       {saved.map((h) => (
                         <Row key={`s-${h.slug}`} hit={h} onPick={close} />
                       ))}
                     </>
                   ) : null}
-                  <p className="mono-label px-2.5 pb-1.5 pt-3 text-mist-400">সর্বশেষ প্রতিবেদন</p>
+                  <p className="mono-label px-2.5 pb-1.5 pt-3 text-mist-400">{b("সর্বশেষ প্রতিবেদন", "Latest stories")}</p>
                   {latest.map((h) => (
                     <Row key={`l-${h.slug}`} hit={h} onPick={close} />
                   ))}
@@ -199,8 +200,8 @@ export default function SearchButton({ className }: { className?: string }) {
             </div>
 
             <div className="flex items-center justify-between border-t border-white/10 bg-ink-950/50 px-4 py-2.5">
-              <span className="mono-label text-mist-400">খুলতে <kbd className="rounded border border-white/15 px-1.5">/</kbd> · বন্ধ করতে <kbd className="rounded border border-white/15 px-1.5">Esc</kbd></span>
-              <span className="mono-label flex items-center gap-1 text-mist-400"><CornerDownLeft className="h-3 w-3" /> ক্লিক করে পড়ুন</span>
+              <span className="mono-label text-mist-400">{b("খুলতে", "to open")}<kbd className="rounded border border-white/15 px-1.5">/</kbd>{b("· বন্ধ করতে", "· to close")}<kbd className="rounded border border-white/15 px-1.5">Esc</kbd></span>
+              <span className="mono-label flex items-center gap-1 text-mist-400"><CornerDownLeft className="h-3 w-3" />{b("ক্লিক করে পড়ুন", "Click to read")}</span>
             </div>
           </div>
         </div>

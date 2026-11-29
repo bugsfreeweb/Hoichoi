@@ -6,6 +6,7 @@ import { useLive } from "./LiveProvider";
 import { PollCard, TimeAgo } from "./Widgets";
 import { getStoredName, storeName } from "@/lib/live-client";
 import { bn, bnCompact, clsx } from "@/lib/live-format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const NAME_COLORS = ["#d2202c", "#0b7c72", "#2563eb", "#b45309", "#7c3aed", "#db2777", "#5f8f0e"];
 const NAME_COLORS_DARK = ["#fa8b9b", "#2dd4bf", "#90afff", "#ffb454", "#c4b5fd", "#f9a8d4", "#c8f65d"];
@@ -44,6 +45,7 @@ export function LiveChat({
   height?: number;
   className?: string;
 }) {
+  const b = useBi();
   const { feed, comment, like, liking } = useLive();
   const dark = tone === "dark";
   const [name, setName] = useState("");
@@ -93,7 +95,7 @@ export function LiveChat({
     return (
       <div className={clsx("flex flex-col items-center justify-center gap-2 py-10 text-center", className)}>
         <MessageSquareText size={20} className={dark ? "text-white/70" : "text-ink-soft"} />
-        <p className={clsx("text-[13px]", dark ? "text-white/60" : "text-ink-soft")}>এই লাইভে মন্তব্য বন্ধ রাখা হয়েছে</p>
+        <p className={clsx("text-[13px]", dark ? "text-white/60" : "text-ink-soft")}>{b("এই লাইভে মন্তব্য বন্ধ রাখা হয়েছে", "Comments are closed on this live event")}</p>
       </div>
     );
   }
@@ -110,7 +112,7 @@ export function LiveChat({
       )}
 
       <div ref={scrollRef} className="scroll-thin flex-1 overflow-y-auto pr-1" style={{ maxHeight: height }}>
-        {list.length === 0 && <p className={clsx("py-8 text-center text-[13px]", dark ? "text-white/50" : "text-ink-soft")}>প্রথম মন্তব্যটি আপনিই করুন</p>}
+        {list.length === 0 && <p className={clsx("py-8 text-center text-[13px]", dark ? "text-white/50" : "text-ink-soft")}>{b("প্রথম মন্তব্যটি আপনিই করুন", "Be the first to comment")}</p>}
         {variant === "chat" ? (
           <ul className="space-y-2.5 py-1">
             {list.map((c) => (
@@ -126,11 +128,11 @@ export function LiveChat({
                     {c.name}
                   </b>
                   {c.body}
-                  {c.status === "pending" && <span className="ml-1.5 font-mono-x text-[9.5px] text-[#ffb454]">· রিভিউয়ে</span>}
+                  {c.status === "pending" && <span className="ml-1.5 font-mono-x text-[9.5px] text-[#ffb454]">{b("· রিভিউয়ে", "· in review")}</span>}
                 </p>
                 <button
                   type="button"
-                  aria-label="পছন্দ"
+                  aria-label={b("পছন্দ", "Like")}
                   onClick={() => like(c.id)}
                   disabled={liking.includes(c.id)}
                   aria-busy={liking.includes(c.id)}
@@ -151,11 +153,11 @@ export function LiveChat({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className={clsx("text-[13px] font-bold", dark ? "text-white" : "text-ink")}>
-                      {c.name} {c.mine && <span className="ml-1 font-mono-x text-[9.5px] font-normal text-ink-soft">(আপনি)</span>}
+                      {c.name} {c.mine && <span className="ml-1 font-mono-x text-[9.5px] font-normal text-ink-soft">{b("(আপনি)", "(you)")}</span>}
                     </p>
                     <TimeAgo iso={c.createdAt} className={clsx("text-[11px]", dark ? "text-white/70" : "text-ink-soft")} />
                   </div>
-                  {c.status === "pending" && <span className="bg-amberx/15 px-2 py-0.5 font-mono-x text-[9px] text-amberx">রিভিউয়ের অপেক্ষায়</span>}
+                  {c.status === "pending" && <span className="bg-amberx/15 px-2 py-0.5 font-mono-x text-[9px] text-amberx">{b("রিভিউয়ের অপেক্ষায়", "Awaiting review")}</span>}
                 </div>
                 <p className={clsx("mt-2 pl-[42px] text-[14px] leading-relaxed", dark ? "text-white/80" : "text-ink/85")}>{c.body}</p>
                 <div className="mt-1.5 pl-[42px]">
@@ -180,9 +182,9 @@ export function LiveChat({
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="আপনার নাম"
+            placeholder={b("আপনার নাম", "Your name")}
             maxLength={40}
-            aria-label="আপনার নাম"
+            aria-label={b("আপনার নাম", "Your name")}
             className={clsx(
               "w-[34%] min-w-0 border px-2.5 py-2 text-[13px] outline-none",
               dark ? "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-white/50" : "border-ink/20 bg-card text-ink placeholder:text-ink/40 focus:border-ink",
@@ -193,7 +195,7 @@ export function LiveChat({
             onChange={(e) => setText(e.target.value)}
             placeholder={ev.status === "ended" ? "রিপ্লে নিয়ে আপনার মত…" : "লাইভ আলোচনায় যোগ দিন…"}
             maxLength={400}
-            aria-label="মন্তব্য"
+            aria-label={b("মন্তব্য", "Comment")}
             className={clsx(
               "min-w-0 flex-1 border px-2.5 py-2 text-[13px] outline-none",
               dark ? "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-white/50" : "border-ink/20 bg-card text-ink placeholder:text-ink/40 focus:border-ink",
@@ -202,7 +204,7 @@ export function LiveChat({
           <button
             type="submit"
             disabled={busy}
-            aria-label="পাঠান"
+            aria-label={b("পাঠান", "Send")}
             className={clsx("flex w-10 shrink-0 items-center justify-center transition-colors disabled:opacity-50", dark ? "bg-[#c8f65d] text-[#0a0c10] hover:bg-white" : "bg-ink text-on-accent hover:bg-alizarin")}
           >
             <Send size={15} />
@@ -227,6 +229,7 @@ export function LiveChat({
 
 /* ------------------------------------------------------------------ */
 export function QABox({ tone = "default", height = 420, className }: { tone?: "default" | "dark"; height?: number; className?: string }) {
+  const b = useBi();
   const { feed, ask, upvote } = useLive();
   const dark = tone === "dark";
   const [name, setName] = useState("");
@@ -236,7 +239,7 @@ export function QABox({ tone = "default", height = 420, className }: { tone?: "d
   useEffect(() => setName(getStoredName()), []);
 
   if (!feed.event.qaEnabled) {
-    return <p className={clsx("py-10 text-center text-[13px]", dark ? "text-white/60" : "text-ink-soft", className)}>প্রশ্নোত্তর এই মুহূর্তে বন্ধ</p>;
+    return <p className={clsx("py-10 text-center text-[13px]", dark ? "text-white/60" : "text-ink-soft", className)}>{b("প্রশ্নোত্তর এই মুহূর্তে বন্ধ", "Q&A is closed right now")}</p>;
   }
 
   const submit = async (e: FormEvent) => {
@@ -257,11 +260,11 @@ export function QABox({ tone = "default", height = 420, className }: { tone?: "d
   return (
     <div className={clsx("flex flex-col", className)}>
       <form onSubmit={submit} className={clsx("border p-3", dark ? "border-white/10 bg-white/[0.03]" : "border-ink/15 bg-card")}>
-        <p className={clsx("font-mono-x text-[9.5px] tracking-[0.2em] uppercase", dark ? "text-[#c8f65d]" : "text-alizarin")}>ডেস্ককে প্রশ্ন করুন</p>
+        <p className={clsx("font-mono-x text-[9.5px] tracking-[0.2em] uppercase", dark ? "text-[#c8f65d]" : "text-alizarin")}>{b("ডেস্ককে প্রশ্ন করুন", "Ask the desk")}</p>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="যেমন: বৃষ্টি হলে ম্যাচের ফল কীভাবে নির্ধারণ হবে?"
+          placeholder={b("যেমন: বৃষ্টি হলে ম্যাচের ফল কীভাবে নির্ধারণ হবে?", "e.g. how will the result be decided if it rains?")}
           rows={2}
           maxLength={300}
           className={clsx("mt-2 w-full resize-none border-0 bg-transparent text-[13.5px] outline-none", dark ? "text-white placeholder:text-white/35" : "text-ink placeholder:text-ink/40")}
@@ -270,26 +273,24 @@ export function QABox({ tone = "default", height = 420, className }: { tone?: "d
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="আপনার নাম"
+            placeholder={b("আপনার নাম", "Your name")}
             maxLength={40}
             className={clsx("min-w-0 flex-1 border-b bg-transparent py-1 text-[12.5px] outline-none", dark ? "border-white/15 text-white placeholder:text-white/35" : "border-ink/20 text-ink placeholder:text-ink/40")}
           />
-          <button type="submit" disabled={busy} className={clsx("px-3.5 py-1.5 text-[12px] font-bold disabled:opacity-50", dark ? "bg-[#c8f65d] text-[#0a0c10]" : "bg-ink text-on-accent hover:bg-alizarin")}>
-            প্রশ্ন পাঠান
-          </button>
+          <button type="submit" disabled={busy} className={clsx("px-3.5 py-1.5 text-[12px] font-bold disabled:opacity-50", dark ? "bg-[#c8f65d] text-[#0a0c10]" : "bg-ink text-on-accent hover:bg-alizarin")}>{b("প্রশ্ন পাঠান", "Send the question")}</button>
         </div>
         <Notice msg={msg} dark={dark} />
       </form>
 
       <ul className="scroll-thin mt-3 space-y-2.5 overflow-y-auto pr-1" style={{ maxHeight: height }}>
-        {feed.questions.length === 0 && <li className={clsx("py-6 text-center text-[13px]", dark ? "text-white/50" : "text-ink-soft")}>এখনো কোনো প্রশ্ন প্রকাশিত হয়নি</li>}
+        {feed.questions.length === 0 && <li className={clsx("py-6 text-center text-[13px]", dark ? "text-white/50" : "text-ink-soft")}>{b("এখনো কোনো প্রশ্ন প্রকাশিত হয়নি", "No question has been published yet")}</li>}
         {feed.questions.map((q) => (
           <li key={q.id} className={clsx("flex gap-3 border p-3", dark ? "border-white/10" : "border-ink/12", q.status === "pending" && "opacity-70")}>
             <button
               type="button"
               onClick={() => upvote(q.id)}
               disabled={q.voted}
-              aria-label="প্রশ্নটি সমর্থন করুন"
+              aria-label={b("প্রশ্নটি সমর্থন করুন", "Support this question")}
               className={clsx(
                 "flex h-12 w-10 shrink-0 flex-col items-center justify-center border text-[11px] font-bold transition",
                 q.voted ? (dark ? "border-[#c8f65d] text-[#c8f65d]" : "border-lime text-lime") : dark ? "border-white/15 text-white/70 hover:border-white" : "border-ink/20 text-ink hover:border-ink",
@@ -302,11 +303,11 @@ export function QABox({ tone = "default", height = 420, className }: { tone?: "d
               <p className={clsx("text-[13.5px] leading-snug font-semibold", dark ? "text-white" : "text-ink")}>{q.body}</p>
               <p className={clsx("mt-1 text-[11px]", dark ? "text-white/70" : "text-ink-soft")}>
                 {q.name} · <TimeAgo iso={q.createdAt} />
-                {q.status === "pending" && <span className="ml-1.5 text-amberx">· রিভিউয়ের অপেক্ষায়</span>}
+                {q.status === "pending" && <span className="ml-1.5 text-amberx">{b("· রিভিউয়ের অপেক্ষায়", "· awaiting review")}</span>}
               </p>
               {q.status === "answered" && q.answer && (
                 <div className={clsx("mt-2 border-l-2 pl-3", dark ? "border-[#c8f65d]" : "border-lime")}>
-                  <p className={clsx("font-mono-x text-[9px] tracking-[0.18em] uppercase", dark ? "text-[#c8f65d]" : "text-lime")}>ডেস্কের উত্তর</p>
+                  <p className={clsx("font-mono-x text-[9px] tracking-[0.18em] uppercase", dark ? "text-[#c8f65d]" : "text-lime")}>{b("ডেস্কের উত্তর", "The desk's answer")}</p>
                   <p className={clsx("mt-0.5 text-[13px] leading-relaxed", dark ? "text-white/80" : "text-ink/85")}>{q.answer}</p>
                 </div>
               )}

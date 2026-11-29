@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Comment } from "@hoichoi/shared-types";
 import { agoBn, toBn } from "@/lib/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const Icons = {
   MessageCircle: (
@@ -34,6 +35,7 @@ export function CommentsSection({
   initial: Comment[];
   initialTotal: number;
 }) {
+  const b = useBi();
   const [comments, setComments] = useState<Comment[]>(initial);
   const [total, setTotal] = useState<number>(initialTotal);
   const [votes, setVotes] = useState<Record<string, "like" | "dislike">>({});
@@ -158,7 +160,7 @@ export function CommentsSection({
   }
 
   return (
-    <section id="comments" className="bn-surface-comments mt-20 border-t-2 border-ink pt-10" aria-label="মন্তব্য">
+    <section id="comments" className="bn-surface-comments mt-20 border-t-2 border-ink pt-10" aria-label={b("মন্তব্য", "Comments")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-3 font-serif-bn text-[26px] font-black text-ink">
           {Icons.MessageCircle}
@@ -177,21 +179,18 @@ export function CommentsSection({
 
       <form onSubmit={submit} className="mt-6 border border-ink/20 bg-paper-deep/40 p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-[190px_1fr]">
-          <label className="text-[13px] font-semibold text-ink">
-            আপনার নাম
-            <input
+          <label className="text-[13px] font-semibold text-ink">{b("আপনার নাম", "Your name")}<input
               required
               minLength={2}
               maxLength={60}
               autoComplete="name"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
-              placeholder="নাম লিখুন"
+              placeholder={b("নাম লিখুন", "Type your name")}
               className="mt-2 w-full border border-ink/20 bg-paper px-3 py-3 text-[13.5px] outline-none focus:border-alizarin"
             />
           </label>
-          <label className="text-[13px] font-semibold text-ink">
-            ইমেইল <span className="font-normal text-ink-soft">(প্রকাশিত হয় না)</span>
+          <label className="text-[13px] font-semibold text-ink">{b("ইমেইল", "Email")}<span className="font-normal text-ink-soft">{b("(প্রকাশিত হয় না)", "(not published)")}</span>
             <input
               type="email"
               required
@@ -203,16 +202,14 @@ export function CommentsSection({
               className="mt-2 w-full border border-ink/20 bg-paper px-3 py-3 text-[13.5px] outline-none focus:border-alizarin"
             />
           </label>
-          <label className="text-[13px] font-semibold text-ink sm:col-span-2">
-            আপনার মতামত
-            <textarea
+          <label className="text-[13px] font-semibold text-ink sm:col-span-2">{b("আপনার মতামত", "Your opinion")}<textarea
               required
               minLength={2}
               maxLength={800}
               rows={3}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="এই প্রতিবেদন নিয়ে আপনি কী ভাবছেন?"
+              placeholder={b("এই প্রতিবেদন নিয়ে আপনি কী ভাবছেন?", "What do you think about this report?")}
               className="mt-2 w-full resize-y border border-ink/20 bg-paper px-3 py-3 text-[13.5px] outline-none focus:border-alizarin"
             />
           </label>
@@ -308,9 +305,7 @@ export function CommentsSection({
           </article>
         ))}
         {!comments.length && (
-          <div className="py-10 text-center text-[13px] text-ink-soft">
-            এখনো কোনো অনুমোদিত মন্তব্য নেই। আপনার মতামত দিয়ে আলোচনা শুরু করুন।
-          </div>
+          <div className="py-10 text-center text-[13px] text-ink-soft">{b("এখনো কোনো অনুমোদিত মন্তব্য নেই। আপনার মতামত দিয়ে আলোচনা শুরু করুন।", "No approved comments yet. Start the conversation with your opinion.")}</div>
         )}
       </div>
     </section>

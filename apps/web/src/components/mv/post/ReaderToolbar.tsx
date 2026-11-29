@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { playClick } from "@/lib/mv/sound";
 import { bn } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const SIZE_KEY = "hoichoi-reading-size";
 const SAVE_KEY = "hoichoi-saved";
@@ -95,6 +96,7 @@ export default function ReaderToolbar({
   variant?: ToolsVariant | string;
   className?: string;
 }) {
+  const b = useBi();
   const speech = useSpeech(`${title}. ${plainText}`);
   const [size, setSize] = useState(1);
   const [ready, setReady] = useState(false);
@@ -178,21 +180,18 @@ export default function ReaderToolbar({
   const listen = speech.supported ? (
     <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1">
       {!speech.speaking ? (
-        <button onClick={speech.start} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-950 transition-all hover:brightness-110" style={{ background: "var(--accent)" }} title="প্রতিবেদনটি শুনুন">
-          <Play className="h-3.5 w-3.5" /> শুনুন
-        </button>
+        <button onClick={speech.start} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-950 transition-all hover:brightness-110" style={{ background: "var(--accent)" }} title={b("প্রতিবেদনটি শুনুন", "Listen to this report")}>
+          <Play className="h-3.5 w-3.5" />{b("শুনুন", "LISTEN")}</button>
       ) : (
         <>
           <button onClick={speech.paused ? speech.resume : speech.pause} className="grid h-7 w-7 place-items-center rounded-full text-mist-200 hover:bg-white/10" title={speech.paused ? "চালু করুন" : "বিরতি"}>
             {speech.paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
           </button>
-          <button onClick={speech.stop} className="grid h-7 w-7 place-items-center rounded-full text-rose-400 hover:bg-white/10" title="বন্ধ করুন">
+          <button onClick={speech.stop} className="grid h-7 w-7 place-items-center rounded-full text-rose-400 hover:bg-white/10" title={b("বন্ধ করুন", "Close")}>
             <Square className="h-3 w-3" />
           </button>
           <span className="mono-label pr-2 text-mint-400">
-            <span className="mr-1 inline-block h-1.5 w-1.5 animate-ping rounded-full bg-current" />
-            পড়া হচ্ছে
-          </span>
+            <span className="mr-1 inline-block h-1.5 w-1.5 animate-ping rounded-full bg-current" />{b("পড়া হচ্ছে", "Reading")}</span>
         </>
       )}
     </div>
@@ -201,11 +200,11 @@ export default function ReaderToolbar({
   const sizer = (
     <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-1.5 py-1">
       <Type className="ml-1 h-3.5 w-3.5 text-mist-400" />
-      <button onClick={() => setSize((s) => Math.max(0.85, Number((s - 0.05).toFixed(2))))} className="grid h-6 w-6 place-items-center rounded-full text-mist-300 hover:bg-white/10 hover:text-mist-100" title="লেখা ছোট করুন" aria-label="লেখা ছোট করুন">
+      <button onClick={() => setSize((s) => Math.max(0.85, Number((s - 0.05).toFixed(2))))} className="grid h-6 w-6 place-items-center rounded-full text-mist-300 hover:bg-white/10 hover:text-mist-100" title={b("লেখা ছোট করুন", "Smaller text")} aria-label={b("লেখা ছোট করুন", "Smaller text")}>
         <Minus className="h-3 w-3" />
       </button>
       <span className="mono-label w-9 text-center text-mist-300">{bn(Math.round(size * 100))}%</span>
-      <button onClick={() => setSize((s) => Math.min(1.35, Number((s + 0.05).toFixed(2))))} className="grid h-6 w-6 place-items-center rounded-full text-mist-300 hover:bg-white/10 hover:text-mist-100" title="লেখা বড় করুন" aria-label="লেখা বড় করুন">
+      <button onClick={() => setSize((s) => Math.min(1.35, Number((s + 0.05).toFixed(2))))} className="grid h-6 w-6 place-items-center rounded-full text-mist-300 hover:bg-white/10 hover:text-mist-100" title={b("লেখা বড় করুন", "Larger text")} aria-label={b("লেখা বড় করুন", "Larger text")}>
         <Plus className="h-3 w-3" />
       </button>
     </div>
@@ -280,13 +279,13 @@ export default function ReaderToolbar({
       <div className={className}>
         <div className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-stretch gap-2 rounded-2xl border border-white/12 bg-ink-900/90 p-2 backdrop-blur-xl xl:flex">
           {speech.supported ? (
-            <button onClick={speech.speaking ? speech.stop : speech.start} className={iconBtn} title={speech.speaking ? "বন্ধ করুন" : "শুনুন"} aria-label="শুনুন">
+            <button onClick={speech.speaking ? speech.stop : speech.start} className={iconBtn} title={speech.speaking ? "বন্ধ করুন" : "শুনুন"} aria-label={b("শুনুন", "Listen")}>
               {speech.speaking ? <Square className="h-4 w-4 text-rose-400" /> : <Play className="h-4 w-4" style={{ color: "var(--accent)" }} />}
             </button>
           ) : null}
-          <button onClick={() => setSize((s) => Math.min(1.35, Number((s + 0.05).toFixed(2))))} className={iconBtn} title="লেখা বড় করুন" aria-label="লেখা বড় করুন"><Plus className="h-4 w-4" /></button>
+          <button onClick={() => setSize((s) => Math.min(1.35, Number((s + 0.05).toFixed(2))))} className={iconBtn} title={b("লেখা বড় করুন", "Larger text")} aria-label={b("লেখা বড় করুন", "Larger text")}><Plus className="h-4 w-4" /></button>
           <span className="mono-label text-center text-mist-400">{bn(Math.round(size * 100))}%</span>
-          <button onClick={() => setSize((s) => Math.max(0.85, Number((s - 0.05).toFixed(2))))} className={iconBtn} title="লেখা ছোট করুন" aria-label="লেখা ছোট করুন"><Minus className="h-4 w-4" /></button>
+          <button onClick={() => setSize((s) => Math.max(0.85, Number((s - 0.05).toFixed(2))))} className={iconBtn} title={b("লেখা ছোট করুন", "Smaller text")} aria-label={b("লেখা ছোট করুন", "Smaller text")}><Minus className="h-4 w-4" /></button>
           <span className="my-0.5 h-px bg-white/10" />
           {actions.map((a) => iconOnly(a))}
         </div>

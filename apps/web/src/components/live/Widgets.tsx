@@ -7,6 +7,7 @@ import { useLive } from "./LiveProvider";
 import { copyText } from "@/lib/live-client";
 import { REACTIONS, type EventStatus } from "@/lib/live-types";
 import { bn, bnCompact, bnNum, bnPercent, bnTime, clsx, countdownParts, timeAgo } from "@/lib/live-format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /* ------------------------------------------------------------------ */
 export function LiveBadge({ status, size = "md", label }: { status: EventStatus; size?: "sm" | "md" | "lg"; label?: string }) {
@@ -57,6 +58,7 @@ export function ViewerCount({ className, label = "জন দেখছেন", to
 
 /* ------------------------------------------------------------------ */
 export function Countdown({ target, compact = false }: { target: string; compact?: boolean }) {
+  const b = useBi();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
@@ -71,7 +73,7 @@ export function Countdown({ target, compact = false }: { target: string; compact
     [p.seconds, "সেকেন্ড"],
   ];
   if (now !== null && p.done) {
-    return <p className="font-serif-bn text-[18px] font-bold">সম্প্রচার যেকোনো মুহূর্তে শুরু হবে…</p>;
+    return <p className="font-serif-bn text-[18px] font-bold">{b("সম্প্রচার যেকোনো মুহূর্তে শুরু হবে…", "The broadcast will start any moment…")}</p>;
   }
   return (
     <div className="flex items-stretch gap-2">
@@ -150,6 +152,7 @@ export function ReactionBar({
 
 /* ------------------------------------------------------------------ */
 export function ShareBar({ className, tone = "default", label = true }: { className?: string; tone?: "default" | "light"; label?: boolean }) {
+  const b = useBi();
   const { feed, share, notify } = useLive();
   const [copied, setCopied] = useState(false);
   const [canNative, setCanNative] = useState(false);
@@ -166,19 +169,19 @@ export function ShareBar({ className, tone = "default", label = true }: { classN
   );
   return (
     <div className={clsx("flex items-center gap-1.5", className)}>
-      {label && <span className={clsx("mr-1 font-mono-x text-[9.5px] tracking-[0.2em] uppercase", tone === "light" ? "text-white/50" : "text-ink-soft")}>শেয়ার</span>}
-      <button type="button" aria-label="ফেসবুকে শেয়ার" className={btn} onClick={() => open("facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url())}`)}>
+      {label && <span className={clsx("mr-1 font-mono-x text-[9.5px] tracking-[0.2em] uppercase", tone === "light" ? "text-white/50" : "text-ink-soft")}>{b("শেয়ার", "SHARE")}</span>}
+      <button type="button" aria-label={b("ফেসবুকে শেয়ার", "Share on Facebook")} className={btn} onClick={() => open("facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url())}`)}>
         <Facebook size={14} />
       </button>
-      <button type="button" aria-label="হোয়াটসঅ্যাপে শেয়ার" className={btn} onClick={() => open("whatsapp", `https://wa.me/?text=${encodeURIComponent(`${feed.event.title} ${url()}`)}`)}>
+      <button type="button" aria-label={b("হোয়াটসঅ্যাপে শেয়ার", "Share on WhatsApp")} className={btn} onClick={() => open("whatsapp", `https://wa.me/?text=${encodeURIComponent(`${feed.event.title} ${url()}`)}`)}>
         <MessageCircle size={14} />
       </button>
-      <button type="button" aria-label="এক্সে শেয়ার" className={btn} onClick={() => open("x", `https://twitter.com/intent/tweet?text=${encodeURIComponent(feed.event.title)}&url=${encodeURIComponent(url())}`)}>
+      <button type="button" aria-label={b("এক্সে শেয়ার", "Share on X")} className={btn} onClick={() => open("x", `https://twitter.com/intent/tweet?text=${encodeURIComponent(feed.event.title)}&url=${encodeURIComponent(url())}`)}>
         <Twitter size={14} />
       </button>
       <button
         type="button"
-        aria-label="লিংক কপি করুন"
+        aria-label={b("লিংক কপি করুন", "Copy the link")}
         className={btn}
         onClick={async () => {
           const success = await copyText(url());
@@ -197,7 +200,7 @@ export function ShareBar({ className, tone = "default", label = true }: { classN
       {canNative && (
         <button
           type="button"
-          aria-label="আরও অপশন"
+          aria-label={b("আরও অপশন", "More options")}
           className={btn}
           onClick={async () => {
             try {
@@ -217,6 +220,7 @@ export function ShareBar({ className, tone = "default", label = true }: { classN
 
 /* ------------------------------------------------------------------ */
 export function PollCard({ className, tone = "default" }: { className?: string; tone?: "default" | "dark" }) {
+  const b = useBi();
   const { feed, vote } = useLive();
   const [error, setError] = useState<string | null>(null);
   const poll = feed.poll;
@@ -254,7 +258,7 @@ export function PollCard({ className, tone = "default" }: { className?: string; 
                 )}
               >
                 {o.label}
-                <span className="font-mono-x text-[10px] opacity-60">ভোট দিন →</span>
+                <span className="font-mono-x text-[10px] opacity-60">{b("ভোট দিন →", "VOTE →")}</span>
               </button>
             );
           }
@@ -266,7 +270,7 @@ export function PollCard({ className, tone = "default" }: { className?: string; 
               />
               <div className="relative flex items-center justify-between gap-3 text-[13.5px]">
                 <span className={clsx("font-semibold", dark ? "text-white" : "text-ink")}>
-                  {o.label} {mine && <span className={clsx("ml-1 font-mono-x text-[9.5px]", dark ? "text-[#c8f65d]" : "text-lime")}>✓ আপনার ভোট</span>}
+                  {o.label} {mine && <span className={clsx("ml-1 font-mono-x text-[9.5px]", dark ? "text-[#c8f65d]" : "text-lime")}>{b("✓ আপনার ভোট", "✓ Your vote")}</span>}
                 </span>
                 <span className={clsx("font-mono-x text-[12px] font-bold tabular", dark ? "text-white" : "text-ink")}>{bnPercent(o.votes, poll.total)}</span>
               </div>
@@ -275,7 +279,7 @@ export function PollCard({ className, tone = "default" }: { className?: string; 
         })}
       </div>
       {error && <p className="mt-2 text-[12px] text-alizarin">{error}</p>}
-      {!showResults && <p className={clsx("mt-2 text-[11.5px]", dark ? "text-white/45" : "text-ink-soft")}>ভোট দিলেই ফলাফল দেখতে পাবেন</p>}
+      {!showResults && <p className={clsx("mt-2 text-[11.5px]", dark ? "text-white/45" : "text-ink-soft")}>{b("ভোট দিলেই ফলাফল দেখতে পাবেন", "Results appear once you vote")}</p>}
     </div>
   );
 }
