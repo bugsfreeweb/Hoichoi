@@ -6,6 +6,8 @@ import {
   type ProviderVerdict,
 } from "@hoichoi/db";
 import { Card, CardHead } from "@/components/admin/ui/Card";
+import { serverBi } from "@/lib/bi-server";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * Every AI provider's state, at once.
@@ -85,6 +87,7 @@ function reason(row: AiProviderStatusRow, verdict: ProviderVerdict): string {
 }
 
 function HourBars({ row }: { row: AiProviderStatusRow }) {
+  const b = useBi();
   const buckets = row.stats.hourly;
   const max = Math.max(1, ...buckets.map((b) => b.calls));
   return (
@@ -118,9 +121,9 @@ function HourBars({ row }: { row: AiProviderStatusRow }) {
         })}
       </div>
       <div className="mt-1 flex justify-between font-mono-x text-[9px] tracking-[0.12em] text-ink-soft uppercase">
-        <span>24h আগে</span>
+        <span>{b("24h আগে", "24h ago")}</span>
         <span>24h ব্যর্থ {row.stats.fails24h}</span>
-        <span>এখন</span>
+        <span>{b("এখন", "Now")}</span>
       </div>
     </div>
   );
@@ -133,6 +136,7 @@ function ProviderCard({
   row: AiProviderStatusRow;
   envKeyPresent: boolean;
 }) {
+  const b = useBi();
   const verdict = providerVerdict(row);
   const style = VERDICT_STYLE[verdict];
   const glow = PROVIDER_VERDICT_GLOW[verdict];
@@ -187,14 +191,14 @@ function ProviderCard({
 
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
         <div>
-          <dt className="font-mono-x text-[8.5px] tracking-[0.12em] text-ink-soft uppercase">সফলতা</dt>
+          <dt className="font-mono-x text-[8.5px] tracking-[0.12em] text-ink-soft uppercase">{b("সফলতা", "Success")}</dt>
           <dd className="font-mono-x text-ink">
             {successPct === null ? "—" : `${successPct}%`}{" "}
             <span className="text-ink-soft">({ok}/{row.stats.calls24h})</span>
           </dd>
         </div>
         <div>
-          <dt className="font-mono-x text-[8.5px] tracking-[0.12em] text-ink-soft uppercase">মধ্য / p95</dt>
+          <dt className="font-mono-x text-[8.5px] tracking-[0.12em] text-ink-soft uppercase">{b("মধ্য / p95", "Middle / p95")}</dt>
           <dd className="font-mono-x text-ink">
             {row.stats.p50Ms === null ? "—" : `${row.stats.p50Ms} / ${row.stats.p95Ms ?? "—"} ms`}
           </dd>
@@ -207,7 +211,7 @@ function ProviderCard({
           </dd>
         </div>
         <div>
-          <dt className="font-mono-x text-[8.5px] tracking-[0.12em] text-ink-soft uppercase">শেষ কল</dt>
+          <dt className="font-mono-x text-[8.5px] tracking-[0.12em] text-ink-soft uppercase">{b("শেষ কল", "Last call")}</dt>
           <dd className="font-mono-x text-ink">{clock(row.stats.lastCallAt ?? row.lastOkAt)}</dd>
         </div>
       </dl>
@@ -238,13 +242,12 @@ function Group({
   rows: AiProviderStatusRow[];
   present: Set<string>;
 }) {
+  const b = useBi();
   if (rows.length === 0) {
     return (
       <div className="mt-4">
         <GroupHead title={title} kicker={kicker} count={0} />
-        <p className="mt-2 rounded-lg border border-dashed border-ink/25 px-3 py-4 text-center text-[12px] text-ink-soft">
-          এই কাজের জন্য কোনো রো নেই।
-        </p>
+        <p className="mt-2 rounded-lg border border-dashed border-ink/25 px-3 py-4 text-center text-[12px] text-ink-soft">{b("এই কাজের জন্য কোনো রো নেই।", "There is no row for this task.")}</p>
       </div>
     );
   }
@@ -282,6 +285,7 @@ function MiniTile({ label, value, tone }: { label: string; value: number | strin
 }
 
 export async function ProviderStatusBoard({ envKeys }: { envKeys: string[] }) {
+  const { b } = await serverBi();
   const present = new Set(envKeys);
   const rows = await listAiProviderStatus().catch(() => [] as AiProviderStatusRow[]);
   const verdicts = rows.map((row) => providerVerdict(row));
@@ -294,27 +298,24 @@ export async function ProviderStatusBoard({ envKeys }: { envKeys: string[] }) {
   return (
     <Card>
       <CardHead
-        title="প্রোভাইডার অবস্থা"
+        title={b("প্রোভাইডার অবস্থা", "Provider status")}
         kicker="ALL PROVIDERS · LIVE FROM THE CALL LEDGER"
         note="পুরো তালিকা, পাতায় ভাগ করে নয়। সবুজ = কাজ করছে, লাল = ব্যর্থ হচ্ছে (কারণ নিচে), ধূসর = কল হয়নি বা বন্ধ। প্রতিটি সংখ্যা ai_task_runs লেজার থেকে।"
       />
       <div className="p-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          <MiniTile label="মোট" value={rows.length} />
-          <MiniTile label="জীবিত" value={count("alive")} tone={count("alive") > 0 ? "teal" : "ink"} />
-          <MiniTile label="ব্যর্থ" value={count("failing")} tone={count("failing") > 0 ? "alarm" : "ink"} />
-          <MiniTile label="কল হয়নি" value={count("unused")} />
-          <MiniTile label="বন্ধ" value={count("off")} />
-          <MiniTile label="লেখা · ছবি" value={`${textAlive}/${textRows.length} · ${imageAlive}/${imageRows.length}`} />
+          <MiniTile label={b("মোট", "Total")} value={rows.length} />
+          <MiniTile label={b("জীবিত", "Alive")} value={count("alive")} tone={count("alive") > 0 ? "teal" : "ink"} />
+          <MiniTile label={b("ব্যর্থ", "Failed")} value={count("failing")} tone={count("failing") > 0 ? "alarm" : "ink"} />
+          <MiniTile label={b("কল হয়নি", "Never called")} value={count("unused")} />
+          <MiniTile label={b("বন্ধ", "Off")} value={count("off")} />
+          <MiniTile label={b("লেখা · ছবি", "Text · image")} value={`${textAlive}/${textRows.length} · ${imageAlive}/${imageRows.length}`} />
         </div>
 
-        <Group title="লেখা (TEXT)" kicker="REWRITE / OCR / TRANSLATE" rows={textRows} present={present} />
-        <Group title="ছবি (IMAGE)" kicker="PLATE + PHOTO" rows={imageRows} present={present} />
+        <Group title={b("লেখা (TEXT)", "Text (TEXT)")} kicker="REWRITE / OCR / TRANSLATE" rows={textRows} present={present} />
+        <Group title={b("ছবি (IMAGE)", "Image (IMAGE)")} kicker="PLATE + PHOTO" rows={imageRows} present={present} />
 
-        <p className="mt-3 border-t border-ink/10 pt-2 text-[11px] leading-relaxed text-ink-soft">
-          রেট লিমিট হলো রো-তে ঘোষিত rpm এবং লেজারে গত ৬০ সেকেন্ডের আসল কল। প্রোভাইডার নিজে যেখানে দিনের
-          কোটা প্রকাশ করে না, সেখানে কোটা লেখা হয় না — অনুমান করা হয় না।
-        </p>
+        <p className="mt-3 border-t border-ink/10 pt-2 text-[11px] leading-relaxed text-ink-soft">{b("রেট লিমিট হলো রো-তে ঘোষিত rpm এবং লেজারে গত ৬০ সেকেন্ডের আসল কল। প্রোভাইডার নিজে যেখানে দিনের কোটা প্রকাশ করে না, সেখানে কোটা লেখা হয় না — অনুমান করা হয় না।", "The rate limit is the rpm declared on the row and the real calls in the last 60 seconds in the ledger. Where a provider does not publish a daily quota itself, no quota is written — no guessing.")}</p>
       </div>
     </Card>
   );

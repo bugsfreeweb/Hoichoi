@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * ক্রেডেনশিয়াল মেয়াদ ট্র্যাকিং।
@@ -40,6 +41,7 @@ function fmt(value: string | null): string {
 }
 
 export default function CredentialList({ canEdit }: { canEdit: boolean }) {
+  const b = useBi();
   const [items, setItems] = useState<Credential[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -132,8 +134,7 @@ export default function CredentialList({ canEdit }: { canEdit: boolean }) {
           disabled={busy}
           className="inline-flex items-center gap-1.5 border border-ink/25 bg-paper-deep px-3 py-1.5 font-mono-x text-[11px] font-bold text-ink disabled:opacity-50"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> রিফ্রেশ
-        </button>
+          <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />{b("রিফ্রেশ", "Refresh")}</button>
         {canEdit && (
           <button
             type="button"
@@ -152,35 +153,23 @@ export default function CredentialList({ canEdit }: { canEdit: boolean }) {
 
       {open && (
         <div className="border border-ink/25 bg-paper-deep p-4">
-          <p className="font-mono-x text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">নতুন ক্রেডেনশিয়াল</p>
+          <p className="font-mono-x text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">{b("নতুন ক্রেডেনশিয়াল", "New credential")}</p>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <label className="font-mono-x text-[10.5px] text-ink-soft">
-              নাম *
-              <input className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="GitHub PAT (pipeline)" />
+            <label className="font-mono-x text-[10.5px] text-ink-soft">{b("নাম *", "Name *")}<input className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="GitHub PAT (pipeline)" />
             </label>
-            <label className="font-mono-x text-[10.5px] text-ink-soft">
-              মেয়াদের তারিখ *
-              <input type="date" className={inputCls} value={form.expires_at} onChange={(e) => setForm({ ...form, expires_at: e.target.value })} />
+            <label className="font-mono-x text-[10.5px] text-ink-soft">{b("মেয়াদের তারিখ *", "Expiry date *")}<input type="date" className={inputCls} value={form.expires_at} onChange={(e) => setForm({ ...form, expires_at: e.target.value })} />
             </label>
-            <label className="font-mono-x text-[10.5px] text-ink-soft">
-              ধরন
-              <select className={inputCls} value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })}>
+            <label className="font-mono-x text-[10.5px] text-ink-soft">{b("ধরন", "Type")}<select className={inputCls} value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })}>
                 {Object.entries(SCOPE_LABEL).map(([k, v]) => (
                   <option key={k} value={k}>{v}</option>
                 ))}
               </select>
             </label>
-            <label className="font-mono-x text-[10.5px] text-ink-soft">
-              কত দিন আগে সতর্ক করবে
-              <input type="number" min={0} max={90} className={inputCls} value={form.warn_days} onChange={(e) => setForm({ ...form, warn_days: e.target.value })} />
+            <label className="font-mono-x text-[10.5px] text-ink-soft">{b("কত দিন আগে সতর্ক করবে", "How many days before to warn")}<input type="number" min={0} max={90} className={inputCls} value={form.warn_days} onChange={(e) => setForm({ ...form, warn_days: e.target.value })} />
             </label>
-            <label className="font-mono-x text-[10.5px] text-ink-soft">
-              সতর্কতার ইমেইল (খালি = SECURITY_CONTACT_EMAIL)
-              <input type="email" className={inputCls} value={form.owner_email} onChange={(e) => setForm({ ...form, owner_email: e.target.value })} />
+            <label className="font-mono-x text-[10.5px] text-ink-soft">{b("সতর্কতার ইমেইল (খালি = SECURITY_CONTACT_EMAIL)", "Warning email (empty = SECURITY_CONTACT_EMAIL)")}<input type="email" className={inputCls} value={form.owner_email} onChange={(e) => setForm({ ...form, owner_email: e.target.value })} />
             </label>
-            <label className="font-mono-x text-[10.5px] text-ink-soft">
-              নোট
-              <input className={inputCls} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="কোন সার্ভিসে ব্যবহৃত" />
+            <label className="font-mono-x text-[10.5px] text-ink-soft">{b("নোট", "Note")}<input className={inputCls} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={b("কোন সার্ভিসে ব্যবহৃত", "Which service it is used for")} />
             </label>
           </div>
           <div className="mt-3">
@@ -189,17 +178,13 @@ export default function CredentialList({ canEdit }: { canEdit: boolean }) {
               onClick={() => void save()}
               disabled={busy}
               className="border border-ink/25 bg-ink px-4 py-1.5 font-mono-x text-[11px] font-bold text-paper disabled:opacity-50"
-            >
-              সংরক্ষণ
-            </button>
+            >{b("সংরক্ষণ", "Save")}</button>
           </div>
         </div>
       )}
 
       {items.length === 0 && !open && (
-        <p className="font-mono-x text-[11.5px] text-ink-soft">
-          কোনো ক্রেডেনশিয়াল ট্র্যাক করা হচ্ছে না। প্রোভাইডার কী বা টোকেনের মেয়াদ যোগ করুন।
-        </p>
+        <p className="font-mono-x text-[11.5px] text-ink-soft">{b("কোনো ক্রেডেনশিয়াল ট্র্যাক করা হচ্ছে না। প্রোভাইডার কী বা টোকেনের মেয়াদ যোগ করুন।", "No credential is tracked. Add a provider key or token expiry.")}</p>
       )}
 
       <div className="space-y-2.5">
@@ -233,8 +218,7 @@ export default function CredentialList({ canEdit }: { canEdit: boolean }) {
                   disabled={busy}
                   className="inline-flex items-center gap-1.5 border border-ink/25 px-2.5 py-1.5 font-mono-x text-[10.5px] font-bold text-ink disabled:opacity-50"
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> মুছুন
-                </button>
+                  <Trash2 className="h-3.5 w-3.5" />{b("মুছুন", "Delete")}</button>
               )}
             </div>
           );

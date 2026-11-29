@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { CategoryMeta } from "@hoichoi/shared-types";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const Icons = {
   Plus: (
@@ -32,6 +33,7 @@ interface NewCategoryForm {
 }
 
 export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
+  const b = useBi();
   const [categories, setCategories] = useState<CategoryMeta[]>(initial);
   const [form, setForm] = useState<NewCategoryForm>({
     slug: "",
@@ -148,8 +150,8 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
     <>
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif-bn text-[28px] font-black text-ink">বিভাগ ব্যবস্থাপনা</h1>
-          <p className="mt-1 text-ink-soft">সাইটের বিভাগগুলো তৈরি, সম্পাদনা ও সাজান। প্রতিটি বিভাগের আচরণ কনফিগার করুন।</p>
+          <h1 className="font-serif-bn text-[28px] font-black text-ink">{b("বিভাগ ব্যবস্থাপনা", "Desk management")}</h1>
+          <p className="mt-1 text-ink-soft">{b("সাইটের বিভাগগুলো তৈরি, সম্পাদনা ও সাজান। প্রতিটি বিভাগের আচরণ কনফিগার করুন।", "Create, edit and order the site's desks. Configure how each desk behaves.")}</p>
         </div>
         <button
           onClick={openCreate}
@@ -178,10 +180,10 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
             handleCreate();
           }}
         >
-          <h2 className="font-serif-bn text-[20px] font-bold">নতুন বিভাগ</h2>
+          <h2 className="font-serif-bn text-[20px] font-bold">{b("নতুন বিভাগ", "New desk")}</h2>
           <div className="space-y-3">
             <label className="block">
-              <span className="text-sm font-medium text-ink-700">স্লাগ (ইংরেজি, ছোট হাতের অক্ষর)</span>
+              <span className="text-sm font-medium text-ink-700">{b("স্লাগ (ইংরেজি, ছোট হাতের অক্ষর)", "Slug (Latin, lowercase)")}</span>
               <input
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
@@ -191,17 +193,17 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
               />
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-ink-700">বাংলা নাম</span>
+              <span className="text-sm font-medium text-ink-700">{b("বাংলা নাম", "Bangla name")}</span>
               <input
                 value={form.displayNameBn}
                 onChange={(e) => setForm({ ...form, displayNameBn: e.target.value })}
                 required
                 className="mt-1 w-full rounded-lg border border-ink/30 bg-paper px-3 py-2 text-[13px] focus:border-alizarin focus:outline-none"
-                placeholder="ভাইরাল সংবাদ"
+                placeholder={b("ভাইরাল সংবাদ", "Viral news")}
               />
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-ink-700">ইংরেজি নাম</span>
+              <span className="text-sm font-medium text-ink-700">{b("ইংরেজি নাম", "English name")}</span>
               <input
                 value={form.displayNameEn}
                 onChange={(e) => setForm({ ...form, displayNameEn: e.target.value })}
@@ -211,7 +213,7 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
               />
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-ink-700">বর্ণনা (বাংলা)</span>
+              <span className="text-sm font-medium text-ink-700">{b("বর্ণনা (বাংলা)", "Description (Bangla)")}</span>
               <textarea
                 value={form.descriptionBn}
                 onChange={(e) => setForm({ ...form, descriptionBn: e.target.value })}
@@ -220,7 +222,7 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
               />
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-ink-700">বর্ণনা (ইংরেজি)</span>
+              <span className="text-sm font-medium text-ink-700">{b("বর্ণনা (ইংরেজি)", "Description (English)")}</span>
               <textarea
                 value={form.descriptionEn}
                 onChange={(e) => setForm({ ...form, descriptionEn: e.target.value })}
@@ -229,7 +231,7 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
               />
             </label>
             <label className="block">
-              <span className="text-sm font-medium text-ink-700">ডট রঙ (hex, উদাহরণ: #fbbf24)</span>
+              <span className="text-sm font-medium text-ink-700">{b("ডট রঙ (hex, উদাহরণ: #fbbf24)", "Dot colour (hex, e.g. #fbbf24)")}</span>
               <input
                 value={form.dot}
                 onChange={(e) => setForm({ ...form, dot: e.target.value })}
@@ -243,21 +245,15 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
                 checked={form.showInFooter}
                 onChange={(e) => setForm({ ...form, showInFooter: e.target.checked })}
                 className="h-4 w-4 accent-alizarin"
-              />
-              পাবলিক ফুটারে দেখান (footer nav)
-            </label>
+              />{b("পাবলিক ফুটারে দেখান (footer nav)", "Show in the public footer (footer nav)")}</label>
           </div>
           <div className="mt-6 flex justify-end gap-2">
             <button
               type="button"
               className="border border-ink/30 px-4 py-2 text-[13px] font-bold hover:bg-ink hover:text-paper"
               onClick={() => dialogRef.current?.close()}
-            >
-              বাতিল
-            </button>
-            <button type="submit" disabled={busy} className="bg-alizarin px-5 py-2.5 text-[13px] font-bold text-on-accent hover:bg-alizarin-deep disabled:opacity-60">
-              তৈরি করুন
-            </button>
+            >{b("বাতিল", "Cancel")}</button>
+            <button type="submit" disabled={busy} className="bg-alizarin px-5 py-2.5 text-[13px] font-bold text-on-accent hover:bg-alizarin-deep disabled:opacity-60">{b("তৈরি করুন", "Create")}</button>
           </div>
         </form>
       </dialog>
@@ -299,9 +295,7 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
                       className="mt-1 w-full rounded-lg border border-ink/30 bg-paper px-3 py-1.5 text-[13px] focus:border-alizarin"
                     />
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <label className="flex items-center gap-1.5 text-sm text-ink-700">
-                        ডট রঙ:
-                        <input
+                      <label className="flex items-center gap-1.5 text-sm text-ink-700">{b("ডট রঙ:", "Dot colour:")}<input
                           type="color"
                           value={editForm.dot}
                           onChange={(e) => setEditForm({ ...editForm, dot: e.target.value })}
@@ -314,9 +308,7 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
                           checked={editForm.showInFooter}
                           onChange={(e) => setEditForm({ ...editForm, showInFooter: e.target.checked })}
                           className="h-4 w-4 accent-alizarin"
-                        />
-                        ফুটারে দেখান
-                      </label>
+                        />{b("ফুটারে দেখান", "Show in the footer")}</label>
                       <span className="font-mono-x text-[10px] text-ink-soft">স্লাগ: {cat.slug}</span>
                     </div>
                   </>
@@ -335,21 +327,17 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
                       onClick={handleSave}
                       disabled={busy}
                       className="bg-alizarin px-4 py-1.5 text-[12px] font-bold text-on-accent hover:bg-alizarin-deep disabled:opacity-60"
-                    >
-                      সংরক্ষণ
-                    </button>
+                    >{b("সংরক্ষণ", "Save")}</button>
                     <button
                       onClick={() => {
                         setEditingSlug(null);
                         setEditForm(null);
                       }}
                       className="border border-ink/30 px-4 py-1.5 text-[12px] font-bold hover:bg-ink hover:text-paper"
-                    >
-                      বাতিল
-                    </button>
+                    >{b("বাতিল", "Cancel")}</button>
                   </>
                 ) : (
-                  <button onClick={() => startEdit(cat)} className="rounded-lg p-2 text-ink-soft hover:bg-ink/10" title="সম্পাদনা">
+                  <button onClick={() => startEdit(cat)} className="rounded-lg p-2 text-ink-soft hover:bg-ink/10" title={b("সম্পাদনা", "Edit")}>
                     {Icons.Edit}
                   </button>
                 )}
@@ -357,12 +345,12 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
                   onClick={() => handleDelete(cat)}
                   disabled={busy}
                   className="rounded-lg p-2 text-alizarin hover:bg-alizarin/10"
-                  title="মুছুন"
+                  title={b("মুছুন", "Delete")}
                 >
                   {Icons.Trash}
                 </button>
                 {!editingSlug && (
-                  <span className="p-2 text-ink-soft" title="কড়ে সাজান">{Icons.Grip}</span>
+                  <span className="p-2 text-ink-soft" title={b("কড়ে সাজান", "Drag to order")}>{Icons.Grip}</span>
                 )}
               </div>
             </div>
@@ -371,9 +359,7 @@ export function CategoryManager({ initial }: { initial: CategoryMeta[] }) {
       </div>
 
       {categories.length === 0 && (
-        <div className="py-12 text-center text-ink-soft">
-          কোনো বিভাগ নেই। উপরের বোতামে ক্লিক করে প্রথমটি তৈরি করুন।
-        </div>
+        <div className="py-12 text-center text-ink-soft">{b("কোনো বিভাগ নেই। উপরের বোতামে ক্লিক করে প্রথমটি তৈরি করুন।", "No desk yet. Press the button above to create the first one.")}</div>
       )}
     </>
   );
