@@ -313,6 +313,10 @@ These are product rules, not suggestions.
   regex escapes. Printing Bangla to a cp1252 console raises `UnicodeEncodeError`.
 - `sharp` is not resolvable from the repo root; run it from `apps/web`.
 - The Git `LF will be replaced by CRLF` warning is harmless.
+- `middleware.ts` matches **every** path through one negative lookahead (only
+  `_next/`, `fonts/` and file requests are skipped). A test that asserts literal
+  matcher prefixes will fail whenever that widens; assert the property instead
+  (`scripts/csrf.test.ts` shows how).
 
 ---
 
@@ -371,6 +375,9 @@ Append a short entry after every completed task. Keep newest first.
   **248** were Hacker News link dumps. Hacker News is now paused
   (`is_active = 0`, `source.pause` audit row, id `122c1962…`); no post was
   deleted. Re-enable from `/admin/sources` in one click.
+- `739d92b` fixes the CI suite, which had been red since `74a3729` widened the
+  middleware matcher: `csrf.test.ts` still demanded the three literal prefixes.
+  CI is green again (50 web scripts, exit 0).
 - Still blocked on the operator: `FACEBOOK_PAGE_ID`/`FACEBOOK_PAGE_TOKEN` are
   not set, so outbound Page posting is off and cannot be verified live.
 
