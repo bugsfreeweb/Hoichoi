@@ -325,21 +325,17 @@ These are product rules, not suggestions.
    `npx tsx src/cli.ts facebook:share --slug <slug>` once and check the Page.
    Do not lower `FACEBOOK_SHARE_MIN_VERIFICATION` to `any` while the desks are
    mostly `unverified`.
-2. **Inner settings copy is still Bangla.** Page headings are done; the field
-   labels, helper text and section bodies inside `components/admin/settings/*`
-   (SiteSection, VisibilitySection, MaintenanceEditor, MediaStorageSection,
-   MailSection, LiveEventsSettings, AdsSection, OperationsSection,
-   TypographySection) are not. That is ~9k Bangla characters — do it one section
-   per commit with `useBi`, never restructure the form.
-3. **Manual desk corrections (guard has no opinion).** The read-only sweep
-   (`.scratch/category-sweep.ts`, guard agrees with all 758 posts published in
-   the last 14 days) cannot see these, so fix them by hand in
-   `/admin/moderation`:
-   - `bangladesh` · “ফকল্যান্ডে তেল অনুসন্ধান বন্ধের আর্জেন্টিনার আবেদন
-     যুক্তরাজ্য প্রত্যাখ্যান” (BBC Bangla) — no Bangladesh reference, should be
-     `international`.
-   - `misc` · “গোপালগঞ্জে বিদ্যুৎ বন্ধের সতর্কতা, এক মামলায় পাঁচ হাজারেরও বেশি
-     আসামি” — reads `bangladesh` / `law-order`.
+2. **Inner settings copy is still largely Bangla.** Page headings and the ads,
+   collection-switch, pipeline, media-storage and mail panels are bilingual
+   (`4764428`). Still monolingual: `SiteSection`, `VisibilitySection`,
+   `MaintenanceEditor`, `LiveEventsSettings`, `TypographySection`. Do one
+   section per commit with `useBi`, never restructure the form.
+3. **Manual desk corrections — the two flagged ones are done.** Applied
+   `2026-11-29T04:59Z` with `category.reclassify` audit rows
+   (`editor: agent:handoff-9.3`): the Falklands story left `bangladesh` for
+   `international`, and the Gopalganj outage/court story left `misc` for
+   `bangladesh`. Both public pages return 200 under the new desk. The
+   remaining editorial call is the Hacker News flood (next item).
 4. **Hacker News is flooding the site with link-dump rewrites.** 23 of the last
    40 published posts are `technology` items from Hacker News, including
    non-news (an auction of George Washington's hair, a 2013 dome article).
@@ -363,6 +359,19 @@ layout is deterministic enough to verify locally first with
 ## 10. Handoff log
 
 Append a short entry after every completed task. Keep newest first.
+
+### 2026-11-29 — settings panels in English, two desk corrections applied
+- `4764428` translates the ads, collection-switch, pipeline/operations,
+  media-storage and mail settings panels (titles, hints, labels, placeholders,
+  toasts, save state). Verified in a production build: `?tab=operations|ads|media|mail`
+  under `?lang=en` render English copy; the Bangla default is unchanged.
+- Two desk corrections applied to production with `category.reclassify` audit
+  rows: Falklands story `bangladesh → international`, Gopalganj outage story
+  `misc → bangladesh`. `/post/post-495b56` and `/post/post-7ec5cf` both 200.
+- Remaining Bangla settings copy: SiteSection, VisibilitySection,
+  MaintenanceEditor, LiveEventsSettings, TypographySection (§9.2).
+- Still blocked on the operator: `FACEBOOK_PAGE_ID`/`FACEBOOK_PAGE_TOKEN` are
+  not set, so outbound Page posting is off and cannot be verified live.
 
 ### 2026-11-29 — outbound Facebook posting, English console copy, alert cleanup
 - `36d86c1` adds outbound Page posting (off until the two secrets exist) plus
