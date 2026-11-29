@@ -325,22 +325,24 @@ These are product rules, not suggestions.
    `npx tsx src/cli.ts facebook:share --slug <slug>` once and check the Page.
    Do not lower `FACEBOOK_SHARE_MIN_VERIFICATION` to `any` while the desks are
    mostly `unverified`.
-2. **Inner settings copy is still largely Bangla.** Page headings and the ads,
-   collection-switch, pipeline, media-storage and mail panels are bilingual
-   (`4764428`). Still monolingual: `SiteSection`, `VisibilitySection`,
-   `MaintenanceEditor`, `LiveEventsSettings`, `TypographySection`. Do one
-   section per commit with `useBi`, never restructure the form.
+2. **Admin copy is now bilingual end to end.** Page headings (`24dcde5`), the
+   ads / collection-switch / pipeline / media / mail panels (`4764428`) and the
+   site / visibility / live-event / font / maintenance panels (`b0743a7`).
+   What stays Bangla on purpose: preview sample posts, the font specimen, the
+   hero brand word, and the dashboard hero scene (`packages/dash`), which is a
+   designed scene matched to the mockups rather than page chrome.
 3. **Manual desk corrections — the two flagged ones are done.** Applied
    `2026-11-29T04:59Z` with `category.reclassify` audit rows
    (`editor: agent:handoff-9.3`): the Falklands story left `bangladesh` for
    `international`, and the Gopalganj outage/court story left `misc` for
    `bangladesh`. Both public pages return 200 under the new desk. The
    remaining editorial call is the Hacker News flood (next item).
-4. **Hacker News is flooding the site with link-dump rewrites.** 23 of the last
-   40 published posts are `technology` items from Hacker News, including
-   non-news (an auction of George Washington's hair, a 2013 dome article).
-   Decide as an editor whether that source stays active; do not paper over it
-   with new category heuristics.
+4. **Hacker News source paused (`2026-11-29`).** Measured over 7 days: **248 of
+   383 published posts** were Hacker News link dumps with meta headlines
+   (“Hacker News-এ “X” শিরোনামের পোস্ট শেয়ার হয়েছে”), not stories. The source
+   (`https://hnrss.org/newest`, id `122c1962-0d33-4c33-b282-1717c4afb9ce`) is
+   now `is_active = 0` with a `source.pause` audit row; every published post is
+   kept. Re-enable with one toggle in `/admin/sources` if that was not intended.
 5. **Poster regressions.** Newly generated posters are description-free. Saved
    poster images are immutable: regenerate a post once if it still shows an old
    poster with prose. `packages/poster/src/__tests__/design-poster.test.ts`
@@ -359,6 +361,18 @@ layout is deterministic enough to verify locally first with
 ## 10. Handoff log
 
 Append a short entry after every completed task. Keep newest first.
+
+### 2026-11-29 — admin copy finished, Hacker News paused
+- `b0743a7` translates the last five settings panels (site, visibility,
+  live-event, fonts, maintenance), completing §9.2. Verified in a production
+  build: every settings tab renders English copy under `?lang=en` and the Bangla
+  default is unchanged.
+- Measured source quality for the last 7 days: 383 published posts, of which
+  **248** were Hacker News link dumps. Hacker News is now paused
+  (`is_active = 0`, `source.pause` audit row, id `122c1962…`); no post was
+  deleted. Re-enable from `/admin/sources` in one click.
+- Still blocked on the operator: `FACEBOOK_PAGE_ID`/`FACEBOOK_PAGE_TOKEN` are
+  not set, so outbound Page posting is off and cannot be verified live.
 
 ### 2026-11-29 — settings panels in English, two desk corrections applied
 - `4764428` translates the ads, collection-switch, pipeline/operations,
