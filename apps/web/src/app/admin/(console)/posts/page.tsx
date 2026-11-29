@@ -123,6 +123,39 @@ function StatusPill({ status }: { status: PostStatus }) {
   );
 }
 
+/**
+ * The Facebook decision, visible in the list.
+ *
+ * Only shown when a story was actually chosen, because "not shared" is the
+ * normal state of 99% of posts and a chip on every row would be noise. The
+ * label is a short token (FB · QUEUED) so it stays readable at 9px, and the
+ * title carries the full sentence in both languages.
+ */
+function FacebookChip({ post }: { post: Post }) {
+  const state = post.facebook_share ?? "none";
+  if (state === "none") return null;
+  const tones: Record<string, string> = {
+    queued: "border-amberx/60 text-ink",
+    shared: "border-cat-teal/70 text-ink",
+    failed: "border-alizarin/70 text-alizarin",
+    blocked: "border-ink/30 text-ink-soft",
+  };
+  const titles: Record<string, string> = {
+    queued: "ফেসবুক: পরের রানে পোস্ট হবে / Facebook: queued for the next run",
+    shared: "ফেসবুকে পোস্ট হয়েছে / Facebook: posted",
+    failed: "ফেসবুক পোস্ট ব্যর্থ / Facebook: failed",
+    blocked: "ফেসবুকে যাবে না (সংবেদনশীল) / Facebook: blocked",
+  };
+  return (
+    <span
+      className={`rounded-full border px-2 py-0.5 font-mono-x text-[9px] font-bold uppercase tracking-wide ${tones[state] ?? "border-ink/20 text-ink-soft"}`}
+      title={`${titles[state] ?? state}${post.facebook_share_note ? ` — ${post.facebook_share_note}` : ""}`}
+    >
+      FB · {state}
+    </span>
+  );
+}
+
 function PostCard({ post }: { post: Post }) {
   const o = imageOrigin(post);
   return (
@@ -144,6 +177,13 @@ function PostCard({ post }: { post: Post }) {
               bright photo, and the console has no light-theme override for it. */}
           <span className="rounded-sm bg-paper px-1.5 py-0.5 text-[9px] font-bold text-ink">{post.category}</span>
         </span>
+        {post.facebook_share && post.facebook_share !== "none" ? (
+          <span className="absolute bottom-1.5 right-1.5">
+            <span className="rounded-sm bg-paper px-1.5 py-0.5">
+              <FacebookChip post={post} />
+            </span>
+          </span>
+        ) : null}
       </Link>
       <div className="flex flex-1 flex-col px-2 pt-1.5">
         <Link href={`/admin/posts/${post.id}`} className="line-clamp-2 font-serif-bn text-[13px] font-extrabold leading-snug text-ink hover:text-alizarin">
@@ -194,6 +234,7 @@ function PostListRow({ post }: { post: Post }) {
           case: {post.case_status}
         </span>
       )}
+      <FacebookChip post={post} />
       <StatusPill status={post.status} />
       <span className="hidden font-mono-x text-[10px] text-ink-soft sm:inline">{date(post.published_at)}</span>
       <QuickImageButton postId={post.id} hasImage={Boolean(post.media_path)} compact />
