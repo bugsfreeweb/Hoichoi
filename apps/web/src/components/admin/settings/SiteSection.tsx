@@ -11,6 +11,7 @@ import {
   type FooterSocialLink,
 } from "@hoichoi/shared-types";
 import HeroPanels from "@/components/home/HeroPanels";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const SOCIAL_ICONS = [
   "facebook",
@@ -87,17 +88,20 @@ const SELECT =
 
 function SocialLinksEditor() {
   const { cfg, setCfg } = useSettings();
+  const b = useBi();
   const links = cfg.footer_socials;
   const update = (next: FooterSocialLink[]) =>
     setCfg((c) => ({ ...c, footer_socials: next }));
   return (
     <Section
       kicker="Footer socials"
-      title="ফুটার সোশ্যাল লিংক"
-      hint="ফুটারের লোগো/সম্পর্কে অংশের নিচে দেখানো হয় — খালি রাখলে কিছুই দেখা যাবে না।"
+      title={b("ফুটার সোশ্যাল লিংক", "Footer social links")}
+      hint={b("ফুটারের লোগো/সম্পর্কে অংশের নিচে দেখানো হয় — খালি রাখলে কিছুই দেখা যাবে না।", "Shown below the logo/about block in the footer — leave it empty and nothing appears.")}
     >
       {links.length === 0 && (
-        <p className="text-[12.5px] text-ink-soft">এখনো কোনো লিংক নেই।</p>
+        <p className="text-[12.5px] text-ink-soft">
+          {b("এখনো কোনো লিংক নেই।", "No links yet.")}
+        </p>
       )}
       <div className="space-y-3">
         {links.map((l, i) => (
@@ -105,7 +109,7 @@ function SocialLinksEditor() {
             key={i}
             className="grid items-end gap-3 border border-ink/15 bg-ink/[0.03] p-3 md:grid-cols-[9rem_1fr_1fr_auto]"
           >
-            <Field label="আইকন">
+            <Field label={b("আইকন", "Icon")}>
               <select
                 className={SELECT}
                 value={
@@ -128,10 +132,10 @@ function SocialLinksEditor() {
                 ))}
               </select>
             </Field>
-            <Field label="লেবেল">
+            <Field label={b("লেবেল", "Label")}>
               <TextInput
                 value={l.label}
-                placeholder="আমাদের ফেসবুক"
+                placeholder={b("আমাদের ফেসবুক", "Our Facebook page")}
                 onChange={(e) =>
                   update(
                     links.map((x, j) =>
@@ -158,7 +162,7 @@ function SocialLinksEditor() {
               type="button"
               onClick={() => update(links.filter((_, j) => j !== i))}
               className="mb-0.5 border border-ink/30 px-3 py-2 text-[12px] font-bold text-ink-soft transition hover:border-alizarin hover:text-alizarin"
-              title="লিংক মুছুন"
+              title={b("লিংক মুছুন", "Remove link")}
             >
               ✕
             </button>
@@ -172,7 +176,7 @@ function SocialLinksEditor() {
         }
         className="border-2 border-ink/30 px-4 py-2 text-[12.5px] font-bold text-ink transition hover:border-alizarin hover:text-alizarin"
       >
-        + লিংক যোগ করুন
+        {b("+ লিংক যোগ করুন", "+ Add a link")}
       </button>
     </Section>
   );
@@ -204,12 +208,13 @@ type SiteView = (typeof SITE_VIEWS)[number]["key"];
 
 export function SiteSection() {
   const { identity, setIdentity, cfg, setCfg } = useSettings();
+  const b = useBi();
   const [view, setView] = useState<SiteView>("identity");
   return (
     <div className="space-y-6">
       <div
         role="tablist"
-        aria-label="সাইট সেটিংসের অংশ"
+        aria-label={b("সাইট সেটিংসের অংশ", "Site settings sections")}
         className="flex flex-wrap items-center gap-1.5 border border-ink/20 bg-paper-deep p-1.5"
       >
         {SITE_VIEWS.map((v) => (
@@ -226,9 +231,9 @@ export function SiteSection() {
                 : "text-ink-soft hover:bg-ink/8 hover:text-ink"
             }`}
           >
-            {v.bn}
+            {b(v.bn, v.en)}
             <span className="font-mono-x text-[9px] tracking-[0.12em] uppercase opacity-70">
-              {v.en}
+              {b(v.en, v.bn)}
             </span>
           </button>
         ))}
@@ -242,10 +247,10 @@ export function SiteSection() {
       >
         <Section
           kicker="Branding"
-          title="সাইট পরিচয়"
-          hint="হেডার, ফুটার আর মেটা-বিবরণে ব্যবহৃত টেক্সট — ডেস্কটপ অ্যাপও একই settings টেবিল থেকে পড়ে।"
+          title={b("সাইট পরিচয়", "Site identity")}
+          hint={b("হেডার, ফুটার আর মেটা-বিবরণে ব্যবহৃত টেক্সট — ডেস্কটপ অ্যাপও একই settings টেবিল থেকে পড়ে।", "The text used in the header, footer and meta description — the desktop app reads the same settings table.")}
         >
-          <Field label="সাইট নাম">
+          <Field label={b("সাইট নাম", "Site name")}>
             <TextInput
               required
               value={identity.site_name}
@@ -253,13 +258,13 @@ export function SiteSection() {
             />
           </Field>
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="স্লোগান (slogan)">
+            <Field label={b("স্লোগান (slogan)", "Slogan")}>
               <TextInput
                 value={identity.slogan_bn}
                 onChange={(e) => setIdentity({ slogan_bn: e.target.value })}
               />
             </Field>
-            <Field label="ট্যাগলাইন (tagline)">
+            <Field label={b("ট্যাগলাইন (tagline)", "Tagline")}>
               <TextInput
                 value={identity.tagline}
                 onChange={(e) => setIdentity({ tagline: e.target.value })}
@@ -271,14 +276,14 @@ export function SiteSection() {
               <TextInput
                 value={identity.logo_url}
                 onChange={(e) => setIdentity({ logo_url: e.target.value })}
-                placeholder="খালি = টেক্সট লোগো"
+                placeholder={b("খালি = টেক্সট লোগো", "empty = text logo")}
               />
             </Field>
             <Field label="Favicon URL">
               <TextInput
                 value={identity.favicon_url}
                 onChange={(e) => setIdentity({ favicon_url: e.target.value })}
-                placeholder="খালি = ডিফল্ট"
+                placeholder={b("খালি = ডিফল্ট", "empty = default")}
               />
             </Field>
             <Field label="Accent color">
@@ -301,21 +306,24 @@ export function SiteSection() {
             </Field>
           </div>
           <Field
-            label="ফুটার 'সম্পর্কে' অনুচ্ছেদ"
-            hint="খালি রাখলে ওয়েব সাইটের নিজস্ব ডিফল্ট টেক্সট দেখাবে।"
+            label={b("ফুটার 'সম্পর্কে' অনুচ্ছেদ", "Footer ‘about’ paragraph")}
+            hint={b("খালি রাখলে ওয়েব সাইটের নিজস্ব ডিফল্ট টেক্সট দেখাবে।", "Left empty, the site’s own default text shows.")}
           >
             <TextArea
               rows={3}
               value={identity.footer_about_bn}
               onChange={(e) => setIdentity({ footer_about_bn: e.target.value })}
-              placeholder="সাইট/এই ডেস্ক about-অনুচ্ছেদ…"
+              placeholder={b("সাইট/এই ডেস্ক about-অনুচ্ছেদ…", "site/desk about paragraph…")}
             />
           </Field>
         </Section>
 
         <SocialLinksEditor />
 
-        <Section kicker="Contact & trust" title="যোগাযোগ ও জরুরি লাইন">
+        <Section
+          kicker="Contact & trust"
+          title={b("যোগাযোগ ও জরুরি লাইন", "Contact and emergency lines")}
+        >
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Contact email">
               <TextInput
@@ -324,7 +332,7 @@ export function SiteSection() {
                 onChange={(e) => setIdentity({ contact_email: e.target.value })}
               />
             </Field>
-            <Field label="পুলিশ হেল্পলাইন">
+            <Field label={b("পুলিশ হেল্পলাইন", "Police helpline")}>
               <TextInput
                 value={identity.police_helpline}
                 onChange={(e) =>
@@ -332,7 +340,7 @@ export function SiteSection() {
                 }
               />
             </Field>
-            <Field label="শিশু হেল্পলাইন">
+            <Field label={b("শিশু হেল্পলাইন", "Child helpline")}>
               <TextInput
                 value={identity.child_helpline}
                 onChange={(e) =>
@@ -352,13 +360,13 @@ export function SiteSection() {
       >
         <Section
           kicker="Brand motion & fallback art"
-          title="ব্র্যান্ড অ্যানিমেশন ও ডিফল্ট ছবি"
-          hint="মাস্টহেডের সাইট-নামে অ্যানিমেশন, এবং যে পোস্টে কোনো ছবি নেই সেসব পোস্টের জন্য একটি ডিফল্ট ছবি।"
+          title={b("ব্র্যান্ড অ্যানিমেশন ও ডিফল্ট ছবি", "Brand animation and fallback image")}
+          hint={b("মাস্টহেডের সাইট-নামে অ্যানিমেশন, এবং যে পোস্টে কোনো ছবি নেই সেসব পোস্টের জন্য একটি ডিফল্ট ছবি।", "Animation on the masthead site name, and a default image for posts that have none.")}
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Field
-              label="নামের অ্যানিমেশন"
-              hint="মাস্টহেডের সাইট-নামে প্রয়োগ হয় (লোগো থাকলে লোগোতেও)।"
+              label={b("নামের অ্যানিমেশন", "Name animation")}
+              hint={b("মাস্টহেডের সাইট-নামে প্রয়োগ হয় (লোগো থাকলে লোগোতেও)।", "Applies to the masthead site name (and to the logo when one is set).")}
             >
               <select
                 className={SELECT}
@@ -370,23 +378,26 @@ export function SiteSection() {
                   }))
                 }
               >
-                <option value="none">নেই (স্থির)</option>
-                <option value="fade">ফেড-ইন</option>
-                <option value="typewriter">টাইপরাইটার</option>
-                <option value="shimmer">শিমার</option>
-                <option value="slide">স্লাইড-ইন</option>
+                <option value="none">{b("নেই (স্থির)", "None (static)")}</option>
+                <option value="fade">{b("ফেড-ইন", "Fade in")}</option>
+                <option value="typewriter">{b("টাইপরাইটার", "Typewriter")}</option>
+                <option value="shimmer">{b("শিমার", "Shimmer")}</option>
+                <option value="slide">{b("স্লাইড-ইন", "Slide in")}</option>
               </select>
             </Field>
             <Field
-              label="ডিফল্ট পোস্ট ছবি (URL)"
-              hint="রিমোট URL বা /uploads/… পাথ। খালি = চলতি প্লেসহোল্ডার টাইল।"
+              label={b("ডিফল্ট পোস্ট ছবি (URL)", "Default post image (URL)")}
+              hint={b(
+                "রিমোট URL বা /uploads/… পাথ। খালি = চলতি প্লেসহোল্ডার টাইল।",
+                "A remote URL or an /uploads/… path. Empty = the current placeholder tile.",
+              )}
             >
               <TextInput
                 value={cfg.default_post_image}
                 onChange={(e) =>
                   setCfg((c) => ({ ...c, default_post_image: e.target.value }))
                 }
-                placeholder="https://… অথবা /uploads/…"
+                placeholder={b("https://… অথবা /uploads/…", "https://… or /uploads/…")}
               />
             </Field>
           </div>
@@ -395,12 +406,14 @@ export function SiteSection() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={cfg.default_post_image}
-                alt="ডিফল্ট পোস্ট ছবির প্রিভিউ"
+                alt={b("ডিফল্ট পোস্ট ছবির প্রিভিউ", "Default post image preview")}
                 className="h-16 w-28 border border-ink/20 object-cover"
               />
               <p className="text-[11.5px] text-ink-soft">
-                ছবিহীন পোস্টে এই ছবিটি ব্যবহার হবে। ফাইলটি বাইরে হোস্ট করা হলে
-                সরাসরি লিংক দিন।
+                {b(
+                  "ছবিহীন পোস্টে এই ছবিটি ব্যবহার হবে। ফাইলটি বাইরে হোস্ট করা হলে সরাসরি লিংক দিন।",
+                  "Posts without an image use this one. If the file is hosted elsewhere, give the direct link.",
+                )}
               </p>
             </div>
           ) : null}
@@ -408,8 +421,8 @@ export function SiteSection() {
 
         <Section
           kicker="Admin sidebar template"
-          title="সাইডবার টেমপ্লেট"
-          hint="কনসোলের বাম মেনুর চেহারা — বারোটি টেমপ্লেট, একই মেনু ও একই শর্টকাট। মেনুর ক্রম, নাম বা লিংক বদলায় না, শুধু প্যানেলের রূপ; ডেস্কটপ অ্যাপও এই একই পছন্দ পড়ে।"
+          title={b("সাইডবার টেমপ্লেট", "Sidebar template")}
+          hint={b("কনসোলের বাম মেনুর চেহারা — বারোটি টেমপ্লেট, একই মেনু ও একই শর্টকাট। মেনুর ক্রম, নাম বা লিংক বদলায় না, শুধু প্যানেলের রূপ; ডেস্কটপ অ্যাপও এই একই পছন্দ পড়ে।", "How the console’s left menu looks — twelve templates, same menu and same shortcuts. The order, names and links never change, only the panel’s look; the desktop app reads this same choice.")}
         >
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {SIDEBAR_STYLES.map((st) => {
@@ -478,10 +491,10 @@ export function SiteSection() {
                       className={`block text-[12px] font-bold ${active ? "text-alizarin" : "text-ink"}`}
                     >
                       {st.name}
-                      {active ? " · নির্বাচিত" : ""}
+                      {active ? b(" · নির্বাচিত", " · selected") : ""}
                     </span>
                     <span className="block font-mono-x text-[9px] tracking-[0.12em] text-ink-soft uppercase">
-                      {st.latin} · {st.tone === "dark" ? "গাঢ়" : "হালকা"}
+                      {st.latin} · {st.tone === "dark" ? b("গাঢ়", "dark") : b("হালকা", "light")}
                     </span>
                     <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-soft">
                       {st.note}
@@ -492,26 +505,25 @@ export function SiteSection() {
             })}
           </div>
           <p className="mt-3 text-[11.5px] leading-snug text-ink-soft">
-            পছন্দ সংরক্ষণ করার পর কনসোলের প্যানেল সঙ্গে সঙ্গে বদলে যাবে — এই পাতায়
-            থাকতেই।
+            {b("পছন্দ সংরক্ষণ করার পর কনসোলের প্যানেল সঙ্গে সঙ্গে বদলে যাবে — এই পাতায় থাকতেই।", "Saving the choice changes the console panel immediately, without leaving this page.")}
           </p>
         </Section>
 
         <Section
           kicker="Hero decorative effects"
-          title="হোম হিরো ডেকোরেটিভ ইফেক্ট"
-          hint="হোম পেজের হিরো সেকশনের ডেকোরেটিভ অ্যানিমেশন ও গ্রাফিক টগল — প্রয়োজনে বন্ধ করুন।"
+          title={b("হোম হিরো ডেকোরেটিভ ইফেক্ট", "Home hero decorative effects")}
+          hint={b("হোম পেজের হিরো সেকশনের ডেকোরেটিভ অ্যানিমেশন ও গ্রাফিক টগল — প্রয়োজনে বন্ধ করুন।", "Toggle the decorative animation and graphics in the home hero — switch them off if needed.")}
         >
           <div className="grid gap-3 md:grid-cols-2">
             {(
               [
-                ["drift", "ড্রিফট ব্লব (blur blobs)"],
-                ["floaty", "ফ্লোটিং কার্ড"],
-                ["beam", "বিম লাইট"],
-                ["headline_grad", "গ্রেডিয়েন্ট হেডলাইন"],
-                ["kin_mask", "কাইনেটিক মাস্ক"],
-                ["tauri_win", "উইন্ডো ক্রোম"],
-                ["ping", "লাইভ পিং ডট"],
+                ["drift", b("ড্রিফট ব্লব (blur blobs)", "Drift blobs")],
+                ["floaty", b("ফ্লোটিং কার্ড", "Floating cards")],
+                ["beam", b("বিম লাইট", "Beam light")],
+                ["headline_grad", b("গ্রেডিয়েন্ট হেডলাইন", "Gradient headline")],
+                ["kin_mask", b("কাইনেটিক মাস্ক", "Kinetic mask")],
+                ["tauri_win", b("উইন্ডো ক্রোম", "Window chrome")],
+                ["ping", b("লাইভ পিং ডট", "Live ping dot")],
               ] as const
             ).map(([key, label]) => (
               <label
@@ -549,8 +561,11 @@ export function SiteSection() {
       >
         <Section
           kicker="Hero headline motion"
-          title="হিরো হেডলাইন অ্যানিমেশন"
-          hint="হোম পেজের বড় হেডলাইনে কোন মোশন স্টাইল চলবে। এটি ম্যাস্টহেডের লোগো অ্যানিমেশন থেকে আলাদা — একটি বদলালে অন্যটি বদলাবে না।"
+          title={b("হিরো হেডলাইন অ্যানিমেশন", "Hero headline motion")}
+          hint={b(
+            "হোম পেজের বড় হেডলাইনে কোন মোশন স্টাইল চলবে। এটি ম্যাস্টহেডের লোগো অ্যানিমেশন থেকে আলাদা — একটি বদলালে অন্যটি বদলাবে না।",
+            "Which motion style runs on the big home-page headline. It is separate from the masthead logo animation — changing one does not change the other.",
+          )}
         >
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {HERO_HEADLINE_MOTIONS.map((m) => {
@@ -578,7 +593,7 @@ export function SiteSection() {
                     <span
                       className={`text-[11.5px] font-bold ${active ? "text-alizarin" : "text-ink"}`}
                     >
-                      {m.bn}
+                      {b(m.bn, m.en)}
                     </span>
                     <span className="font-mono-x text-[9px] tracking-[0.12em] text-ink-soft uppercase">
                       {m.en}
@@ -595,7 +610,7 @@ export function SiteSection() {
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-3">
             <span className="font-mono-x text-[9.5px] tracking-[0.16em] text-ink-soft uppercase">
-              প্রিভিউ
+              {b("প্রিভিউ", "PREVIEW")}
             </span>
             <span
               className={`${cfg.hero_effects.headline_grad ? "headline-grad " : ""}hl-preview hlfx hlfx--${cfg.hero_headline_motion} font-serif-bn text-[40px] leading-none font-black text-ink`}
@@ -603,16 +618,15 @@ export function SiteSection() {
               হৈচৈ<span className="text-alizarin">!</span>
             </span>
             <span className="ml-auto text-[11px] text-ink-soft">
-              গ্রেডিয়েন্ট হেডলাইন বন্ধ থাকলে এই মোশনগুলো শুধু অবস্থান/আলো নাড়ায়, রং
-              বদলায় না।
+              {b("গ্রেডিয়েন্ট হেডলাইন বন্ধ থাকলে এই মোশনগুলো শুধু অবস্থান/আলো নাড়ায়, রং বদলায় না।", "With the gradient headline off, these motions only move position and light — the colour never changes.")}
             </span>
           </div>
         </Section>
 
         <Section
           kicker="Hero scene template"
-          title="হিরো সিন টেমপ্লেট"
-          hint="হোম পেজের ডান কলামে “কনটেন্ট কীভাবে সংগ্রহ হয়” দৃশ্যের লেআউট। সব টেমপ্লেট একই আসল ডেটা (উৎস প্ল্যাটফর্ম, সংগ্রহ/ডুপ্লিকেট/প্রকাশিত সংখ্যা) দেখায় — শুধু সাজানো আলাদা। ডেস্কটপ অ্যাপেও একই পছন্দ আছে।"
+          title={b("হিরো সিন টেমপ্লেট", "Hero scene template")}
+          hint={b("হোম পেজের ডান কলামে “কনটেন্ট কীভাবে সংগ্রহ হয়” দৃশ্যের লেআউট। সব টেমপ্লেট একই আসল ডেটা (উৎস প্ল্যাটফর্ম, সংগ্রহ/ডুপ্লিকেট/প্রকাশিত সংখ্যা) দেখায় — শুধু সাজানো আলাদা। ডেস্কটপ অ্যাপেও একই পছন্দ আছে।", "The layout of the “how content is collected” scene in the home page’s right column. Every template shows the same real data (source platform, collected/duplicate/published counts) — only the arrangement differs. The desktop app offers the same choice.")}
         >
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {HERO_SCENE_STYLES.map((st) => {
@@ -675,7 +689,7 @@ export function SiteSection() {
                       <span
                         className={`text-[11.5px] font-bold ${active ? "text-alizarin" : "text-ink"}`}
                       >
-                        {st.bn}
+                        {b(st.bn, st.en)}
                       </span>
                       <span className="font-mono-x text-[9px] tracking-[0.1em] text-ink-soft uppercase">
                         {active ? "✓ " : ""}
@@ -694,9 +708,11 @@ export function SiteSection() {
           </div>
           <div className="mt-3 border-t border-ink/10 pt-3">
             <p className="mb-2 font-mono-x text-[9.5px] tracking-[0.16em] text-ink-soft uppercase">
-              পূর্ণ প্রিভিউ ·{" "}
-              {HERO_SCENE_STYLES.find((x) => x.key === cfg.hero_scene_style)
-                ?.bn ?? " rail"}
+              {b("পূর্ণ প্রিভিউ", "FULL PREVIEW")} ·{" "}
+              {(() => {
+                const picked = HERO_SCENE_STYLES.find((x) => x.key === cfg.hero_scene_style);
+                return picked ? b(picked.bn, picked.en) : " rail";
+              })()}
             </p>
             <div className="relative max-h-[420px] w-full max-w-[560px] overflow-hidden border border-ink/15 [contain:paint]">
               <HeroPanels
@@ -716,11 +732,11 @@ export function SiteSection() {
         hidden={view !== "ops"}
         className="space-y-6"
       >
-        <Section kicker="Pipeline & archive" title="পাইপলাইন ও আর্কাইভ">
+        <Section kicker="Pipeline & archive" title={b("পাইপলাইন ও আর্কাইভ", "Pipeline and archive")}>
           <div className="grid gap-4 md:grid-cols-3">
             <Field
-              label="Pipeline (ঘণ্টা)"
-              hint="পুনর্লিখনের মধ্যে বিরতি — GitHub Actions cron প্রতি ৮ ঘণ্টায় চলে।"
+              label={b("Pipeline (ঘণ্টা)", "Pipeline (hours)")}
+              hint={b("পুনর্লিখনের মধ্যে বিরতি — GitHub Actions cron প্রতি ৮ ঘণ্টায় চলে।", "The interval between rewrites — the GitHub Actions cron runs every 8 hours.")}
             >
               <NumberInput
                 min={1}
@@ -730,7 +746,10 @@ export function SiteSection() {
                 }
               />
             </Field>
-            <Field label="Visible (দিন)" hint="পাবলিক আর্কাইভ কত দিন দেখাবে।">
+            <Field
+              label={b("Visible (দিন)", "Visible (days)")}
+              hint={b("পাবলিক আর্কাইভ কত দিন দেখাবে।", "How many days the public archive shows.")}
+            >
               <NumberInput
                 min={1}
                 value={identity.archive_visible_days}
@@ -740,8 +759,8 @@ export function SiteSection() {
               />
             </Field>
             <Field
-              label="Retention (দিন)"
-              hint="ডাটাবেসে কত দিনের রেকর্ড রাখবে।"
+              label={b("Retention (দিন)", "Retention (days)")}
+              hint={b("ডাটাবেসে কত দিনের রেকর্ড রাখবে।", "How many days of records the database keeps.")}
             >
               <NumberInput
                 min={1}

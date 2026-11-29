@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Field, Section, ToggleRow } from "./ui";
 import { useSettings } from "./state";
+import { useBi } from "@/components/i18n/LocaleProvider";
 import type { LiveThemeKey } from "@hoichoi/shared-types";
 import { LiveThemePreview } from "../live/LiveThemePreview";
 
@@ -27,6 +28,7 @@ const THEMES: Array<{
 export function LiveEventsSettings({ eventCount }: { eventCount: number }) {
   const { cfg, setCfg } = useSettings();
   const live = cfg.live_events;
+  const b = useBi();
   const patch = <K extends keyof typeof live>(key: K, value: (typeof live)[K]) =>
     setCfg((current) => ({ ...current, live_events: { ...current.live_events, [key]: value } }));
 
@@ -36,22 +38,19 @@ export function LiveEventsSettings({ eventCount }: { eventCount: number }) {
     <div className="space-y-6">
       <Section
         kicker="Live events"
-        title="লাইভ ইভেন্টের গ্লোবাল সেটিংস"
-        hint="এই ডিফল্ট থিম ও অভিজ্ঞতা সব ইভেন্টে প্রযোজ্য। কোনো ইভেন্টে আলাদা থিম বেছে নিলে সেটি শুধু ওই ইভেন্টে প্রযোজ্য হবে।"
+        title={b("লাইভ ইভেন্টের গ্লোবাল সেটিংস", "Global live-event settings")}
+        hint={b("এই ডিফল্ট থিম ও অভিজ্ঞতা সব ইভেন্টে প্রযোজ্য। কোনো ইভেন্টে আলাদা থিম বেছে নিলে সেটি শুধু ওই ইভেন্টে প্রযোজ্য হবে।", "These defaults apply to every event. An event with its own theme uses only that theme.")}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border border-ink/15 bg-paper px-4 py-3">
-          <p className="text-[12.5px] text-ink-soft">
-            সংরক্ষিত লাইভ ইভেন্ট: <b className="text-ink">{eventCount}</b> · কোনো নমুনা বা ডেমো ইভেন্ট দেখানো হয় না।
-          </p>
-          <Link href="/admin/live" className="inline-flex items-center gap-1.5 border border-ink/25 px-3 py-2 text-[12px] font-bold text-ink hover:border-ink">
-            ইভেন্ট পরিচালনা <ArrowUpRight size={13} />
+          <p className="text-[12.5px] text-ink-soft">{b("সংরক্ষিত লাইভ ইভেন্ট: ", "Saved live events:")}<b className="text-ink">{eventCount}</b>{b(" · কোনো নমুনা বা ডেমো ইভেন্ট দেখানো হয় না।", "· no sample or demo events are shown.")}</p>
+          <Link href="/admin/live" className="inline-flex items-center gap-1.5 border border-ink/25 px-3 py-2 text-[12px] font-bold text-ink hover:border-ink">{b("ইভেন্ট পরিচালনা ", "Manage events")}<ArrowUpRight size={13} />
           </Link>
         </div>
 
         <div>
           <div className="mb-3">
-            <h4 className="text-[13px] font-bold text-ink">গ্লোবাল ডিফল্ট থিম</h4>
-            <p className="mt-1 text-[11.5px] text-ink-soft">ইভেন্টের থিম “সাইটের ডিফল্ট” থাকলে এই ডিজাইনটি ব্যবহৃত হবে।</p>
+            <h4 className="text-[13px] font-bold text-ink">{b("গ্লোবাল ডিফল্ট থিম", "Global default theme")}</h4>
+            <p className="mt-1 text-[11.5px] text-ink-soft">{b("ইভেন্টের থিম “সাইটের ডিফল্ট” থাকলে এই ডিজাইনটি ব্যবহৃত হবে।", "Used whenever an event's theme is set to “site default”.")}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {THEMES.map((theme) => {
@@ -73,7 +72,7 @@ export function LiveEventsSettings({ eventCount }: { eventCount: number }) {
                   <span className="block p-3.5">
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-mono-x text-[9px] tracking-[0.16em] text-alizarin">{theme.no} · {theme.en}</span>
-                      {active && <Check size={14} className="shrink-0 text-lime" aria-label="নির্বাচিত" />}
+                      {active && <Check size={14} className="shrink-0 text-lime" aria-label={b("নির্বাচিত", "Selected")} />}
                     </span>
                     <span className="mt-1 block font-serif-bn text-[16px] font-extrabold text-ink">{theme.bn}</span>
                     <span className="mt-1 block text-[11.5px] leading-relaxed text-ink-soft">{theme.hint}</span>
@@ -86,22 +85,20 @@ export function LiveEventsSettings({ eventCount }: { eventCount: number }) {
           <div className="mt-4">
             <LiveThemePreview
               theme={activeTheme.key}
-              title="বাংলাদেশ বনাম ভারত — লাইভ আপডেট"
+              title={b("বাংলাদেশ বনাম ভারত — লাইভ আপডেট", "Bangladesh vs India — live updates")}
               summary="ম্যাচের যাচাইকৃত আপডেট, স্কোর ও দর্শকের অংশগ্রহণ একসাথে দেখুন।"
             />
-            <p className="mt-2 text-[10.5px] leading-relaxed text-ink-soft">সংরক্ষণের পর এই ডিজাইনটি গ্লোবাল ডিফল্ট হিসেবে প্রযোজ্য হবে; কোনো ইভেন্টে আলাদা থিম বেছে নিলে সেটি ওই ইভেন্টেই প্রযোজ্য হবে।</p>
+            <p className="mt-2 text-[10.5px] leading-relaxed text-ink-soft">{b("সংরক্ষণের পর এই ডিজাইনটি গ্লোবাল ডিফল্ট হিসেবে প্রযোজ্য হবে; কোনো ইভেন্টে আলাদা থিম বেছে নিলে সেটি ওই ইভেন্টেই প্রযোজ্য হবে।", "This design becomes the global default once saved; an event with its own theme keeps that theme.")}</p>
           </div>
           {eventCount === 0 && (
-            <p className="mt-3 border-l-2 border-amberx px-3 py-2 text-[11.5px] text-ink-soft">
-              প্রিভিউটি নমুনা লেখা দিয়ে দেখানো হয়েছে; এটি কোনো সংরক্ষিত বা প্রকাশিত ইভেন্ট তৈরি করে না।
-            </p>
+            <p className="mt-3 border-l-2 border-amberx px-3 py-2 text-[11.5px] text-ink-soft">{b("প্রিভিউটি নমুনা লেখা দিয়ে দেখানো হয়েছে; এটি কোনো সংরক্ষিত বা প্রকাশিত ইভেন্ট তৈরি করে না।", "The preview uses sample copy; it creates no saved or published event.")}</p>
           )}
         </div>
       </Section>
 
-      <Section kicker="Reader experience" title="রিডার অভিজ্ঞতা ও মডারেশন">
+      <Section kicker="Reader experience" title={b("রিডার অভিজ্ঞতা ও মডারেশন", "Reader experience and moderation")}>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="লাইভ ডেটা রিফ্রেশ (৪–৬০ সেকেন্ড)">
+          <Field label={b("লাইভ ডেটা রিফ্রেশ (৪–৬০ সেকেন্ড)", "Live data refresh (4–60 seconds)")}>
             <input
               type="number"
               min={4}
@@ -111,7 +108,7 @@ export function LiveEventsSettings({ eventCount }: { eventCount: number }) {
               className="w-full border border-ink/30 bg-paper px-3 py-2 text-[13px] text-ink outline-none focus:border-alizarin"
             />
           </Field>
-          <Field label="লাইভ টিকারের লেবেল">
+          <Field label={b("লাইভ টিকারের লেবেল", "Live ticker label")}>
             <input
               maxLength={60}
               value={live.ticker_label}
@@ -124,17 +121,17 @@ export function LiveEventsSettings({ eventCount }: { eventCount: number }) {
           <ToggleRow
             on={live.floating_player}
             onChange={(value) => patch("floating_player", value)}
-            label="ভাসমান মিনি প্লেয়ার"
-            hint="ভিডিও স্ক্রল করে পর্দার বাইরে গেলে প্লেয়ারটি কোণে থাকবে।"
+            label={b("ভাসমান মিনি প্লেয়ার", "Floating mini player")}
+            hint={b("ভিডিও স্ক্রল করে পর্দার বাইরে গেলে প্লেয়ারটি কোণে থাকবে।", "The player stays in the corner when the video scrolls out of view.")}
           />
           <ToggleRow
             on={live.auto_moderation}
             onChange={(value) => patch("auto_moderation", value)}
-            label="স্বয়ংক্রিয় মন্তব্য পর্যালোচনা"
-            hint="নিষিদ্ধ শব্দযুক্ত মন্তব্য প্রকাশের আগে রিভিউতে যাবে।"
+            label={b("স্বয়ংক্রিয় মন্তব্য পর্যালোচনা", "Automatic comment moderation")}
+            hint={b("নিষিদ্ধ শব্দযুক্ত মন্তব্য প্রকাশের আগে রিভিউতে যাবে।", "Comments with banned words go to review before they are published.")}
           />
         </div>
-        <Field label="পর্যালোচনার জন্য নিষিদ্ধ শব্দ" hint="কমা বা নতুন লাইনে আলাদা করুন।">
+        <Field label={b("পর্যালোচনার জন্য নিষিদ্ধ শব্দ", "Banned words for review")} hint={b("কমা বা নতুন লাইনে আলাদা করুন।", "Separate with commas or new lines.")}>
           <textarea
             rows={3}
             value={live.banned_words.join(", ")}

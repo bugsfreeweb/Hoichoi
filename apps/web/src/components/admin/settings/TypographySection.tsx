@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BANGLA_FONTS, banglaFontById } from "@hoichoi/bangla-fonts";
 import { useSettings } from "./state";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const SAMPLE = "হৈচৈ — ভাইরাল বাংলা, সপ্তাহখানেক। ১২৩৪৫৬৭৮৯০";
 
@@ -21,19 +22,19 @@ type FontSlot =
   | "admin"
   | "desk";
 
-const SLOTS: Array<{ key: FontSlot; label: string; fallback: string }> = [
-  { key: "headline", label: "শিরোনাম / টাইটেল", fallback: "ডিফল্ট — Noto Serif Bengali" },
-  { key: "body", label: "বর্ণনা / বডি", fallback: "ডিফল্ট — Hind Siliguri" },
-  { key: "meta", label: "ট্যাগ ও বিভাগ", fallback: "বডির ফন্টই ব্যবহার হবে" },
-  { key: "pageTitle", label: "পাতার শিরোনাম", fallback: "বডির শিরোনাম ফন্ট" },
-  { key: "subtitle", label: "উপশিরোনাম / সারাংশ", fallback: "বডির ফন্ট" },
-  { key: "header", label: "হেডার / টপ বার", fallback: "বডির ফন্ট" },
-  { key: "footer", label: "ফুটার", fallback: "বডির ফন্ট" },
-  { key: "sidebar", label: "অ্যাডমিন সাইডবার", fallback: "বডির ফন্ট" },
-  { key: "comments", label: "পাঠকের মন্তব্য", fallback: "বডির ফন্ট" },
-  { key: "reports", label: "রিপোর্ট ও সংশোধন", fallback: "বডির ফন্ট" },
-  { key: "admin", label: "অ্যাডমিন প্যানেল", fallback: "বডির ফন্ট" },
-  { key: "desk", label: "ডেস্কটপ অ্যাপ", fallback: "বডির ফন্ট" },
+const SLOTS: Array<{ key: FontSlot; label: string; labelEn: string; fallback: string; fallbackEn: string }> = [
+  { key: "headline", label: "শিরোনাম / টাইটেল", labelEn: "Headline / title", fallback: "ডিফল্ট — Noto Serif Bengali", fallbackEn: "Default — Noto Serif Bengali" },
+  { key: "body", label: "বর্ণনা / বডি", labelEn: "Body", fallback: "ডিফল্ট — Hind Siliguri", fallbackEn: "Default — Hind Siliguri" },
+  { key: "meta", label: "ট্যাগ ও বিভাগ", labelEn: "Tags and desks", fallback: "বডির ফন্টই ব্যবহার হবে", fallbackEn: "Uses the body font" },
+  { key: "pageTitle", label: "পাতার শিরোনাম", labelEn: "Page title", fallback: "বডির শিরোনাম ফন্ট", fallbackEn: "The body headline font" },
+  { key: "subtitle", label: "উপশিরোনাম / সারাংশ", labelEn: "Subtitle / summary", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
+  { key: "header", label: "হেডার / টপ বার", labelEn: "Header / top bar", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
+  { key: "footer", label: "ফুটার", labelEn: "Footer", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
+  { key: "sidebar", label: "অ্যাডমিন সাইডবার", labelEn: "Admin sidebar", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
+  { key: "comments", label: "পাঠকের মন্তব্য", labelEn: "Reader comments", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
+  { key: "reports", label: "রিপোর্ট ও সংশোধন", labelEn: "Reports and corrections", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
+  { key: "admin", label: "অ্যাডমিন প্যানেল", labelEn: "Admin panel", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
+  { key: "desk", label: "ডেস্কটপ অ্যাপ", labelEn: "Desktop app", fallback: "বডির ফন্ট", fallbackEn: "The body font" },
 ];
 
 /**
@@ -46,6 +47,7 @@ const SLOTS: Array<{ key: FontSlot; label: string; fallback: string }> = [
 export function TypographySection() {
   const { cfg, setCfg } = useSettings();
   const router = useRouter();
+  const b = useBi();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const chosen = cfg.typography ?? { headline: "", body: "", meta: "" };
@@ -82,10 +84,10 @@ export function TypographySection() {
         error?: string;
       } | null;
       if (!res.ok) throw new Error(j?.error ?? `HTTP ${res.status}`);
-      setMsg("✓ ফন্ট সংরক্ষিত — সাইট এখনই নতুন ফন্ট ব্যবহার করবে");
+      setMsg(b("✓ ফন্ট সংরক্ষিত — সাইট এখনই নতুন ফন্ট ব্যবহার করবে", "✓ Fonts saved — the site uses them immediately"));
       router.refresh();
     } catch (e) {
-      setMsg(`✕ ${e instanceof Error ? e.message : "সংরক্ষণ ব্যর্থ"}`);
+      setMsg(`✕ ${e instanceof Error ? e.message : b("সংরক্ষণ ব্যর্থ", "save failed")}`);
     } finally {
       setBusy(false);
     }
@@ -96,26 +98,27 @@ export function TypographySection() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 className="font-sans-bn text-[16px] font-bold text-ink">
-            বাংলা ফন্ট লাইব্রেরি
+            {b("বাংলা ফন্ট লাইব্রেরি", "Bangla font library")}
           </h4>
           <p className="mt-1 max-w-3xl text-[12px] leading-relaxed text-ink-soft">
-            রিপোজিটরির <code className="font-mono-x">Bangla Fonts</code>{" "}
-            ফোল্ডারের {BANGLA_FONTS.length}টি ইউনিকোড পরিবার এখানে বান্ডল করা আছে
-            — কোনো Google Fonts রিকোয়েস্ট নেই। এখন প্রতিটি সারফেসের জন্য আলাদা
-            ফন্ট বেছে নিন: শিরোনাম, সারাংশ, ট্যাগ, হেডার, ফুটার, সাইডবার, মন্তব্য,
-            রিপোর্ট, অ্যাডমিন এবং ডেস্কটপ অ্যাপ। ফাঁকা রাখলে আগের স্লটই ব্যবহার হবে।
+            {b("রিপোজিটরির", "The repository's")}{" "}
+            <code className="font-mono-x">Bangla Fonts</code>{" "}
+            {b(
+              `ফোল্ডারের ${BANGLA_FONTS.length}টি ইউনিকোড পরিবার এখানে বান্ডল করা আছে — কোনো Google Fonts রিকোয়েস্ট নেই। এখন প্রতিটি সারফেসের জন্য আলাদা ফন্ট বেছে নিন: শিরোনাম, সারাংশ, ট্যাগ, হেডার, ফুটার, সাইডবার, মন্তব্য, রিপোর্ট, অ্যাডমিন এবং ডেস্কটপ অ্যাপ। ফাঁকা রাখলে আগের স্লটই ব্যবহার হবে।`,
+              `folder bundles ${BANGLA_FONTS.length} Unicode families — no Google Fonts request is made. Each surface can now pick its own font: headline, summary, tags, header, footer, sidebar, comments, reports, admin and the desktop app. Left empty, the previous slot keeps its font.`,
+            )}
           </p>
         </div>
         <span className="font-mono-x text-[10px] text-ink-soft">
-          {BANGLA_FONTS.length} পরিবার ·{" "}
-          {BANGLA_FONTS.reduce((n, f) => n + f.faces.length, 0)} ফেস
+          {BANGLA_FONTS.length} {b("পরিবার", "families")} ·{" "}
+          {BANGLA_FONTS.reduce((n, f) => n + f.faces.length, 0)} {b("ফেস", "faces")}
         </span>
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {SLOTS.map((slot) => (
           <label key={slot.key} className="block text-[11px] font-bold text-ink">
-            {slot.label}
+            {b(slot.label, slot.labelEn)}
             {/* Native dropdowns do not inherit a theme the way page text does:
                 on Windows the popup is painted by the OS. In the dark console
                 the inherited light ink landed on a white popup, so the family
@@ -135,7 +138,7 @@ export function TypographySection() {
                 value=""
                 style={{ backgroundColor: "#ffffff", color: "#141414" }}
               >
-                {slot.fallback}
+                {b(slot.fallback, slot.fallbackEn)}
               </option>
               {BANGLA_FONTS.map((f) => (
                 <option
@@ -153,7 +156,7 @@ export function TypographySection() {
 
       <div className="mt-3 border border-ink/15 bg-card p-3">
         <p className="font-mono-x text-[9px] uppercase tracking-[0.18em] text-ink-soft">
-          লাইভ প্রিভিউ
+          {b("লাইভ প্রিভিউ", "LIVE PREVIEW")}
         </p>
         <p
           className="mt-1 text-[26px] leading-tight text-ink"
@@ -161,8 +164,7 @@ export function TypographySection() {
             fontFamily: headline ? `'${headline.family}', serif` : undefined,
           }}
         >
-          {headline ? headline.label : "Noto Serif Bengali"} — শিরোনাম এমন
-          দেখাবে
+          {headline ? headline.label : "Noto Serif Bengali"} — {b("শিরোনাম এমন দেখাবে", "headlines read like this")}
         </p>
         <p
           className="mt-1 text-[13px] leading-relaxed text-ink-soft"
@@ -170,8 +172,8 @@ export function TypographySection() {
             fontFamily: body ? `'${body.family}', sans-serif` : undefined,
           }}
         >
-          {body ? body.label : "Hind Siliguri"} — সংবাদের বডি এই ফন্টে পড়া হবে।
-          সংখ্যা ১২৩৪৫৬৭৮৯০, যুক্তাক্ষর: ক্ষ্ম, ন্ত, স্ত্র, ঞ্জ।
+          {body ? body.label : "Hind Siliguri"} — {b("সংবাদের বডি এই ফন্টে পড়া হবে।", "story body text reads in this font.")}{" "}
+          {b("সংখ্যা ১২৩৪৫৬৭৮৯০, যুক্তাক্ষর: ক্ষ্ম, ন্ত, স্ত্র, ঞ্জ।", "Numerals 0123456789, conjuncts: kshma, nta, stra, nja.")}
         </p>
         <p
           className="mt-1 text-[11px] font-bold tracking-wide text-ink-soft"
@@ -179,7 +181,7 @@ export function TypographySection() {
             fontFamily: meta ? `'${meta.family}', sans-serif` : undefined,
           }}
         >
-          {meta ? meta.label : "বডির ফন্ট"} — ট্যাগ · বিভাগ · বিষয়
+          {meta ? meta.label : b("বডির ফন্ট", "body font")} — {b("ট্যাগ · বিভাগ · বিষয়", "tags · desks · topics")}
         </p>
       </div>
 
@@ -211,7 +213,7 @@ export function TypographySection() {
                       : "border border-ink/20 text-ink-soft hover:text-ink"
                   }`}
                 >
-                  শিরোনাম
+                  {b("শিরোনাম", "Headline")}
                 </button>
                 <button
                   type="button"
@@ -223,7 +225,7 @@ export function TypographySection() {
                       : "border border-ink/20 text-ink-soft hover:text-ink"
                   }`}
                 >
-                  বডি
+                  {b("বডি", "Body")}
                 </button>
                 <button
                   type="button"
@@ -235,7 +237,7 @@ export function TypographySection() {
                       : "border border-ink/20 text-ink-soft hover:text-ink"
                   }`}
                 >
-                  ট্যাগ
+                  {b("ট্যাগ", "Tags")}
                 </button>
               </span>
             </div>
@@ -249,7 +251,7 @@ export function TypographySection() {
           disabled={busy}
           className="border-2 border-ink bg-ink px-4 py-2 text-[12px] font-bold text-on-accent transition hover:bg-alizarin disabled:cursor-wait disabled:opacity-50"
         >
-          {busy ? "সংরক্ষণ হচ্ছে…" : "ফন্ট সংরক্ষণ করুন"}
+          {busy ? b("সংরক্ষণ হচ্ছে…", "Saving…") : b("ফন্ট সংরক্ষণ করুন", "Save fonts")}
         </button>
         {msg && (
           <span
@@ -261,11 +263,11 @@ export function TypographySection() {
         )}
       </div>
       <p className="mt-2 text-[10.5px] leading-relaxed text-ink-soft">
-        {BANGLA_FONTS.length}টি পরিবারই বান্ডল করা — টাইটেল, বর্ণনা, ট্যাগ, বিভাগ ও
-        বাকি ইন্টারফেসে একই তালিকা থেকে বেছে নিন। প্রতিটি পরিবারের সোর্স
-        লাইসেন্স/রিডমি{" "}
-        <code className="font-mono-x">packages/bangla-fonts/licenses/</code>-এ
-        সংরক্ষিত।
+        {b(
+          `${BANGLA_FONTS.length}টি পরিবারই বান্ডল করা — টাইটেল, বর্ণনা, ট্যাগ, বিভাগ ও বাকি ইন্টারফেসে একই তালিকা থেকে বেছে নিন। প্রতিটি পরিবারের সোর্স লাইসেন্স/রিডমি`,
+          `All ${BANGLA_FONTS.length} families are bundled — pick from the same list for titles, body, tags, desks and the rest of the interface. Each family's source licence/readme is kept in`,
+        )}{" "}
+        <code className="font-mono-x">packages/bangla-fonts/licenses/</code>.
       </p>
     </div>
   );
