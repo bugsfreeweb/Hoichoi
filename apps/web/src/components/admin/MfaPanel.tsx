@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdminAction } from "@/lib/admin-api";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * Second factor, managed by the account that owns it.
@@ -12,6 +13,7 @@ import { useAdminAction } from "@/lib/admin-api";
  * targets the caller's own account — there is intentionally no email field.
  */
 export function MfaPanel() {
+  const b = useBi();
   const [state, setState] = useState<{
     enabled: boolean;
     confirmedAt: string | null;
@@ -89,7 +91,7 @@ export function MfaPanel() {
 
       {state?.enabled ? (
         <div className="mt-3">
-          <p className="font-sans-bn text-[15px] font-bold text-ink">দুই-ধাপ যাচাই চালু আছে ✓</p>
+          <p className="font-sans-bn text-[15px] font-bold text-ink">{b("দুই-ধাপ যাচাই চালু আছে ✓", "Two-step verification is on ✓")}</p>
           <p className="mt-1 text-[12.5px] text-ink-soft">
             লগইনে এখন কোড লাগবেই। {state.confirmedAt ? `চালু হয়েছে ${new Date(state.confirmedAt).toLocaleString("bn-BD")}` : ""}
             {state.recoveryCodesRemaining > 0
@@ -98,7 +100,7 @@ export function MfaPanel() {
           </p>
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <label className="block">
-              <span className="font-mono-x text-[10px] tracking-[0.16em] text-ink-soft uppercase">বর্তমান কোড</span>
+              <span className="font-mono-x text-[10px] tracking-[0.16em] text-ink-soft uppercase">{b("বর্তমান কোড", "Current code")}</span>
               <input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
@@ -106,35 +108,30 @@ export function MfaPanel() {
                 inputMode="numeric"
                 maxLength={8}
                 className="mt-1 w-40 border border-ink/25 bg-paper px-3 py-2 font-mono-x text-[14px] tracking-[0.2em] text-ink"
-                aria-label="দুই-ধাপ কোড"
+                aria-label={b("দুই-ধাপ কোড", "Two-step code")}
               />
             </label>
             <button
               type="button"
               onClick={() => void disable()}
               className="border border-alizarin px-3 py-2 text-[12px] font-bold text-alizarin transition hover:bg-alizarin hover:text-on-accent disabled:opacity-40"
-            >
-              বন্ধ করুন
-            </button>
+            >{b("বন্ধ করুন", "Turn off")}</button>
           </div>
         </div>
       ) : enrolling ? (
         <div className="mt-3">
-          <p className="font-sans-bn text-[15px] font-bold text-ink">অথেন্টিকেটর অ্যাপে যোগ করুন</p>
-          <p className="mt-1 text-[12px] text-ink-soft">
-            Google Authenticator বা সমতুল্য অ্যাপে নিচের কোডটি দিন (QR স্ক্যান করার বিকল্প — অ্যাপটি otpauth:// লিংক
-            স্ক্যান করতে পারে)। সিক্রেটটি কেবল এবারই দেখানো হবে।
-          </p>
+          <p className="font-sans-bn text-[15px] font-bold text-ink">{b("অথেন্টিকেটর অ্যাপে যোগ করুন", "Add it in an authenticator app")}</p>
+          <p className="mt-1 text-[12px] text-ink-soft">{b("Google Authenticator বা সমতুল্য অ্যাপে নিচের কোডটি দিন (QR স্ক্যান করার বিকল্প — অ্যাপটি otpauth:// লিংক স্ক্যান করতে পারে)। সিক্রেটটি কেবল এবারই দেখানো হবে।", "Enter the code below in Google Authenticator or an equivalent app (an alternative to scanning a QR — the app can scan the otpauth:// link). The secret is shown only this once.")}</p>
           <p className="mt-3 select-all break-all border border-ink/25 bg-paper px-3 py-2 font-mono-x text-[13px] text-ink">
             {enrolling.secret}
           </p>
           <details className="mt-2">
-            <summary className="cursor-pointer text-[12px] font-bold text-ink-soft hover:text-ink">otpauth লিংক</summary>
+            <summary className="cursor-pointer text-[12px] font-bold text-ink-soft hover:text-ink">{b("otpauth লিংক", "otpauth link")}</summary>
             <p className="mt-1 select-all break-all font-mono-x text-[11px] text-ink-soft">{enrolling.uri}</p>
           </details>
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <label className="block">
-              <span className="font-mono-x text-[10px] tracking-[0.16em] text-ink-soft uppercase">অ্যাপ থেকে ৬ অক্ষরের কোড</span>
+              <span className="font-mono-x text-[10px] tracking-[0.16em] text-ink-soft uppercase">{b("অ্যাপ থেকে ৬ অক্ষরের কোড", "The 6-character code from the app")}</span>
               <input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
@@ -142,7 +139,7 @@ export function MfaPanel() {
                 inputMode="numeric"
                 maxLength={8}
                 className="mt-1 w-40 border border-ink/25 bg-paper px-3 py-2 font-mono-x text-[14px] tracking-[0.2em] text-ink"
-                aria-label="নিশ্চিতকরণ কোড"
+                aria-label={b("নিশ্চিতকরণ কোড", "Confirmation code")}
               />
             </label>
             <button
@@ -150,41 +147,30 @@ export function MfaPanel() {
               disabled={code.trim().length < 6}
               onClick={() => void confirm()}
               className="border border-ink/40 px-3 py-2 text-[12px] font-bold text-ink transition hover:bg-lime disabled:opacity-40"
-            >
-              নিশ্চিত করুন
-            </button>
+            >{b("নিশ্চিত করুন", "Confirm")}</button>
             <button
               type="button"
               onClick={() => setEnrolling(null)}
               className="px-3 py-2 text-[12px] font-bold text-ink-soft hover:text-ink"
-            >
-              বাতিল
-            </button>
+            >{b("বাতিল", "Cancel")}</button>
           </div>
         </div>
       ) : (
         <div className="mt-3">
-          <p className="font-sans-bn text-[15px] font-bold text-ink">দুই-ধাপ যাচাই বন্ধ</p>
-          <p className="mt-1 text-[12.5px] text-ink-soft">
-            চালু করলে লগইনে এক-বারের কোডের পাশে অ্যাপের ৬ অক্ষরের কোডও লাগবে। কনসোলে যত বেশি ক্ষমতা, তার
-            সুরক্ষাও তত বেশি হওয়া উচিত।
-          </p>
+          <p className="font-sans-bn text-[15px] font-bold text-ink">{b("দুই-ধাপ যাচাই বন্ধ", "Two-step verification off")}</p>
+          <p className="mt-1 text-[12.5px] text-ink-soft">{b("চালু করলে লগইনে এক-বারের কোডের পাশে অ্যাপের ৬ অক্ষরের কোডও লাগবে। কনসোলে যত বেশি ক্ষমতা, তার সুরক্ষাও তত বেশি হওয়া উচিত।", "Turning it on means login asks for the app's 6-character code alongside the one-time code. The more power a console holds, the better it should be protected.")}</p>
           <button
             type="button"
             onClick={() => void begin()}
             className="mt-3 border border-ink/40 px-4 py-2 text-[12.5px] font-bold text-ink transition hover:bg-lime"
-          >
-            চালু করুন
-          </button>
+          >{b("চালু করুন", "Turn on")}</button>
         </div>
       )}
 
       {recoveryCodes && (
         <div className="mt-4 border border-amberx/40 bg-amberx/10 p-3">
-          <p className="font-mono-x text-[10px] tracking-[0.18em] text-ink-soft uppercase">রিকভারি কোড — একবারই</p>
-          <p className="mt-1 text-[12px] text-ink-soft">
-            ফোন হারালে এই কোডগুলো দিয়ে ঢুকতে পারবেন। এগুলো আর কোথাও দেখা যাবে না — এখনই কোথাও লিখে রাখুন।
-          </p>
+          <p className="font-mono-x text-[10px] tracking-[0.18em] text-ink-soft uppercase">{b("রিকভারি কোড — একবারই", "Recovery codes — only once")}</p>
+          <p className="mt-1 text-[12px] text-ink-soft">{b("ফোন হারালে এই কোডগুলো দিয়ে ঢুকতে পারবেন। এগুলো আর কোথাও দেখা যাবে না — এখনই কোথাও লিখে রাখুন।", "If you lose your phone you can get in with these codes. They will not be shown again anywhere — write them down now.")}</p>
           <pre className="mt-2 grid grid-cols-2 gap-1 font-mono-x text-[12px] text-ink sm:grid-cols-4">
             {recoveryCodes.map((c) => (
               <span key={c}>{c}</span>
@@ -194,9 +180,7 @@ export function MfaPanel() {
             type="button"
             onClick={() => setRecoveryCodes(null)}
             className="mt-2 text-[12px] font-bold text-alizarin underline underline-offset-2 hover:text-ink"
-          >
-            বুঝেছি, মুছে দিন
-          </button>
+          >{b("বুঝেছি, মুছে দিন", "I understand, clear them")}</button>
         </div>
       )}
 
