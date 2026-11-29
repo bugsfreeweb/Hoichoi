@@ -222,9 +222,14 @@ Do not redo these unless a regression is proven.
   `inferSourceType`; the four `js/incomplete-url-substring-sanitization` alerts
   are fixed in code rather than dismissed.
 
-### Outbound Facebook Page posting (`36d86c1`)
+### Outbound Facebook Page posting (`36d86c1`, selection added in `d8846fb`)
+- **Nothing is shared automatically.** An editor selects a published story —
+  “পেজে পোস্ট করুন” in the web post editor (`FacebookSharePanel`) or the share
+  icon on a desktop content-queue row — which sets `posts.facebook_share =
+  'queued'`. The pipeline shares only queued rows and writes the outcome back
+  (`shared` + Facebook post id, `failed` + reason, `blocked` + guard reason).
 - `apps/scraper/src/facebook-publish.ts` reads `FACEBOOK_PAGE_ID` +
-  `FACEBOOK_PAGE_TOKEN` at call time and posts the run's published stories to
+  `FACEBOOK_PAGE_TOKEN` at call time and posts to
   `POST /{graph-version}/{page-id}/feed`.
 - Off unless **both** secrets exist. A Graph error (190 invalid token, rate
   limit, DNS drop) is counted as `facebookFailed`, appended to the run's error
@@ -238,7 +243,13 @@ Do not redo these unless a regression is proven.
   text and the run stats carry counts only.
 - Manual check without a scrape:
   `cd apps/scraper && npx tsx src/cli.ts facebook:share --last 2 --dry-run`
-  prints the exact message; `--slug <slug>` posts one story.
+  prints what is queued; `--slug <slug>` posts one story; `--any` is the
+  explicit override that ignores the queue.
+- Verified: a real queue → withdraw round trip leaves `none` with two
+  `post.update` audit rows; `queue facebook <id> --share queued` is audited as
+  `post.facebook_share` with `via: desk`; an unpublished story is refused on
+  both paths; the editor panel renders in Bangla and English; all 1,652 posts
+  are `none`, so nothing reaches the Page until someone chooses it.
 - Verified locally: dry runs for three desk samples (one skipped as a sensitive
   desk) and a deliberately bogus token returning `Invalid OAuth access token`
   as a contained, non-fatal failure.
@@ -322,13 +333,14 @@ These are product rules, not suggestions.
 
 ## 9. Current next steps (priority order)
 
-1. **Turn outbound posting on.** The code is in place (`36d86c1`); nothing posts
-   yet because the two secrets are absent. Add `FACEBOOK_PAGE_ID` and
-   `FACEBOOK_PAGE_TOKEN` (a **Page** token with `pages_manage_posts`) under
-   Settings → Secrets → Actions, then run
-   `npx tsx src/cli.ts facebook:share --slug <slug>` once and check the Page.
-   Do not lower `FACEBOOK_SHARE_MIN_VERIFICATION` to `any` while the desks are
-   mostly `unverified`.
+1. **Turn outbound posting on.** The code and the per-story selector are in
+   place (`36d86c1`, `d8846fb`); nothing posts yet because the two secrets are
+   absent. Add `FACEBOOK_PAGE_ID` and `FACEBOOK_PAGE_TOKEN` (a **Page** token
+   with `pages_manage_posts`) under Settings → Secrets → Actions, then queue one
+   real story in the console and run
+   `npx tsx src/cli.ts facebook:share --last 1 --dry-run` to see the message
+   before an actual share. Every post is `facebook_share = 'none'`, so the cron
+   will share only what an editor picks.
 2. **Admin copy is now bilingual end to end.** Page headings (`24dcde5`), the
    ads / collection-switch / pipeline / media / mail panels (`4764428`) and the
    site / visibility / live-event / font / maintenance panels (`b0743a7`).
@@ -365,6 +377,19 @@ layout is deterministic enough to verify locally first with
 ## 10. Handoff log
 
 Append a short entry after every completed task. Keep newest first.
+
+### 2026-11-29 — Facebook sharing is now per-story (`d8846fb`)
+- Publishing and sharing are separate decisions. Migration 049 adds
+  `posts.facebook_share` (`none|queued|shared|failed|blocked`),
+  `facebook_post_id`, `facebook_shared_at`, `facebook_share_note`.
+- Selector: web post editor panel (`FacebookSharePanel`) and the share icon on
+  desktop content-queue rows (`queue facebook <id> --share queued|none`).
+- Pipeline step 6.5 reads `listFacebookQueue()` instead of the run's own
+  published stories and writes the outcome back per post.
+- Verified end to end against the production database: queue → withdraw leaves
+  `none` with audit rows, unpublished stories are refused, editor renders in
+  both languages, 1,652 posts are `none`.
+- Still blocked on the operator: the two Page credentials.
 
 ### 2026-11-29 — admin copy finished, Hacker News paused
 - `b0743a7` translates the last five settings panels (site, visibility,
