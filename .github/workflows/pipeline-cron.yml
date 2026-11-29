@@ -33,6 +33,13 @@ env:
   OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
   MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
   FB_SESSION_COOKIE: ${{ secrets.FB_SESSION_COOKIE }}
+  # Outbound publishing to our own Page. Absent secrets simply keep it off;
+  # they are deliberately not in the preflight "missing secrets" list.
+  FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+  FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
+  FACEBOOK_SHARE_MIN_VERIFICATION: ${{ vars.FACEBOOK_SHARE_MIN_VERIFICATION }}
+  FACEBOOK_MAX_POSTS_PER_RUN: ${{ vars.FACEBOOK_MAX_POSTS_PER_RUN }}
+  FACEBOOK_POST_DELAY_MS: ${{ vars.FACEBOOK_POST_DELAY_MS }}
   # Dedicated media credentials. The runner reads MEDIA_GITHUB_TOKEN and never
   # touches the app repository for media. If these are absent, uploads fall back
   # to committing mirrored files into apps/web/public/uploads (existing path).
@@ -97,6 +104,9 @@ jobs:
           # of the run still publishes.
           if [ -z "$FB_SESSION_COOKIE" ]; then
             echo "::warning::FB_SESSION_COOKIE is not set — skipping the Facebook collector. Everything else (public sources, groups with public URLs, rewrite, publish) still runs. See docs/SECRETS.md to restore it."
+          fi
+          if [ -z "$FACEBOOK_PAGE_ID" ] || [ -z "$FACEBOOK_PAGE_TOKEN" ]; then
+            echo "::notice::FACEBOOK_PAGE_ID/FACEBOOK_PAGE_TOKEN not fully set — outbound posting to our own Facebook Page stays off. The run, the site and collection are unaffected. See docs/SECRETS.md §4."
           fi
           if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
             echo "::warning::VERCEL_DEPLOY_HOOK_URL is not set — the scrape will succeed but the web app will not be redeployed, so new posts may not appear until the next Vercel build."

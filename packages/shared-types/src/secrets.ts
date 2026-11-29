@@ -120,6 +120,49 @@ export const SECRET_SPECS: SecretSpec[] = [
       "সমস্যা নয়: স্ক্র্যাপার কুকি ছাড়াই public content চেষ্টা করবে। কিছু পেজে Facebook login wall থাকলে শুধু সেই Page source ব্যর্থ হতে পারে।",
   },
   {
+    name: "FACEBOOK_PAGE_ID",
+    labelBn: "Facebook Page আইডি (আউটবাউন্ড পোস্ট)",
+    purposeBn:
+      "নিজেদের সংবাদ নিজেদের Facebook Page-এ শেয়ার করতে Page-এর সংখ্যাভিত্তিক আইডি। এটি না থাকলে শুধু আউটবাউন্ড পোস্ট বন্ধ থাকে; স্ক্র্যাপিং ও সাইট আগের মতোই চলে।",
+    requirement: "optional",
+    consumers: ["pipeline", "desktop"],
+    isSecretValue: false,
+    howToBn: [
+      "যে Facebook Page-এ নিজেদের সংবাদ ছড়াবে, সেটির অ্যাডমিন হিসেবে লগইন করুন।",
+      "Page → About → Page transparency অংশে Page ID দেখতে পাবেন (১৫–১৬ সংখ্যার সংখ্যা)।",
+      "/slug নামটি ব্যবহার করবেন না — Graph API শুধু সংখ্যাভিত্তিক আইডি নেয়।",
+      "অ্যাডমিন না হলে Page Settings → Page roles থেকে অ্যাডমিন অ্যাক্সেস নিন।",
+    ],
+    dashboardUrl: "https://www.facebook.com/settings?tab=pages",
+    dashboardLabelBn: "Facebook Page সেটিংস",
+    envExample: 'FACEBOOK_PAGE_ID="123456789012345"',
+    costNoteBn: "ফ্রি — Facebook Page পোস্টের জন্য কোনো ফি নেই।",
+    ifMissingBn:
+      "কোনো সমস্যা নেই: শুধু আউটবাউন্ড পোস্টিং বন্ধ থাকে। পোস্ট রান লগে স্পষ্ট কারণ লেখা হয়।",
+  },
+  {
+    name: "FACEBOOK_PAGE_TOKEN",
+    labelBn: "Facebook Page অ্যাক্সেস টোকেন",
+    purposeBn:
+      "Page-এ পোস্ট করার অনুমতি দেওয়া Page টোকেন (`pages_manage_posts`)। ব্যক্তিগত ইউজার টোকেন দিলে Graph API ত্রুটি দেবে।",
+    requirement: "optional",
+    consumers: ["pipeline", "desktop"],
+    isSecretValue: true,
+    howToBn: [
+      "developers.facebook.com → My Apps → একটি App তৈরি করুন (Business ধরন)।",
+      "Graph API Explorer-এ App বেছে নিয়ে Permission-এ pages_manage_posts যোগ করুন।",
+      "Generate Access Token চেপে আপনার Page নির্বাচন করুন, তারপর টোকেন কপি করুন।",
+      "দীর্ঘস্থায়ী টোকেন চাইলে Business Settings → System Users → Generate Token থেকে নিন।",
+      "টোকেন কখনো git-এ কমিট বা চ্যাটে পাঠাবেন না; শুধু GitHub secret বা Vercel env-এ রাখুন।",
+    ],
+    dashboardUrl: "https://developers.facebook.com/tools/explorer/",
+    dashboardLabelBn: "Graph API Explorer",
+    envExample: 'FACEBOOK_PAGE_TOKEN="EAAG..."',
+    costNoteBn: "ফ্রি। টোকেন মেয়াদ শেষ হলে নতুন করে বানাতে হবে।",
+    ifMissingBn:
+      "আউটবাউন্ড পোস্ট বন্ধ থাকে; সাইট ও স্ক্র্যাপিং অপরিবর্তিত। ভুল টোকেন হলে রান ব্যর্থ হয় না — শুধু লগে কারণ লেখা হয়।",
+  },
+  {
     name: "LLM_PROVIDER_KEY",
     labelBn: "LLM প্রোভাইডার API কী (যেকোনো একটি)",
     purposeBn:

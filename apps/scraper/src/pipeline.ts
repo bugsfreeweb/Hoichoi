@@ -23,6 +23,11 @@ import { checkAndArchive } from "./archive";
 import { checkDedup } from "./dedup";
 import { canonicalPostUrl, isExactDuplicate } from "./dedup";
 import { scrapePage, type ScrapedPost } from "./facebook";
+import {
+  facebookPublishConfig,
+  publishToFacebookPage,
+  type FacebookCandidate,
+} from "./facebook-publish";
 import { imagePhash } from "./hash";
 import { isVideoUrl, mediaRoot, processImage, randomMediaName } from "./media";
 import { mirrorMediaFile } from "./media-backfill";
@@ -175,6 +180,16 @@ export interface PipelineStats {
    * `errors`.
    */
   sourcesFailed: number;
+  /**
+   * Stories shared on our own Facebook Page this run.
+   *
+   * Outbound posting is best-effort: it needs operator-supplied
+   * `FACEBOOK_PAGE_ID`/`FACEBOOK_PAGE_TOKEN` and a failure there never fails
+   * the run, so these two counters are the only place a silent Graph error
+   * would otherwise hide.
+   */
+  facebookPosted: number;
+  facebookFailed: number;
   providerUsed: string[] | null;
   errors: string[];
 }
@@ -351,9 +366,16 @@ export async function runPipeline(
     lowConfidence: 0,
     aiHero: 0,
     sourcesFailed: 0,
+    facebookPosted: 0,
+    facebookFailed: 0,
     providerUsed: [],
     errors: [],
   };
+
+  // Stories published in this run, collected for outbound sharing after the
+  // scrape loop. Posting inside the loop would interleave a slow Graph call
+  // with a source crawl and could hold a transaction open behind the network.
+  const shareQueue: FacebookCandidate[] = [];
 
   // Run log. Before opening a new run, close out any earlier run this database
   // still believes is in flight: a worker killed mid-run (or a Turso hiccup that
@@ -1266,8 +1288,18 @@ ${outcome.rewritten.body_bn}`,
         await replaceCollectorImages(newPostId, collected).catch(
           () => undefined,
         );
-        if (status === "published") stats.published++;
-        else stats.pendingReview++;
+        if (status === "published") {
+          stats.published++;
+          shareQueue.push({
+            slug,
+            titleBn: outcome.rewritten.title_bn,
+            summaryBn: outcome.rewritten.summary_bn,
+            category: postCategory,
+            categoryNameBn: cats.get(postCategory)?.displayNameBn,
+            verificationStatus,
+            safetyFlags: outcome.flags,
+          });
+        } else stats.pendingReview++;
         stats.rewritten++;
         const prov = outcome.provider;
         if (!stats.providerUsed!.includes(prov)) stats.providerUsed!.push(prov);
@@ -1285,6 +1317,33 @@ ${outcome.rewritten.body_bn}`,
       args: [nowIso(), source.id],
     });
     await clearSourceErrors(source.id).catch(() => undefined);
+  }
+
+  // STEP 6.5: share the run's published stories on our own Facebook Page.
+  // Disabled unless both credentials exist; every failure is non-fatal, so a
+  // revoked token or a rate limit is logged and counted but never reddens a run
+  // that in fact published stories.
+  if (shareQueue.length > 0) {
+    const outbound = facebookPublishConfig();
+    if (outbound.enabled) {
+      const shared = await publishToFacebookPage(
+        shareQueue,
+        outbound.config,
+        { log },
+      );
+      stats.facebookPosted = shared.posted;
+      stats.facebookFailed = shared.failed;
+      if (shared.errors.length > 0) {
+        stats.errors.push(
+          ...shared.errors.map((e) => `[facebook:out] ${e}`),
+        );
+      }
+      log(
+        `[facebook:out] posted=${shared.posted} failed=${shared.failed} skipped=${shared.skipped}`,
+      );
+    } else {
+      log(`[facebook:out] ${outbound.reason}`);
+    }
   }
 
   // STEP 7: archive lifecycle (auto_rollover).
@@ -1323,6 +1382,8 @@ ${outcome.rewritten.body_bn}`,
         published: stats.published,
         pendingReview: stats.pendingReview,
         aiHero: stats.aiHero,
+        facebookPosted: stats.facebookPosted,
+        facebookFailed: stats.facebookFailed,
       }),
       stats.providerUsed!.join(","),
       stats.errors.slice(0, 5).join(" | "),

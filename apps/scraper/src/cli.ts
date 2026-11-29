@@ -27,6 +27,15 @@ import {
 } from "@hoichoi/poster";
 import { isVideoUrl } from "./media";
 import {
+  composeFacebookMessage,
+  facebookPublishConfig,
+  normaliseSiteUrl,
+  publishToFacebookPage,
+  shareBlockReason,
+  storyUrl,
+  type FacebookCandidate,
+} from "./facebook-publish";
+import {
   buildImageBrief,
   gatewayProviderFromEnv,
   newResolver,
@@ -171,6 +180,118 @@ program
         await ensureSchema(getClient());
         const stats = await runPipeline(options);
         if (stats.status === "failed") process.exitCode = 1;
+      } catch (err) {
+        console.error("[fatal]", (err as Error).message);
+        process.exitCode = 1;
+      }
+    },
+  );
+
+/**
+ * Manual outbound share — the operator's way to prove the Page credentials work
+ * without waiting for a scrape to publish something.
+ *
+ * Credentials stay in the environment; nothing here prints or stores the token.
+ * `--dry-run` prints the exact message so the copy can be reviewed first.
+ */
+program
+  .command("facebook:share")
+  .description(
+    "share published stories on our Facebook Page (needs FACEBOOK_PAGE_ID + FACEBOOK_PAGE_TOKEN)",
+  )
+  .option("--slug <slug>", "share one published story by slug")
+  .option("--last <n>", "share the n most recent published stories", "0")
+  .option("--dry-run", "print the message that would be posted; post nothing")
+  .action(
+    async (opts: { slug?: string; last?: string; dryRun?: boolean }) => {
+      try {
+        const client = getClient();
+        await ensureSchema(client);
+        const limit = Math.min(20, Math.max(0, Number(opts.last ?? 0) || 0));
+        // Without --last, a manual share covers the newest five stories.
+        const effectiveLimit = opts.slug ? 1 : limit || 5;
+        const rows = await client.execute({
+          // `SELECT *` on purpose: this command must also run against a database
+          // where the trust columns were never migrated in, and reading a
+          // missing column by name would fail the whole share instead of
+          // falling back to "unverified".
+          sql: `
+            SELECT *
+            FROM posts
+            WHERE status = 'published' AND (? IS NULL OR slug = ?)
+            ORDER BY published_at DESC
+            LIMIT ?
+          `,
+          args: [opts.slug ?? null, opts.slug ?? null, effectiveLimit],
+        });
+        const candidates: FacebookCandidate[] = rows.rows.map((row) => {
+          const r = row as Record<string, unknown>;
+          let flags: string[] = [];
+          try {
+            const parsed = JSON.parse(String(r.safety_flags ?? "[]"));
+            flags = Array.isArray(parsed) ? parsed.map(String) : [];
+          } catch {
+            flags = [];
+          }
+          return {
+            slug: String(r.slug),
+            titleBn: String(r.title_bn ?? ""),
+            summaryBn: r.summary_bn ? String(r.summary_bn) : null,
+            category: r.category ? String(r.category) : null,
+            verificationStatus: (r.verification_status ?? "unverified") as
+              | FacebookCandidate["verificationStatus"]
+              | null,
+            safetyFlags: flags,
+          };
+        });
+        if (candidates.length === 0) {
+          console.error(
+            opts.slug
+              ? `[facebook:share] no published post with slug ${opts.slug}`
+              : "[facebook:share] no published posts to share",
+          );
+          process.exitCode = 1;
+          return;
+        }
+        const resolved = facebookPublishConfig();
+        const siteUrl =
+          (resolved.enabled ? resolved.config.siteUrl : null) ??
+          normaliseSiteUrl(
+            process.env.SITE_URL ??
+              process.env.NEXT_PUBLIC_SITE_URL ??
+              "https://hoichoifeed.vercel.app",
+          ) ??
+          "https://hoichoifeed.vercel.app";
+        if (opts.dryRun) {
+          for (const candidate of candidates) {
+            const blocked = shareBlockReason(candidate, {
+              minVerification: resolved.enabled
+                ? resolved.config.minVerification
+                : "unverified",
+            });
+            const link = storyUrl(siteUrl, candidate.slug);
+            console.log(JSON.stringify({
+              slug: candidate.slug,
+              wouldPost: blocked === null,
+              blockedBy: blocked,
+              message: composeFacebookMessage(candidate, link),
+              link,
+            }));
+          }
+          return;
+        }
+        if (!resolved.enabled) {
+          console.error(`[facebook:share] ${resolved.reason}`);
+          process.exitCode = 1;
+          return;
+        }
+        const result = await publishToFacebookPage(
+          candidates,
+          resolved.config,
+          { log: (line) => console.log(line) },
+        );
+        console.log(JSON.stringify(result));
+        if (result.failed > 0) process.exitCode = 1;
       } catch (err) {
         console.error("[fatal]", (err as Error).message);
         process.exitCode = 1;
