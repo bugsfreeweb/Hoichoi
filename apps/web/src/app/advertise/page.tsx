@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { listAdSlots } from "@hoichoi/db";
 import { serverBi } from "@/lib/bi-server";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "বিজ্ঞাপন দিন · হৈচৈ" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { b } = await serverBi();
+  return { title: b("বিজ্ঞাপন দিন · হৈচৈ", "Advertise · Hoichoi") };
+}
 
 export default async function AdvertisePage() {
   const { b, locale } = await serverBi();
@@ -74,7 +78,7 @@ export default async function AdvertisePage() {
                   <div className="mt-5 flex items-end justify-between border-t border-ink/10 pt-4">
                     <div>
                       <p className="font-mono-x text-[8px] tracking-[0.15em] text-ink-soft uppercase">{b("দৈনিক রেট", "Daily rate")}</p>
-                      <p className="mt-1 font-serif-bn text-[22px] font-black">৳{slot.dayRateBdt.toLocaleString("bn-BD")}<span className="ml-1 font-sans text-[10px] font-medium text-ink-soft">{b("/দিন", "/day")}</span></p>
+                      <p className="mt-1 font-serif-bn text-[22px] font-black">৳{slot.dayRateBdt.toLocaleString(locale === "en" ? "en-US" : "bn-BD")}<span className="ml-1 font-sans text-[10px] font-medium text-ink-soft">{b("/দিন", "/day")}</span></p>
                     </div>
                     {canBook ? <Link href={`/portal/book?slot=${encodeURIComponent(slot.slotKey)}`} className="border border-ink/20 px-3 py-2 text-[10px] font-bold transition-colors hover:bg-ink hover:text-paper">{b("বুক করুন", "Book")}</Link> : <span className="text-[10px] text-ink-soft">{b("বর্তমানে অনুপলভ্য", "Currently unavailable")}</span>}
                   </div>

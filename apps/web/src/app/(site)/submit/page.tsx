@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import { SubmitSourceForm } from "@/components/SubmitSourceForm";
 import { serverBi } from "@/lib/bi-server";
 
-export const metadata: Metadata = {
-  title: "পেজ প্রস্তাব করুন",
-  description: "একটি ফেসবুক পেজ বা গ্রুপ হৈচৈ-এর সোর্স হিসেবে প্রস্তাব করুন।",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { b } = await serverBi();
+  return {
+    title: b("পেজ প্রস্তাব করুন", "Suggest a page"),
+    description: b(
+      "একটি ফেসবুক পেজ বা গ্রুপ হৈচৈ-এর সোর্স হিসেবে প্রস্তাব করুন।",
+      "Suggest a Facebook page or group as a source for Hoichoi.",
+    ),
+  };
+}
 
 export default async function SubmitPage({
   searchParams,
@@ -17,7 +23,7 @@ export default async function SubmitPage({
   return (
     <section className="mx-auto max-w-3xl px-4 py-14 md:px-8">
       <p className="font-mono-x text-[10.5px] tracking-[0.26em] text-alizarin uppercase">
-        ▚ SUBMIT A PAGE · ২ মিনিট
+        {b("▚ SUBMIT A PAGE · ২ মিনিট", "▚ SUBMIT A PAGE · 2 MINUTES")}
       </p>
       <h1 className="bnfont-page-title mt-2 font-serif-bn text-[40px] font-black text-ink md:text-[52px]">
         {b("পেজ প্রস্তাব করুন", "Suggest a page")}

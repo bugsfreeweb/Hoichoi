@@ -1,4 +1,5 @@
 import { sourceVisual, sourcePhraseBn } from "@/lib/source-meta";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * Archived original post card.
@@ -26,15 +27,14 @@ export function SourceArchive({
   /** Drives platform detection + the archive badge wording. */
   sourceUrl?: string | null;
 }) {
+  const b = useBi();
   const v = sourceVisual({ source_url: sourceUrl, source_name: sourceName });
   return (
     <div className="relative overflow-hidden rounded-xl border border-ink/25 bg-white text-[#1c1e21]">
       {/* screenshot archive ribbon */}
       <div className="flex items-center justify-between border-b border-black/10 bg-black/[0.035] px-3.5 py-2">
         <span className="flex items-center gap-1.5 font-mono-x text-[10px] tracking-[0.18em] uppercase opacity-70">
-          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          স্ক্রিনশট · আর্কাইভড
-        </span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>{b("স্ক্রিনশট · আর্কাইভড", "Screenshot · archived")}</span>
         <span className="font-mono-x text-[10px] opacity-50">#{hash.slice(0, 8)}</span>
       </div>
 
@@ -50,7 +50,7 @@ export function SourceArchive({
             </div>
             <div className="min-w-0">
               <p className="truncate text-[13px] leading-tight font-semibold">
-                {author} <span className="font-normal opacity-60">· মূল পোস্ট</span>
+                {author} <span className="font-normal opacity-60">{b("· মূল পোস্ট", "· original post")}</span>
               </p>
               <p className="mt-0.5 flex items-center gap-1 text-[11px] opacity-55">
                 {time} ·{" "}

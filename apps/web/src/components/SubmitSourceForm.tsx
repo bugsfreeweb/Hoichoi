@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /** Fallback shown until the live category list loads. */
 const FALLBACK_CATEGORIES: Array<{ slug: string; label: string }> = [
@@ -10,6 +11,7 @@ const FALLBACK_CATEGORIES: Array<{ slug: string; label: string }> = [
 ];
 
 export function SubmitSourceForm() {
+  const b = useBi();
   const [form, setForm] = useState({
     pageUrl: "",
     pageName: "",
@@ -91,7 +93,7 @@ export function SubmitSourceForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
       <label className="block">
-        <span className="block text-[11px] font-bold text-ink-soft">ফেসবুক পেজ/গ্রুপ URL *</span>
+        <span className="block text-[11px] font-bold text-ink-soft">{b("ফেসবুক পেজ/গ্রুপ URL *", "Facebook page/group URL *")}</span>
         <input
           required
           type="url"
@@ -102,7 +104,7 @@ export function SubmitSourceForm() {
         />
       </label>
       <label className="block">
-        <span className="block text-[11px] font-bold text-ink-soft">পেজের নাম</span>
+        <span className="block text-[11px] font-bold text-ink-soft">{b("পেজের নাম", "Page name")}</span>
         <input
           className={`${field} mt-1 w-full`}
           value={form.pageName}
@@ -110,20 +112,20 @@ export function SubmitSourceForm() {
         />
       </label>
       <label className="block">
-        <span className="block text-[11px] font-bold text-ink-soft">ক্যাটাগরি</span>
+        <span className="block text-[11px] font-bold text-ink-soft">{b("ক্যাটাগরি", "Desk")}</span>
         <select
           className={`${field} mt-1 w-full`}
           value={form.category}
           onChange={(e) => setForm({ ...form, category: e.target.value })}
         >
-          <option value="">বাছাই করুন…</option>
+          <option value="">{b("বাছাই করুন…", "Choose…")}</option>
           {categories.map((c) => (
             <option key={c.slug} value={c.slug}>{c.label}</option>
           ))}
         </select>
       </label>
       <label className="block">
-        <span className="block text-[11px] font-bold text-ink-soft">আপনার ইমেইল</span>
+        <span className="block text-[11px] font-bold text-ink-soft">{b("আপনার ইমেইল", "Your email")}</span>
         <input
           type="email"
           className={`${field} mt-1 w-full`}
@@ -132,7 +134,7 @@ export function SubmitSourceForm() {
         />
       </label>
       <label className="block sm:col-span-2">
-        <span className="block text-[11px] font-bold text-ink-soft">নোট / কেন এই পেজ?</span>
+        <span className="block text-[11px] font-bold text-ink-soft">{b("নোট / কেন এই পেজ?", "Note / why this page?")}</span>
         <textarea
           rows={4}
           className={`${field} mt-1 w-full`}
@@ -151,26 +153,18 @@ export function SubmitSourceForm() {
         />
         <span>
           আমি{" "}
-          <a href="/terms" target="_blank" className="font-bold text-alizarin hover:underline">
-            ব্যবহারের শর্তাবলি
-          </a>
+          <a href="/terms" target="_blank" className="font-bold text-alizarin hover:underline">{b("ব্যবহারের শর্তাবলি", "Terms of use")}</a>
           ,{" "}
-          <a href="/privacy" target="_blank" className="font-bold text-alizarin hover:underline">
-            গোপনীয়তা নীতি
-          </a>{" "}
+          <a href="/privacy" target="_blank" className="font-bold text-alizarin hover:underline">{b("গোপনীয়তা নীতি", "Privacy policy")}</a>{" "}
           ও{" "}
-          <a href="/cookies" target="_blank" className="font-bold text-alizarin hover:underline">
-            কুকি নীতি
-          </a>{" "}
+          <a href="/cookies" target="_blank" className="font-bold text-alizarin hover:underline">{b("কুকি নীতি", "Cookie policy")}</a>{" "}
           পড়েছি এবং সম্মত আছি। জমা দেওয়া তথ্য (পেজ লিংক, নাম, ইমেইল) শুধু যাচাইয়ের জন্য
           ব্যবহৃত হবে।
         </span>
       </label>
 
       {status === "ok" && (
-        <p className="sm:col-span-2 border border-cat-teal bg-cat-teal/10 px-4 py-3 text-[13px] font-bold text-ink">
-          ধন্যবাদ! আপনার প্রস্তাবটি সাবমিশন কিউতে যোগ হয়েছে — মডারেটর রিভিউ করবেন।
-        </p>
+        <p className="sm:col-span-2 border border-cat-teal bg-cat-teal/10 px-4 py-3 text-[13px] font-bold text-ink">{b("ধন্যবাদ! আপনার প্রস্তাবটি সাবমিশন কিউতে যোগ হয়েছে — মডারেটর রিভিউ করবেন।", "Thank you! Your suggestion has joined the submission queue — a moderator will review it.")}</p>
       )}
       {status === "err" && (
         <p className="sm:col-span-2 border border-alizarin bg-alizarin/10 px-4 py-3 text-[13px] font-bold text-ink">
@@ -184,9 +178,7 @@ export function SubmitSourceForm() {
       >
         {status === "sending" ? "পাঠানো হচ্ছে…" : "প্রস্তাব জমা দিন →"}
       </button>
-      <p className="sm:col-span-2 text-[11px] text-ink-soft">
-        ব্যক্তিগত প্রোফাইল নয় — কেবল পেজ ও গ্রুপ গ্রহণ করা হয়। প্রতিটি প্রস্তাব ম্যানুয়াল যাচাইয়ের পর অনুমোদিত হয়।
-      </p>
+      <p className="sm:col-span-2 text-[11px] text-ink-soft">{b("ব্যক্তিগত প্রোফাইল নয় — কেবল পেজ ও গ্রুপ গ্রহণ করা হয়। প্রতিটি প্রস্তাব ম্যানুয়াল যাচাইয়ের পর অনুমোদিত হয়।", "Personal profiles are not accepted — pages and groups only. Every suggestion is approved after manual verification.")}</p>
     </form>
   );
 }

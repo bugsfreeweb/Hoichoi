@@ -36,6 +36,7 @@ import SourceTypeBadge from "@/components/SourceTypeBadge";
 import { inferSourceType } from "@/lib/source-type";
 import { JsonLd, newsArticleJsonLd } from "@/components/JsonLd";
 import { getLocale } from "@/lib/locale";
+import { serverBi } from "@/lib/bi-server";
 
 export const dynamic = "force-dynamic";
 
@@ -472,9 +473,7 @@ function PostContent({
                     <p className="font-serif-bn text-[22px] leading-[1.6] font-bold text-ink md:text-[26px]">
                       “{quote}”
                     </p>
-                    <cite className="mt-3 block font-mono-x text-[10px] tracking-[0.2em] text-ink-soft uppercase not-italic">
-                      — পুনর্লিখিত প্রতিবেদন থেকে
-                    </cite>
+                    <cite className="mt-3 block font-mono-x text-[10px] tracking-[0.2em] text-ink-soft uppercase not-italic">{b("— পুনর্লিখিত প্রতিবেদন থেকে", "— from the rewritten report")}</cite>
                   </blockquote>,
                 );
               }
@@ -509,9 +508,7 @@ function PostContent({
               <p className="font-mono-x text-[10px] tracking-[0.22em] text-ink-soft uppercase">
                 At a glance
               </p>
-              <h2 className="mt-1.5 font-serif-bn text-[19px] font-bold text-ink">
-                মূল বিষয়সমূহ
-              </h2>
+              <h2 className="mt-1.5 font-serif-bn text-[19px] font-bold text-ink">{b("মূল বিষয়সমূহ", "Key points")}</h2>
               <ul className="mt-3 space-y-2">
                 {keyPoints.map((k, i) => (
                   <li
@@ -551,7 +548,7 @@ function PostContent({
 
           {showHelplines && (
             <div className="mt-8 border border-ink/15 bg-ink/5 dark:bg-paper-deep p-4">
-              <p className="text-[13px] font-bold text-ink">🆘 জরুরি সহায়তা</p>
+              <p className="text-[13px] font-bold text-ink">{b("🆘 জরুরি সহায়তা", "🆘 Emergency help")}</p>
               <p className="mt-2 text-[13px] text-ink-soft">
                 <Link
                   href={`tel:${settings.police_helpline}`}
@@ -562,9 +559,7 @@ function PostContent({
                     (d) => "০১২৩৪৫৬৭৮৯"[Number(d)] ?? d,
                   )}
                 </Link>
-                <span className="mx-2 text-ink-soft/50">·</span>
-                পুলিশ হেল্পলাইন
-                <span className="mx-3 text-ink-soft/50">|</span>
+                <span className="mx-2 text-ink-soft/50">·</span>{b("পুলিশ হেল্পলাইন", "Police helpline")}<span className="mx-3 text-ink-soft/50">|</span>
                 <Link
                   href={`tel:${settings.child_helpline}`}
                   className="font-mono-x font-bold text-ink hover:text-alizarin"
@@ -574,9 +569,7 @@ function PostContent({
                     (d) => "০১২৩৪৫৬৭৮৯"[Number(d)] ?? d,
                   )}
                 </Link>
-                <span className="mx-2 text-ink-soft/50">·</span>
-                শিশু হেল্পলাইন
-              </p>
+                <span className="mx-2 text-ink-soft/50">·</span>{b("শিশু হেল্পলাইন", "Child helpline")}</p>
             </div>
           )}
 
@@ -762,9 +755,7 @@ function PostContent({
                   <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
                   <path d="M8.65 22c.21-.66.45-1.32.57-2" />
                   <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
-                </svg>
-                তথ্য শৃঙ্খলা
-              </p>
+                </svg>{b("তথ্য শৃঙ্খলা", "Information order")}</p>
               <dl className="mt-5 space-y-3 font-mono-x text-[11px]">
                 <div className="flex items-center justify-between border-b border-bandline/15 pb-2.5">
                   <dt className="text-bandline/50">SOURCE_POST</dt>
