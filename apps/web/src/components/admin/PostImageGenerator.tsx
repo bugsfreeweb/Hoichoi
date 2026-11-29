@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { safeImageSrc } from "@/lib/safe-url";
+import { useBi } from "@/components/i18n/LocaleProvider";
 // The frame vocabulary, not the renderer: this is a client component and
 // `@hoichoi/poster` carries sharp and playwright.
 import {
@@ -123,6 +124,7 @@ export function PostImageGenerator({
   initialSocialTitle?: string;
   initialSocialDescription?: string;
 }) {
+  const b = useBi();
   const [opts, setOpts] = useState<Options | null>(null);
   const [providerId, setProviderId] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -557,9 +559,7 @@ export function PostImageGenerator({
   return (
     <div className="mt-4 border border-ink/15 bg-paper p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-sans-bn text-[14px] font-bold text-ink">
-          ✨ এআই দিয়ে ছবি তৈরি করুন
-        </h4>
+        <h4 className="font-sans-bn text-[14px] font-bold text-ink">{b("✨ এআই দিয়ে ছবি তৈরি করুন", "✨ Generate an image with AI")}</h4>
         {opts && (
           <span className="font-mono-x text-[10px] text-ink-soft">
             {via === "runner"
@@ -587,30 +587,26 @@ export function PostImageGenerator({
 
       <div className="mt-3">
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            প্রম্পট
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("প্রম্পট", "Prompt")}</span>
           <textarea
             className={field}
             rows={4}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="ছবিতে কী থাকবে বর্ণনা করুন…"
+            placeholder={b("ছবিতে কী থাকবে বর্ণনা করুন…", "Describe what the image should show…")}
           />
         </label>
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            প্রোভাইডার
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("প্রোভাইডার", "Provider")}</span>
           <select
             className={field}
             value={providerId}
             onChange={(e) => setProviderId(e.target.value)}
           >
-            <option value="">স্বয়ংক্রিয় (ফ্রি আগে)</option>
+            <option value="">{b("স্বয়ংক্রিয় (ফ্রি আগে)", "Automatic (free first)")}</option>
             {available.map((p) => (
               <option key={p.id} value={p.id} disabled={!p.hasKey}>
                 {p.displayName} · {p.model}
@@ -621,15 +617,13 @@ export function PostImageGenerator({
         </label>
 
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            অনুপাত (aspect ratio)
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("অনুপাত (aspect ratio)", "Aspect ratio")}</span>
           <select
             className={field}
             value={aspectRatio}
             onChange={(e) => setAspectRatio(e.target.value)}
           >
-            <option value="">— ডিফল্ট —</option>
+            <option value="">{b("— ডিফল্ট —", "— default —")}</option>
             {(opts?.aspectRatios ?? []).map((r) => (
               <option key={r} value={r}>
                 {r}
@@ -639,15 +633,13 @@ export function PostImageGenerator({
         </label>
 
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            সাইজ
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("সাইজ", "Size")}</span>
           <select
             className={field}
             value={size}
             onChange={(e) => setSize(e.target.value)}
           >
-            <option value="">— ডিফল্ট —</option>
+            <option value="">{b("— ডিফল্ট —", "— default —")}</option>
             {(opts?.sizes ?? []).map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -657,15 +649,13 @@ export function PostImageGenerator({
         </label>
 
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            স্টাইল
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("স্টাইল", "Style")}</span>
           <select
             className={field}
             value={style}
             onChange={(e) => setStyle(e.target.value)}
           >
-            <option value="">— ডিফল্ট —</option>
+            <option value="">{b("— ডিফল্ট —", "— default —")}</option>
             {(opts?.styles ?? []).map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -675,15 +665,13 @@ export function PostImageGenerator({
         </label>
 
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            কোয়ালিটি
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("কোয়ালিটি", "Quality")}</span>
           <select
             className={field}
             value={quality}
             onChange={(e) => setQuality(e.target.value)}
           >
-            <option value="">— ডিফল্ট —</option>
+            <option value="">{b("— ডিফল্ট —", "— default —")}</option>
             {(opts?.qualities ?? []).map((q) => (
               <option key={q} value={q}>
                 {q}
@@ -693,15 +681,13 @@ export function PostImageGenerator({
         </label>
 
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            পোস্টার লেআউট
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("পোস্টার লেআউট", "Poster layout")}</span>
           <select
             className={field}
             value={layout}
             onChange={(e) => setLayout(e.target.value)}
           >
-            <option value="">— ডেস্ক অনুযায়ী —</option>
+            <option value="">{b("— ডেস্ক অনুযায়ী —", "— by desk —")}</option>
             {POSTER_LAYOUTS.map((l) => (
               <option key={l} value={l}>
                 {l}
@@ -711,15 +697,13 @@ export function PostImageGenerator({
         </label>
 
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            পোস্টার থিম
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("পোস্টার থিম", "Poster theme")}</span>
           <select
             className={field}
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
           >
-            <option value="">— ডেস্ক অনুযায়ী —</option>
+            <option value="">{b("— ডেস্ক অনুযায়ী —", "— by desk —")}</option>
             {POSTER_THEMES.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -729,9 +713,7 @@ export function PostImageGenerator({
         </label>
 
         <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-            যা থাকবে না (negative)
-          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("যা থাকবে না (negative)", "Exclude (negative)")}</span>
           <input
             className={field}
             value={negativePrompt}
@@ -775,26 +757,17 @@ export function PostImageGenerator({
 
       <div className="mt-5 border-t border-ink/15 pt-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h5 className="font-sans-bn text-[13px] font-bold text-ink">
-            🎨 ডাইনামিক পোস্টার (১৬:৯ + ৪:৫)
-          </h5>
-          <span className="font-mono-x text-[10px] text-ink-soft">
-            ৫ লেআউট × ৫ প্যালেট · একই গল্প, দুটি ফ্রেম
-          </span>
+          <h5 className="font-sans-bn text-[13px] font-bold text-ink">{b("🎨 ডাইনামিক পোস্টার (১৬:৯ + ৪:৫)", "🎨 Dynamic poster (16:9 + 4:5)")}</h5>
+          <span className="font-mono-x text-[10px] text-ink-soft">{b("৫ লেআউট × ৫ প্যালেট · একই গল্প, দুটি ফ্রেম", "5 layouts × 5 palettes · one story, two frames")}</span>
         </div>
-        <p className="mt-1 text-[11px] text-ink-soft">
-          এআই আর্ট ডিরেক্টর গল্প বুঝে লেআউট ও রং বাছেন; টাইপোগ্রাফি ব্রাউজারে রেন্ডার
-          হয় — যুক্তাক্ষর নিখুঁত থাকে।
-        </p>
+        <p className="mt-1 text-[11px] text-ink-soft">{b("এআই আর্ট ডিরেক্টর গল্প বুঝে লেআউট ও রং বাছেন; টাইপোগ্রাফি ব্রাউজারে রেন্ডার হয় — যুক্তাক্ষর নিখুঁত থাকে।", "The AI art director reads the story and picks layout and colour; typography is rendered in the browser — conjuncts stay exact.")}</p>
 
         <label className="mt-3 flex w-fit items-center gap-2 text-[11px] font-bold text-ink-soft">
           <input
             type="checkbox"
             checked={bothFrames}
             onChange={(e) => setBothFrames(e.target.checked)}
-          />
-          ৪:৫ পোর্ট্রেটও তৈরি করুন (ফেসবুক / ইনস্টাগ্রাম)
-        </label>
+          />{b("৪:৫ পোর্ট্রেটও তৈরি করুন (ফেসবুক / ইনস্টাগ্রাম)", "Also build a 4:5 portrait (Facebook / Instagram)")}</label>
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
@@ -842,9 +815,7 @@ export function PostImageGenerator({
               onChange={(e) =>
                 void saveShareAspect(e.target.checked ? "4:5" : "16:9")
               }
-            />
-            ফেসবুক / ইনস্টাগ্রামে ৪:৫ শেয়ার কার্ড
-          </label>
+            />{b("ফেসবুক / ইনস্টাগ্রামে ৪:৫ শেয়ার কার্ড", "4:5 share card for Facebook / Instagram")}</label>
           <p className="mt-1 text-[10.5px] text-ink-soft">
             {shareAspect === "4:5"
               ? "লিংক প্রিভিউতে ৪:৫ পোস্টার যাবে; না থাকলে পোস্টের ১৬:৯ ছবি ব্যবহার হবে।"
@@ -859,9 +830,7 @@ export function PostImageGenerator({
           )}
 
           <div className="mt-3 grid gap-2 border-t border-ink/10 pt-3">
-            <label className="block text-[11px] font-bold text-ink">
-              শেয়ার শিরোনাম (ঐচ্ছিক)
-              <input
+            <label className="block text-[11px] font-bold text-ink">{b("শেয়ার শিরোনাম (ঐচ্ছিক)", "Share headline (optional)")}<input
                 value={socialTitle}
                 maxLength={160}
                 disabled={socialBusy}
@@ -871,9 +840,7 @@ export function PostImageGenerator({
                 className="mt-1 w-full border border-ink/20 bg-white px-2 py-1.5 text-[12px] font-normal text-ink outline-none focus:border-ink"
               />
             </label>
-            <label className="block text-[11px] font-bold text-ink">
-              শেয়ার বিবরণ (ঐচ্ছিক)
-              <textarea
+            <label className="block text-[11px] font-bold text-ink">{b("শেয়ার বিবরণ (ঐচ্ছিক)", "Share description (optional)")}<textarea
                 value={socialDescription}
                 maxLength={400}
                 rows={2}
@@ -895,12 +862,10 @@ export function PostImageGenerator({
 
           <div className="mt-3 border-t border-ink/10 pt-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-mono-x text-[9.5px] uppercase tracking-wide text-ink-soft">
-                লিংক প্রিভিউ
-              </p>
+              <p className="font-mono-x text-[9.5px] uppercase tracking-wide text-ink-soft">{b("লিংক প্রিভিউ", "Link preview")}</p>
               <div
                 role="tablist"
-                aria-label="কোন প্ল্যাটফর্মের প্রিভিউ"
+                aria-label={b("কোন প্ল্যাটফর্মের প্রিভিউ", "Which platform preview")}
                 className="flex gap-1"
               >
                 {(
@@ -931,7 +896,7 @@ export function PostImageGenerator({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={safeImageSrc(cardSrc)}
-                  alt="শেয়ার কার্ডের ছবি"
+                  alt={b("শেয়ার কার্ডের ছবি", "Share card image")}
                   className="w-full bg-ink/5 object-cover"
                   style={{ aspectRatio: cardPortrait ? "4 / 5" : "1.91 / 1" }}
                 />
@@ -939,9 +904,7 @@ export function PostImageGenerator({
                 <div
                   className="flex items-center justify-center bg-ink/5 text-[11px] text-ink-soft"
                   style={{ aspectRatio: "1.91 / 1" }}
-                >
-                  ছবি নেই
-                </div>
+                >{b("ছবি নেই", "No image")}</div>
               )}
               <div className="px-3 py-2.5">
                 {!previewIsX && (
@@ -969,18 +932,14 @@ export function PostImageGenerator({
                   type="button"
                   onClick={() => void copyShareUrl()}
                   className="text-[10.5px] font-bold text-ink underline decoration-ink/40 underline-offset-2 hover:text-alizarin"
-                >
-                  কপি লিংক
-                </button>
+                >{b("কপি লিংক", "Copy the link")}</button>
                 {!previewIsX && (
                   <a
                     href={`https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(shareUrl)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="text-[10.5px] font-bold text-ink underline decoration-ink/40 underline-offset-2 hover:text-alizarin"
-                  >
-                    Facebook ডিবাগারে প্রিভিউ যাচাই করুন ↗
-                  </a>
+                  >{b("Facebook ডিবাগারে প্রিভিউ যাচাই করুন ↗", "Check the preview in the Facebook debugger ↗")}</a>
                 )}
                 {copyMsg && (
                   <span

@@ -14,6 +14,7 @@ import VerificationPanel from "@/components/admin/VerificationPanel";
 import ImageReviewPanel from "@/components/admin/ImageReviewPanel";
 import { AiAssistPanel } from "@/components/admin/AiAssistPanel";
 import { FacebookSharePanel } from "@/components/admin/FacebookSharePanel";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const CATEGORY_LABELS: Record<CategorySlug, string> = {
   "child-sexual-abuse": "শিশু যৌন নির্যাতন",
@@ -90,6 +91,7 @@ export function PostEditor({
   shareDomain?: string;
   shareUrl?: string | null;
 }) {
+  const b = useBi();
   const router = useRouter();
   const [title, setTitle] = useState(post.title_bn);
   const [body, setBody] = useState(post.body_bn);
@@ -422,9 +424,7 @@ export function PostEditor({
       </div>
 
       <p className="mt-2 font-mono-x text-[11px] text-ink-soft">
-        slug: <span className="text-ink">{post.slug}</span> · শিরোনাম বদলালেও
-        URL অপরিবর্তিত থাকে।
-      </p>
+        slug: <span className="text-ink">{post.slug}</span>{b("· শিরোনাম বদলালেও URL অপরিবর্তিত থাকে।", "· the URL stays the same even if you change the title.")}</p>
 
       {msg && (
         <p className="mt-4 border border-cat-teal bg-cat-teal/10 px-3 py-2 text-[12.5px] font-bold text-ink">
@@ -448,7 +448,7 @@ export function PostEditor({
       />
 
       <div className="mt-5 space-y-4 border border-ink/20 bg-paper-deep p-5">
-        <Field label="শিরোনাম (title_bn)">
+        <Field label={b("শিরোনাম (title_bn)", "Headline (title_bn)")}>
           <textarea
             className={field}
             rows={2}
@@ -457,7 +457,7 @@ export function PostEditor({
           />
         </Field>
 
-        <Field label="বিবরণ / বডি (body_bn)">
+        <Field label={b("বিবরণ / বডি (body_bn)", "Body (body_bn)")}>
           <textarea
             className={field}
             rows={10}
@@ -466,7 +466,7 @@ export function PostEditor({
           />
         </Field>
 
-        <Field label="সারাংশ (summary_bn — খালি = নেই)">
+        <Field label={b("সারাংশ (summary_bn — খালি = নেই)", "Summary (summary_bn — empty = none)")}>
           <textarea
             className={field}
             rows={3}
@@ -476,7 +476,7 @@ export function PostEditor({
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="ক্যাটাগরি">
+          <Field label={b("ক্যাটাগরি", "Desk")}>
             <select
               className={field}
               value={category}
@@ -496,13 +496,13 @@ export function PostEditor({
               ))}
             </select>
           </Field>
-          <Field label="কেস স্ট্যাটাস">
+          <Field label={b("কেস স্ট্যাটাস", "Case status")}>
             <select
               className={field}
               value={caseStatus}
               onChange={(e) => setCaseStatus(e.target.value as CaseStatus | "")}
             >
-              <option value="">— নেই —</option>
+              <option value="">{b("— নেই —", "— none —")}</option>
               {CASE_LABELS.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
@@ -510,7 +510,7 @@ export function PostEditor({
               ))}
             </select>
           </Field>
-          <Field label="প্রকাশের তারিখ/সময়">
+          <Field label={b("প্রকাশের তারিখ/সময়", "Publication date/time")}>
             <input
               className={field}
               type="datetime-local"
@@ -523,15 +523,13 @@ export function PostEditor({
 
       <div className="mt-5 border border-ink/20 bg-paper-deep p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-sans-bn text-[15px] font-bold text-ink">🖼 ছবি</h3>
+          <h3 className="font-sans-bn text-[15px] font-bold text-ink">{b("🖼 ছবি", "🖼 Image")}</h3>
           {mediaPath && (
             <button
               className="border border-alizarin px-3 py-1.5 text-[12px] font-bold text-alizarin transition hover:bg-alizarin hover:text-on-accent disabled:opacity-50"
               onClick={() => void clearImage()}
               disabled={mediaBusy !== null}
-            >
-              🗑 ছবি মুছুন
-            </button>
+            >{b("🗑 ছবি মুছুন", "🗑 Delete image")}</button>
           )}
         </div>
 
@@ -558,14 +556,11 @@ export function PostEditor({
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-[12.5px] text-ink-soft">
-            এই পোস্টে কোনো ছবি নেই। নিচে লিঙ্ক পেস্ট করে সংরক্ষণ করুন, অথবা সংগ্রাহক
-            যে ছবিটি দেখেছিল সেটি থেকে বেছে নিন।
-          </p>
+          <p className="mt-2 text-[12.5px] text-ink-soft">{b("এই পোস্টে কোনো ছবি নেই। নিচে লিঙ্ক পেস্ট করে সংরক্ষণ করুন, অথবা সংগ্রাহক যে ছবিটি দেখেছিল সেটি থেকে বেছে নিন।", "This post has no image. Paste a link below and save, or pick one of the images the collector saw.")}</p>
         )}
 
         <div className="mt-4">
-          <Field label="ছবির লিঙ্ক (https://… অথবা /uploads/… — ফাঁকা = ছবি নেই)">
+          <Field label={b("ছবির লিঙ্ক (https://… অথবা /uploads/… — ফাঁকা = ছবি নেই)", "Image link (https://… or /uploads/… — empty = no image)")}>
             <input
               className={field}
               value={mediaPath}
@@ -579,9 +574,7 @@ export function PostEditor({
               className="font-bold text-alizarin underline underline-offset-2"
               onClick={() => void attachImage(mediaPath.trim())}
               disabled={mediaBusy !== null || mediaPath.trim() === ""}
-            >
-              এখনই যুক্ত করুন
-            </button>{" "}
+            >{b("এখনই যুক্ত করুন", "Attach now")}</button>{" "}
             — দুটোতেই একই যাচাই ও অডিট ট্রেইল লাগে।
           </p>
         </div>
@@ -594,26 +587,18 @@ export function PostEditor({
 
         <div className="mt-4 border-t border-ink/15 pt-4">
           {candidates === null ? (
-            <button className={btnGhost} onClick={() => void loadCandidates()}>
-              🔍 সংগ্রাহকের ছবি খুঁজুন
-            </button>
+            <button className={btnGhost} onClick={() => void loadCandidates()}>{b("🔍 সংগ্রাহকের ছবি খুঁজুন", "🔍 Find the collector's image")}</button>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-                  সংগ্রাহক যে ছবিগুলো দেখেছিল
-                </p>
+                <p className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("সংগ্রাহক যে ছবিগুলো দেখেছিল", "Images the collector saw")}</p>
                 <button
                   className="text-[11px] font-bold text-ink-soft underline"
                   onClick={() => void loadCandidates()}
-                >
-                  আবার দেখুন
-                </button>
+                >{b("আবার দেখুন", "Look again")}</button>
               </div>
               {candidates.length === 0 ? (
-                <p className="mt-2 text-[12.5px] text-ink-soft">
-                  সংগ্রাহক কোনো ছবি সংরক্ষণ করেনি। উপরের ঘরে সরাসরি লিঙ্ক বসান।
-                </p>
+                <p className="mt-2 text-[12.5px] text-ink-soft">{b("সংগ্রাহক কোনো ছবি সংরক্ষণ করেনি। উপরের ঘরে সরাসরি লিঙ্ক বসান।", "The collector saved no image. Paste a link straight into the box above.")}</p>
               ) : (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                   {candidates.map((c) => (
@@ -641,7 +626,7 @@ export function PostEditor({
                         className="mt-1 w-full truncate border border-ink/20 px-2 py-0.5 text-[10px] font-bold text-ink-soft transition hover:bg-ink hover:text-paper disabled:opacity-50"
                         onClick={() => void addGalleryImage(c.url)}
                         disabled={galleryBusy !== null || !c.ok}
-                        title="গ্যালারিতে যোগ করুন"
+                        title={b("গ্যালারিতে যোগ করুন", "Add to the gallery")}
                       >
                         {galleryBusy === c.url ? "…" : "+ গ্যালারি"}
                       </button>
@@ -649,28 +634,21 @@ export function PostEditor({
                   ))}
                 </div>
               )}
-              <p className="mt-2 text-[11px] text-ink-soft">
-                ছবিটি যুক্ত হওয়ার পর অ্যাডমিন নিশ্চিত করলে সেটিই প্রকাশিত ছবি হয়।
-              </p>
+              <p className="mt-2 text-[11px] text-ink-soft">{b("ছবিটি যুক্ত হওয়ার পর অ্যাডমিন নিশ্চিত করলে সেটিই প্রকাশিত ছবি হয়।", "Once the image is attached, it becomes the published image after an admin confirms it.")}</p>
             </>
           )}
         </div>
 
         <div className="mt-4 border-t border-ink/15 pt-4">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-              গ্যালারি (অতিরিক্ত ছবি)
-            </p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-soft">{b("গ্যালারি (অতিরিক্ত ছবি)", "Gallery (extra images)")}</p>
             <span className="font-mono-x text-[10.5px] text-ink-soft">
               · {gallery.length} টি
             </span>
           </div>
 
           {gallery.length === 0 ? (
-            <p className="mt-2 text-[12.5px] text-ink-soft">
-              এখনো কোনো অতিরিক্ত ছবি নেই। নিচে লিঙ্ক পেস্ট করে যোগ করুন — সংগ্রাহক
-              একাধিক ছবি পেলে সেগুলো স্বয়ংক্রিয়ভাবে এখানে থাকে।
-            </p>
+            <p className="mt-2 text-[12.5px] text-ink-soft">{b("এখনো কোনো অতিরিক্ত ছবি নেই। নিচে লিঙ্ক পেস্ট করে যোগ করুন — সংগ্রাহক একাধিক ছবি পেলে সেগুলো স্বয়ংক্রিয়ভাবে এখানে থাকে।", "No extra image yet. Paste a link below to add one — when the collector gets several images they are kept here automatically.")}</p>
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
               {gallery.map((g) => (
@@ -690,7 +668,7 @@ export function PostEditor({
                       className="min-w-0 flex-1 truncate border border-ink/30 px-2 py-1 text-[10.5px] font-bold text-ink transition hover:bg-lime disabled:opacity-50"
                       onClick={() => void makeGalleryPrimary(g)}
                       disabled={galleryBusy !== null}
-                      title="প্রধান ছবি করুন"
+                      title={b("প্রধান ছবি করুন", "Make it the lead image")}
                     >
                       {galleryBusy === g.id ? "…" : "প্রধান"}
                     </button>
@@ -698,7 +676,7 @@ export function PostEditor({
                       className="shrink-0 border border-alizarin px-2 py-1 text-[10.5px] font-bold text-alizarin transition hover:bg-alizarin hover:text-on-accent disabled:opacity-50"
                       onClick={() => void removeGalleryImage(g.id)}
                       disabled={galleryBusy !== null}
-                      title="গ্যালারি থেকে মুছুন"
+                      title={b("গ্যালারি থেকে মুছুন", "Delete from the gallery")}
                     >
                       🗑
                     </button>
@@ -710,7 +688,7 @@ export function PostEditor({
 
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <div className="min-w-[240px] flex-1">
-              <Field label="গ্যালারিতে নতুন ছবির লিঙ্ক">
+              <Field label={b("গ্যালারিতে নতুন ছবির লিঙ্ক", "Link to a new gallery image")}>
                 <input
                   className={field}
                   value={galleryUrl}
@@ -726,9 +704,7 @@ export function PostEditor({
               className={btnGhost}
               onClick={() => void addGalleryImage(galleryUrl)}
               disabled={galleryBusy !== null || galleryUrl.trim() === ""}
-            >
-              ➕ গ্যালারিতে যোগ
-            </button>
+            >{b("➕ গ্যালারিতে যোগ", "➕ Add to the gallery")}</button>
           </div>
           {galleryMsg && (
             <p className="mt-2 text-[12.5px] font-bold text-cat-teal">
@@ -775,9 +751,7 @@ export function PostEditor({
           className={btnPrimary}
           onClick={() => void save()}
           disabled={busy !== null}
-        >
-          💾 সংরক্ষণ (save)
-        </button>
+        >{b("💾 সংরক্ষণ (save)", "💾 Save")}</button>
         <button
           className={btnLime}
           onClick={() => void toggleVisible()}
@@ -791,20 +765,14 @@ export function PostEditor({
           className={btnGhost}
           onClick={() => void destroy()}
           disabled={busy !== null}
-        >
-          🗑 মুছে ফেল (delete)
-        </button>
+        >{b("🗑 মুছে ফেল (delete)", "🗑 Delete")}</button>
         <button
           className={`${btnGhost} ml-auto`}
           onClick={() => router.push("/admin/posts")}
-        >
-          ← সব পোস্ট
-        </button>
+        >{b("← সব পোস্ট", "← All posts")}</button>
       </div>
       {busy === "save" && (
-        <p className="mt-3 font-mono-x text-[11px] text-ink-soft">
-          সংরক্ষণ হচ্ছে…
-        </p>
+        <p className="mt-3 font-mono-x text-[11px] text-ink-soft">{b("সংরক্ষণ হচ্ছে…", "Saving…")}</p>
       )}
 
       <ImageReviewPanel postId={post.id} canEdit />
