@@ -262,6 +262,42 @@ export function nowIso(): string {
 /**
  * Run a migration SQL file and record it in _migrations so it only runs once.
  */
+/**
+ * Split a migration into statements without breaking on a `;` inside a quoted
+ * string (taxonomy seeds contain prose with punctuation) or inside a comment
+ * (migration headers warn about things like "additive; never rewritten").
+ */
+function splitStatements(sqlText: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let quote: string | null = null;
+  const withoutComments = sqlText
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+  for (let i = 0; i < withoutComments.length; i++) {
+    const ch = withoutComments[i];
+    if (quote) {
+      cur += ch;
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      cur += ch;
+      continue;
+    }
+    if (ch === ";") {
+      if (cur.trim()) out.push(cur);
+      cur = "";
+      continue;
+    }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
 export async function applyMigration(
   client: Client,
   name: string,
@@ -275,7 +311,23 @@ export async function applyMigration(
     args: [name],
   });
   if (existing.rows.length > 0) return false;
-  await client.executeMultiple(sqlText);
+  try {
+    await client.executeMultiple(sqlText);
+  } catch (err) {
+    // An `ALTER TABLE … ADD COLUMN` whose column already exists is a no-op, not
+    // a failure: the runtime `ensure*` helpers add the same columns on a
+    // database that booted the app before the migration ran. Re-run the file
+    // statement by statement, skipping only those, and fail on anything else.
+    if (!/duplicate column name/i.test(String((err as Error)?.message ?? err))) throw err;
+    for (const statement of splitStatements(sqlText)) {
+      try {
+        await client.execute(statement);
+      } catch (inner) {
+        if (/duplicate column name/i.test(String((inner as Error)?.message ?? inner))) continue;
+        throw inner;
+      }
+    }
+  }
   await client.execute({
     sql: "INSERT INTO _migrations (name, applied_at) VALUES (?, ?)",
     args: [name, new Date().toISOString()],
