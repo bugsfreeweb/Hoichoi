@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { ArrowUpRight, BadgeCheck, Megaphone } from "lucide-react";
 import { Btn, SectionShell } from "@/components/mv/ui/primitives";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 export interface AdConfig {
   advertiser: string;
@@ -35,12 +36,13 @@ export default function AdSlot({
   config?: Record<string, unknown>;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const ad = { ...DEFAULTS, ...(config ?? {}) } as AdConfig;
   const href = safeHref(ad.href);
 
   const disclosure = (
     <p className="mt-3 text-[11.5px] leading-relaxed text-mist-400">
-      <span className="mr-1 rounded border border-white/12 px-1.5 py-0.5 text-[10px] font-semibold text-mist-300">বিজ্ঞাপন</span>
+      <span className="mr-1 rounded border border-white/12 px-1.5 py-0.5 text-[10px] font-semibold text-mist-300">{b("বিজ্ঞাপন", "ADVERTISEMENT")}</span>
       {ad.disclosure}
     </p>
   );

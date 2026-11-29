@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useBi } from "@/components/i18n/LocaleProvider";
 import clsx from "clsx";
 import { ArrowUp } from "lucide-react";
 
@@ -11,7 +12,8 @@ import { ArrowUp } from "lucide-react";
  * smooth-scrolls to the top. Colours use the theme `ink`/`paper` tokens so the
  * pill inverts cleanly between the light and dark palettes.
  */
-export default function ScrollToTop({ label = "উপরে যান" }: { label?: string }) {
+export default function ScrollToTop({ label }: { label?: string }) {
+  const b = useBi();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function ScrollToTop({ label = "উপরে যান" }: { labe
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={label ?? b("উপরে যান", "Back to top")}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={clsx(
         "fixed bottom-5 right-5 z-[60] inline-flex items-center gap-2 rounded-full border border-ink/15 bg-ink px-4 py-2.5 text-[12px] font-bold tracking-[0.02em] text-paper shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:border-alizarin/50 motion-reduce:transition-none",
@@ -36,7 +38,7 @@ export default function ScrollToTop({ label = "উপরে যান" }: { labe
       )}
     >
       <ArrowUp size={16} strokeWidth={2.6} aria-hidden="true" />
-      <span>{label}</span>
+      <span>{label ?? b("উপরে যান", "Back to top")}</span>
     </button>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const Icons = {
   Rss: (
@@ -27,6 +28,7 @@ export default function RewriteSlider({
   sourceName: string;
   location: string;
 }) {
+  const b = useBi();
   const ref = useRef<HTMLDivElement>(null);
   const [x, setX] = useState(100);
   const dragging = useRef(false);
@@ -90,9 +92,7 @@ export default function RewriteSlider({
               {sourceName} · ক্যাপশন অপরিশোধিত · বানান-ভুলসহ
             </p>
           </div>
-          <p className="mt-3 inline-block bg-alizarin-deep px-3 py-1.5 text-[11px] font-bold text-on-accent">
-            A · কাঁচা ফিড
-          </p>
+          <p className="mt-3 inline-block bg-alizarin-deep px-3 py-1.5 text-[11px] font-bold text-on-accent">{b("A · কাঁচা ফিড", "A · RAW FEED")}</p>
         </div>
 
         <div
@@ -111,14 +111,12 @@ export default function RewriteSlider({
           <p className="mt-5 font-mono-x text-[9.5px] tracking-[0.18em] text-lime/70 uppercase">
             ✓ FACT-GATE 0.94 · ✓ HASH UNIQUE · 📍 {location}
           </p>
-          <span className="absolute right-6 bottom-6 font-serif-bn text-5xl font-black text-bandline/10 md:text-7xl">
-            হ
-          </span>
+          <span className="absolute right-6 bottom-6 font-serif-bn text-5xl font-black text-bandline/10 md:text-7xl">{b("হ", "H")}</span>
         </div>
 
         <div
           role="slider"
-          aria-label="তুলনা স্লাইডার"
+          aria-label={b("তুলনা স্লাইডার", "Comparison slider")}
           aria-valuenow={Math.round(x)}
           tabIndex={0}
           onPointerDown={(e) => {
@@ -135,9 +133,7 @@ export default function RewriteSlider({
         </div>
       </div>
 
-      <p className="mt-3 text-center font-mono-x text-[9.5px] tracking-[0.22em] text-ink-soft uppercase">
-        ⟵ হাতলটি ধরে টেনে কাঁচা ফিডের সঙ্গে তুলনা করুন ⟶
-      </p>
+      <p className="mt-3 text-center font-mono-x text-[9.5px] tracking-[0.22em] text-ink-soft uppercase">{b("⟵ হাতলটি ধরে টেনে কাঁচা ফিডের সঙ্গে তুলনা করুন ⟶", "⟵ Drag the handle to compare against the raw feed ⟶")}</p>
     </div>
   );
 }

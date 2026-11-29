@@ -15,6 +15,7 @@ import type {
   HeroHeadlineMotion,
   HeroSceneStyle,
 } from "@hoichoi/shared-types";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 const PHRASES = [
   "শহর ফিডে যা বলে, আমরা তা যাচাই করে লিখি।",
@@ -88,6 +89,7 @@ export default function Hero({
     return () => clearInterval(t);
   }, []);
 
+  const b = useBi();
   const live = useLiveData();
   const summary = live?.data?.totals;
   const name = siteName?.trim() || BRAND.bn;
@@ -176,11 +178,7 @@ export default function Hero({
             </div>
           )}
 
-          <p className="mt-5 max-w-xl text-[13.5px] leading-relaxed text-ink/55">
-            শহরের ঘটনা, মানুষের কথা। হৈচৈয়ের সম্পাদকীয় ডেস্কে প্রতিটি খবর ও পাঠকের
-            মন্তব্যের জন্য আছে আলাদা পর্যালোচনা। নিচের লাইভ গ্রাফে দেখুন ডাটাবেসে কত
-            প্রতিবেদন জমেছে, কোনটি প্রকাশিত, আর আলোচনায় কী যোগ হলো।
-          </p>
+          <p className="mt-5 max-w-xl text-[13.5px] leading-relaxed text-ink/55">{b("শহরের ঘটনা, মানুষের কথা। হৈচৈয়ের সম্পাদকীয় ডেস্কে প্রতিটি খবর ও পাঠকের মন্তব্যের জন্য আছে আলাদা পর্যালোচনা। নিচের লাইভ গ্রাফে দেখুন ডাটাবেসে কত প্রতিবেদন জমেছে, কোনটি প্রকাশিত, আর আলোচনায় কী যোগ হলো।", "What happens in the city, in people's words. At the Hoichoi editorial desk every story and every reader comment gets its own review. See in the live graph below how much")}</p>
 
           <div className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
@@ -227,9 +225,7 @@ export default function Hero({
             <a
               href="#latest"
               className="group flex items-center gap-2 bg-alizarin px-6 py-3.5 text-[13.5px] font-bold text-on-accent transition-colors duration-300 hover:bg-alizarin-deep"
-            >
-              সর্বশেষ সংগ্রহ পড়ুন
-              <svg
+            >{b("সর্বশেষ সংগ্রহ পড়ুন", "Read the latest collection")}<svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="15"
                 height="15"
@@ -265,9 +261,7 @@ export default function Hero({
                 <path d="M10 4v4" />
                 <path d="M2 8h20" />
                 <path d="M6 4v4" />
-              </svg>
-              হৈচৈ ডেস্ক লঞ্চ
-            </Link>
+              </svg>{b("হৈচৈ ডেস্ক লঞ্চ", "Launch the Hoichoi desk")}</Link>
           </div>
         </div>
 
@@ -298,9 +292,7 @@ export default function Hero({
               <a
                 href="#live-insights"
                 className="flex items-center gap-2 text-sm font-semibold text-lime"
-              >
-                লাইভ গ্রাফ দেখুন
-                <svg
+              >{b("লাইভ গ্রাফ দেখুন", "View the live graph")}<svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="13"
                   height="13"

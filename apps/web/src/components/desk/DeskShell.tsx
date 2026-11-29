@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import DeskSources from "@/components/desk/DeskSources";
 import type { Post, CommentWithPost } from "@hoichoi/shared-types";
 import type { RecentPipelineRun } from "@hoichoi/db";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 function toBn(v: number | string): string {
   return String(v).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)] ?? d);
@@ -76,6 +77,7 @@ export default function DeskShell({
   posts: Post[];
   sourcesCount: number;
 }) {
+  const b = useBi();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("dashboard");
   const [clock, setClock] = useState("");
@@ -112,13 +114,13 @@ export default function DeskShell({
         {/* ── titlebar ── */}
         <div className="titlebar flex h-10 shrink-0 items-center bg-[var(--ds-titlebar)] px-3">
           <div className="flex items-center gap-2">
-            <Link href="/" className="traffic bg-[#ff5f57]" title="সাইটে ফিরুন" />
-            <span className="traffic bg-[#febc2e]" title="মিনিমাইজ" />
-            <span className="traffic bg-[#28c840]" title="ম্যাক্সিমাইজ" />
+            <Link href="/" className="traffic bg-[#ff5f57]" title={b("সাইটে ফিরুন", "Back to the site")} />
+            <span className="traffic bg-[#febc2e]" title={b("মিনিমাইজ", "Minimise")} />
+            <span className="traffic bg-[#28c840]" title={b("ম্যাক্সিমাইজ", "Maximise")} />
           </div>
           <div className="flex flex-1 items-center justify-center gap-2">
             <img src="/logo.png" alt="" className="h-4 w-4 rounded-full object-cover" />
-            <span className="font-serif-bn text-[12.5px] font-bold text-[var(--ds-t1)]">হৈচৈ ডেস্ক</span>
+            <span className="font-serif-bn text-[12.5px] font-bold text-[var(--ds-t1)]">{b("হৈচৈ ডেস্ক", "Hoichoi desk")}</span>
             <span className="hidden font-mono-x text-[9px] tracking-[0.2em] text-[var(--ds-t5)] uppercase sm:inline">TAURI WEB VIEW</span>
           </div>
           <div className="flex items-center gap-2 text-[var(--ds-t4)]">
@@ -202,19 +204,19 @@ export default function DeskShell({
                   {/* runs mini-log */}
                   <div className="rounded-xl border border-[var(--ds-bd)] bg-[var(--ds-card)]">
                     <div className="flex items-center gap-2 border-b border-[var(--ds-bd)] px-4 py-3">
-                      <p className="font-serif-bn text-[14px] font-bold text-[var(--ds-t1)]">সাম্প্রতিক রান</p>
+                      <p className="font-serif-bn text-[14px] font-bold text-[var(--ds-t1)]">{b("সাম্প্রতিক রান", "Recent runs")}</p>
                       <span className="ml-auto font-mono-x text-[9px] text-[var(--ds-t5)] uppercase">{bnFull(new Date().toISOString())}</span>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[600px] text-left">
                         <thead>
                           <tr className="font-mono-x text-[9px] tracking-[0.14em] text-[var(--ds-t5)] uppercase">
-                            <th className="px-4 py-2 font-medium">সময়</th>
-                            <th className="px-3 py-2 font-medium">সংগৃহীত</th>
-                            <th className="px-3 py-2 font-medium">ডুপ</th>
-                            <th className="px-3 py-2 font-medium">প্রকাশিত</th>
-                            <th className="px-3 py-2 font-medium">সময়কাল</th>
-                            <th className="px-4 py-2 text-right font-medium">স্ট্যাটাস</th>
+                            <th className="px-4 py-2 font-medium">{b("সময়", "Time")}</th>
+                            <th className="px-3 py-2 font-medium">{b("সংগৃহীত", "Collected")}</th>
+                            <th className="px-3 py-2 font-medium">{b("ডুপ", "Dup")}</th>
+                            <th className="px-3 py-2 font-medium">{b("প্রকাশিত", "Published")}</th>
+                            <th className="px-3 py-2 font-medium">{b("সময়কাল", "Duration")}</th>
+                            <th className="px-4 py-2 text-right font-medium">{b("স্ট্যাটাস", "Status")}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[var(--ds-bd)]">
@@ -238,7 +240,7 @@ export default function DeskShell({
 
                   {/* mod summary */}
                   <div className="rounded-xl border border-[var(--ds-bd)] bg-[var(--ds-card)] p-4">
-                    <p className="font-serif-bn text-[14px] font-bold text-[var(--ds-t1)]">মন্তব্য মডারেশন</p>
+                    <p className="font-serif-bn text-[14px] font-bold text-[var(--ds-t1)]">{b("মন্তব্য মডারেশন", "Comment moderation")}</p>
                     <div className="mt-3 grid grid-cols-3 gap-3">
                       {([["অপেক্ষমান", modCounts.pending, "text-amberx"], ["অনুমোদিত", modCounts.approved, "text-lime"], ["প্রত্যাখ্যাত", modCounts.blocked, "text-rose-300"]] as const).map(([l, v, c]) => (
                         <div key={l} className="rounded-lg border border-[var(--ds-bd)] p-3">
@@ -252,12 +254,12 @@ export default function DeskShell({
               )}
 
               {tab === "watchlist" && <DeskSources />}
-              {tab === "queue" && <Placeholder title="কনটেন্ট সারি" desc={`${toBn(posts.length)} আইটেম — সম্পূর্ণ সারি ওয়েব অ্যাডমিনে দেখুন।`} />}
-              {tab === "collector" && <Placeholder title="কালেক্টর" desc="স্ক্র্যাপার লগ ও রান হিস্ট্রি — ডেস্কটপে ফুল অ্যাক্সেস।" />}
-              {tab === "vault" && <Placeholder title="API ভল্ট" desc="কী ম্যানেজমেন্ট — এনক্রিপশন ডেস্কটপ এনভায়রনমেন্টে।" />}
-              {tab === "settings" && <Placeholder title="সেটিংস" desc="অটোমেশন ও ডেস্কটপ কনফিগ — ডেস্কটপ অ্যাপে।" />}
-              {tab === "moderation" && <Placeholder title="মডারেশন" desc="মন্তব্য মডারেশন — ওয়েব অ্যাডমিনে সম্পূর্ণ সারি।" />}
-              {tab === "ads" && <Placeholder title="বিজ্ঞাপন" desc="বিজ্ঞাপন প্যানেল — ওয়েব অ্যাডমিনে দেখুন।" />}
+              {tab === "queue" && <Placeholder title={b("কনটেন্ট সারি", "Content rows")} desc={`${toBn(posts.length)} আইটেম — সম্পূর্ণ সারি ওয়েব অ্যাডমিনে দেখুন।`} />}
+              {tab === "collector" && <Placeholder title={b("কালেক্টর", "Collector")} desc="স্ক্র্যাপার লগ ও রান হিস্ট্রি — ডেস্কটপে ফুল অ্যাক্সেস।" />}
+              {tab === "vault" && <Placeholder title={b("API ভল্ট", "API vault")} desc="কী ম্যানেজমেন্ট — এনক্রিপশন ডেস্কটপ এনভায়রনমেন্টে।" />}
+              {tab === "settings" && <Placeholder title={b("সেটিংস", "Settings")} desc="অটোমেশন ও ডেস্কটপ কনফিগ — ডেস্কটপ অ্যাপে।" />}
+              {tab === "moderation" && <Placeholder title={b("মডারেশন", "Moderation")} desc="মন্তব্য মডারেশন — ওয়েব অ্যাডমিনে সম্পূর্ণ সারি।" />}
+              {tab === "ads" && <Placeholder title={b("বিজ্ঞাপন", "Ads")} desc="বিজ্ঞাপন প্যানেল — ওয়েব অ্যাডমিনে দেখুন।" />}
             </div>
           </div>
         </div>
