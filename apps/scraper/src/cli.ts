@@ -231,17 +231,19 @@ program
             ? `
               SELECT *
               FROM posts
-              WHERE status = 'published' AND (? IS NULL OR slug = ?)
+              WHERE status = 'published' AND archived_at IS NULL
+              AND (? IS NULL OR slug = ?)
               ORDER BY published_at DESC
               LIMIT ?
             `
             : `
               SELECT *
               FROM posts
-              WHERE status = 'published' AND (? IS NULL OR slug = ?)
-                AND (facebook_share = 'queued' OR (? = 1 AND ? IS NOT NULL))
-              ORDER BY published_at ASC
-              LIMIT ?
+              WHERE status = 'published' AND archived_at IS NULL
+              AND (? IS NULL OR slug = ?)
+              AND (facebook_share = 'queued' OR (? = 1 AND ? IS NOT NULL))
+            ORDER BY published_at ASC
+            LIMIT ?
             `,
           args: opts.any
             ? [opts.slug ?? null, opts.slug ?? null, effectiveLimit]
@@ -2080,6 +2082,11 @@ program
           if (wanted === "queued" && existing.status !== "published") {
             throw new Error("only a published story can be queued for Facebook");
           }
+          if (wanted === "queued" && (existing as { archived_at?: string | null }).archived_at) {
+            // Archived stories keep status 'published' but lose their public
+            // page, so a shared link would 404.
+            throw new Error("an archived story has no public page to share");
+          }
           await updatePost(id, { facebook_share: wanted });
           await getClient().execute({
             sql: `INSERT INTO admin_actions (id, admin_user_id, action, target_table, target_id, details, created_at)
@@ -3319,6 +3326,9 @@ async function dispatchCmd(args: string[]): Promise<void> {
         if (!post) throw new Error(`post not found: ${id}`);
         if (wanted === "queued" && post.status !== "published") {
           throw new Error("only a published story can be queued for Facebook");
+        }
+        if (wanted === "queued" && (post as { archived_at?: string | null }).archived_at) {
+          throw new Error("an archived story has no public page to share");
         }
         await updatePost(id, { facebook_share: wanted });
         await getClient().execute({

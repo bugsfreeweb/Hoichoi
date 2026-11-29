@@ -34,6 +34,7 @@ const publisher = read("apps/scraper/src/facebook-publish.ts");
 const deskQueue = read("apps/desktop/src/screens/Queue.tsx");
 const deskLib = read("apps/desktop/src/lib/tauri.ts");
 const cli = read("apps/scraper/src/cli.ts");
+const db = read("packages/db/src/index.ts");
 
 check("the API accepts only the two directions an editor owns", () => {
   assert.match(route, /body\.facebook_share !== "queued" && body\.facebook_share !== "none"/);
@@ -43,6 +44,17 @@ check("the API accepts only the two directions an editor owns", () => {
 check("an unpublished story cannot be queued", () => {
   assert.match(route, /body\.facebook_share === "queued" && post\.status !== "published"/);
   assert.match(route, /only a published story can be queued for Facebook/);
+});
+
+check("an archived story is refused: its page is gone", () => {
+  // An archived row keeps status 'published' but 404s, so sharing it would post
+  // a dead link.
+  assert.match(route, /an archived story has no public page to share/);
+  assert.match(cli, /an archived story has no public page to share/);
+  assert.match(
+    db,
+    /facebook_share = 'queued' AND status = 'published'[\s\S]{0,80}AND archived_at IS NULL/,
+  );
 });
 
 check("the decision is audited with the same PATCH", () => {

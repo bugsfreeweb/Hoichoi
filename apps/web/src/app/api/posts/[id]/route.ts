@@ -129,6 +129,14 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
         { status: 409 },
       );
     }
+    if (body.facebook_share === "queued" && (post as { archived_at?: string | null }).archived_at) {
+      // An archived story keeps status 'published' but its page is gone; the
+      // shared link would 404, which is worse than not sharing at all.
+      return NextResponse.json(
+        { error: "an archived story has no public page to share" },
+        { status: 409 },
+      );
+    }
     fields.facebook_share = body.facebook_share;
     applied.push("facebook_share");
   }

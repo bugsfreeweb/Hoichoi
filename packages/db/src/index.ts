@@ -1137,8 +1137,12 @@ export async function getPostById(id: string): Promise<Post | null> {
 export async function listFacebookQueue(limit = 20): Promise<Post[]> {
   const client = getClient();
   const res = await client.execute({
+    // `archived_at IS NULL` matters: an archived story keeps status
+    // 'published' but its public page is gone, so sharing it would post a dead
+    // link. Nothing leaves the queue until it can actually be opened.
     sql: `SELECT * FROM posts
           WHERE facebook_share = 'queued' AND status = 'published'
+            AND archived_at IS NULL
           ORDER BY published_at ASC LIMIT ?`,
     args: [limit],
   });
@@ -1153,6 +1157,7 @@ export async function listFacebookQueueRow(limit = 20): Promise<
   const res = await client.execute({
     sql: `SELECT id, slug, title_bn, summary_bn, category, facebook_share
           FROM posts WHERE facebook_share = 'queued' AND status = 'published'
+            AND archived_at IS NULL
           ORDER BY published_at ASC LIMIT ?`,
     args: [limit],
   });
