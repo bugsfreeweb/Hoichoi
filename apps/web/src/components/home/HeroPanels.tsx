@@ -25,6 +25,7 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import type { HeroSceneStyle } from "@hoichoi/shared-types";
 import { bnNum } from "@/lib/bn";
 import "./hero-panels.css";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 export interface HeroPanelPost {
   id: string | number;
@@ -140,15 +141,14 @@ function Empty({ what }: { what: string }) {
 
 /* ── 01 · Obsidian lead edition ─────────────────────────────────────────── */
 function Obsidian({ posts, stats }: HeroPanelsProps) {
+  const b = useBi();
   const lead = posts[0];
   if (!lead) return <Empty what="প্রধান সংবাদ" />;
   return (
     <div className="hv hv-obsidian">
       <div className="hvo-head">
         <span className="hvo-heading">
-          <i aria-hidden="true" />
-          আজকের সংকলন
-        </span>
+          <i aria-hidden="true" />{b("আজকের সংকলন", "Today's collection")}</span>
         <span className="hvo-index">ED · {hashOf(lead.slug)}</span>
       </div>
       <figure className="hvo-cover">
@@ -179,9 +179,7 @@ function Obsidian({ posts, stats }: HeroPanelsProps) {
         <h2>
           <Link href={`/post/${lead.slug}`}>{lead.title}</Link>
         </h2>
-        <Link className="hvo-brief" href={`/post/${lead.slug}`}>
-          পুরো খবর
-          <svg
+        <Link className="hvo-brief" href={`/post/${lead.slug}`}>{b("পুরো খবর", "The full story")}<svg
             width="12"
             height="12"
             viewBox="0 0 24 24"
@@ -243,10 +241,11 @@ function Obsidian({ posts, stats }: HeroPanelsProps) {
 
 /* ── 02 · Pipeline rail ─────────────────────────────────────────────────── */
 function Pipeline({ posts, stats, preview }: HeroPanelsProps) {
+  const b = useBi();
   const active = stats.lastRunIso ? 3 : 0;
   return (
     <div className="hv hv-pipeline-board">
-      <ol className="hvp-rail" aria-label="সংগ্রহ পাইপলাইনের ধাপ">
+      <ol className="hvp-rail" aria-label={b("সংগ্রহ পাইপলাইনের ধাপ", "Collection pipeline stages")}>
         {STAGE_STEPS.map((s, i) => (
           <li
             key={s.code}
@@ -293,14 +292,12 @@ function Pipeline({ posts, stats, preview }: HeroPanelsProps) {
             </div>
             {!preview ? (
               <div className="hvp-actions">
-                <Link className="hv-detail-btn" href={`/post/${posts[0].slug}`}>
-                  খবরটি পড়ুন
-                </Link>
+                <Link className="hv-detail-btn" href={`/post/${posts[0].slug}`}>{b("খবরটি পড়ুন", "Read the story")}</Link>
               </div>
             ) : null}
           </>
         ) : (
-          <p>এখনো কিছু প্রকাশ হয়নি।</p>
+          <p>{b("এখনো কিছু প্রকাশ হয়নি।", "Nothing has been published yet.")}</p>
         )}
       </div>
     </div>
@@ -309,14 +306,14 @@ function Pipeline({ posts, stats, preview }: HeroPanelsProps) {
 
 /* ── 03 · Obsidian broadsheet ───────────────────────────────────────────── */
 function Broadsheet({ posts, stats }: HeroPanelsProps) {
+  const b = useBi();
   const lead = posts[0];
   if (!lead) return <Empty what="সম্পাদকীয়" />;
   return (
     <div className="hv">
       <div className="hv-editorial">
         <div className="hve-mast">
-          <span className="hve-wordmark">
-            হৈচৈ<i>।</i>
+          <span className="hve-wordmark">{b("হৈচৈ", "Hoichoi")}<i>।</i>
           </span>
           <span>
             সংস্করণ {bnNum(1)} · {bnNum(stats.collected)} সংগৃহীত
@@ -330,17 +327,13 @@ function Broadsheet({ posts, stats }: HeroPanelsProps) {
             </h2>
             <p className="hve-dek">{lead.summary}</p>
             <p className="hve-text">
-              <span className="hve-drop" aria-hidden="true">
-                হ
-              </span>
+              <span className="hve-drop" aria-hidden="true">{b("হ", "H")}</span>
               সোর্স ফিড, স্ক্রিনশট, ডুপ্লিকেট যাচাই ও বাংলা পুনর্লিখন — পাঁচ ধাপে প্রতিটি
               খবর প্রকাশের আগে যায়।
               {bnNum(stats.published)}টি প্রকাশিত, {bnNum(stats.dups)}টি ডুপ্লিকেট
               হিসেবে বাদ।
             </p>
-            <Link className="hve-link" href={`/post/${lead.slug}`}>
-              সম্পূর্ণ পড়ুন
-            </Link>
+            <Link className="hve-link" href={`/post/${lead.slug}`}>{b("সম্পূর্ণ পড়ুন", "Read in full")}</Link>
           </div>
           <figure className="hve-figure">
             {lead.image ? (
@@ -351,11 +344,9 @@ function Broadsheet({ posts, stats }: HeroPanelsProps) {
           </figure>
         </div>
         <div className="hve-strip">
-          <span>
-            সর্বশেষ রান <strong>{shortTime(stats.lastRunIso)}</strong>
+          <span>{b("সর্বশেষ রান", "Latest run")}<strong>{shortTime(stats.lastRunIso)}</strong>
           </span>
-          <span>
-            প্রকাশিত <strong>{bnNum(stats.published)}</strong>
+          <span>{b("প্রকাশিত", "Published")}<strong>{bnNum(stats.published)}</strong>
           </span>
           <ul>
             {posts.slice(1, 3).map((p) => (
@@ -372,6 +363,7 @@ function Broadsheet({ posts, stats }: HeroPanelsProps) {
 
 /* ── 04 · Bento ─────────────────────────────────────────────────────────── */
 function Bento({ posts, stats }: HeroPanelsProps) {
+  const b = useBi();
   const [lead, ...rest] = posts;
   if (!lead) return <Empty what="সংবাদ" />;
   return (
@@ -384,8 +376,8 @@ function Bento({ posts, stats }: HeroPanelsProps) {
         </span>
       </Link>
       <div className="hvb-tile hvb-quote">
-        <p>“প্রতিটি খবর তিনটি আলাদা উৎসে মিলে গেলে তবে প্রকাশিত।”</p>
-        <cite>সম্পাদকীয় নীতি</cite>
+        <p>{b("“প্রতিটি খবর তিনটি আলাদা উৎসে মিলে গেলে তবে প্রকাশিত।”", "“A story is published only when three independent sources agree.”")}</p>
+        <cite>{b("সম্পাদকীয় নীতি", "Editorial policy")}</cite>
       </div>
       <div className="hvb-tile hvb-stat">
         <span className="hv-mono-label">PUBLISHED</span>
@@ -407,10 +399,10 @@ function Bento({ posts, stats }: HeroPanelsProps) {
           {rest.slice(0, 3).map((p) => (
             <li key={p.id}>
               {p.source}
-              <small>সংগৃহীত</small>
+              <small>{b("সংগৃহীত", "COLLECTED")}</small>
             </li>
           ))}
-          {posts.length === 0 ? <li>কোনো সোর্স নেই</li> : null}
+          {posts.length === 0 ? <li>{b("কোনো সোর্স নেই", "No sources")}</li> : null}
         </ul>
       </div>
     </div>
@@ -419,6 +411,7 @@ function Bento({ posts, stats }: HeroPanelsProps) {
 
 /* ── 05 · Radar ─────────────────────────────────────────────────────────── */
 function Radar({ posts, stats }: HeroPanelsProps) {
+  const b = useBi();
   return (
     <div className="hv hv-radar">
       <div className="hvr-hud">
@@ -449,8 +442,7 @@ function Radar({ posts, stats }: HeroPanelsProps) {
       </div>
       <div className="hvr-foot">
         <span>
-          <span className="cat-dot bg-lime" aria-hidden="true" /> স্ক্যান চলছে
-        </span>
+          <span className="cat-dot bg-lime" aria-hidden="true" />{b("স্ক্যান চলছে", "Scanning")}</span>
         <span>{bnNum(stats.published)} প্রকাশিত</span>
         <span>{bnNum(stats.dups)} ডুপ্লিকেট</span>
       </div>
@@ -460,6 +452,7 @@ function Radar({ posts, stats }: HeroPanelsProps) {
 
 /* ── 06 · Kinetic column ────────────────────────────────────────────────── */
 function Kinetic({ posts, stats, preview }: HeroPanelsProps) {
+  const b = useBi();
   const words = posts.length
     ? posts.map((p) => p.category)
     : ["সংগ্রহ", "যাচাই", "প্রকাশ"];
@@ -501,9 +494,7 @@ function Kinetic({ posts, stats, preview }: HeroPanelsProps) {
           সংগৃহীত
         </p>
         {!preview && posts[0] ? (
-          <Link className="hvk-link" href={`/post/${posts[0].slug}`}>
-            সর্বশেষ প্রকাশ
-          </Link>
+          <Link className="hvk-link" href={`/post/${posts[0].slug}`}>{b("সর্বশেষ প্রকাশ", "Latest publication")}</Link>
         ) : null}
       </div>
     </div>
@@ -512,11 +503,14 @@ function Kinetic({ posts, stats, preview }: HeroPanelsProps) {
 
 /* ── 07 · Tilt glass ────────────────────────────────────────────────────── */
 function Tilt({ posts }: HeroPanelsProps) {
-  const [a, b, c] = posts;
-  if (!a) return <Empty what="কার্ড" />;
+  const b = useBi();
+  // `p1…p3` rather than `b`: `b` is the bilingual helper in this file, and the
+  // old destructuring shadowed it inside this one component.
+  const [p1, p2, p3] = posts;
+  if (!p1) return <Empty what={b("কার্ড", "card")} />;
   return (
     <div className="hv hv-tilt">
-      {[a, b, c].map((p, i) =>
+      {[p1, p2, p3].map((p, i) =>
         p ? (
           <Link
             key={p.id}
@@ -529,22 +523,23 @@ function Tilt({ posts }: HeroPanelsProps) {
               <small>{p.category}</small>
               <strong>{p.title}</strong>
               <em>
-                {p.source} · {bnNum(p.minutes)} মিনিট
+                {p.source} · {bnNum(p.minutes)} {b("মিনিট", "min")}
               </em>
             </span>
             <span className="hvt-sheen" aria-hidden="true" />
           </Link>
         ) : null,
       )}
-      <span className="hvt-tag hvt-tag-a">প্রকাশিত</span>
-      <span className="hvt-tag hvt-tag-b">ডুপ্লিকেট বাদ</span>
-      <span className="hvt-tag hvt-tag-c">বাংলায় পুনর্লিখিত</span>
+      <span className="hvt-tag hvt-tag-a">{b("প্রকাশিত", "Published")}</span>
+      <span className="hvt-tag hvt-tag-b">{b("ডুপ্লিকেট বাদ", "Duplicates dropped")}</span>
+      <span className="hvt-tag hvt-tag-c">{b("বাংলায় পুনর্লিখিত", "Rewritten in Bangla")}</span>
     </div>
   );
 }
 
 /* ── 08 · Console ───────────────────────────────────────────────────────── */
 function Console({ posts, stats, events, sources }: HeroPanelsProps) {
+  const b = useBi();
   const [tab, setTab] = useState<"log" | "sources" | "errors">("log");
   const lines = (events ?? []).slice(0, 6);
   return (
@@ -562,7 +557,7 @@ function Console({ posts, stats, events, sources }: HeroPanelsProps) {
         <div
           className="hv-console-tabs"
           role="tablist"
-          aria-label="পাইপলাইন লগ"
+          aria-label={b("পাইপলাইন লগ", "Pipeline log")}
         >
           {(
             [
@@ -602,9 +597,7 @@ function Console({ posts, stats, events, sources }: HeroPanelsProps) {
               <p>
                 <span className="hv-prompt" aria-hidden="true">
                   ›
-                </span>
-                এখনো কোনো ইভেন্ট নেই — প্রথম রান শেষ হলে লগ এখানে আসবে।
-              </p>
+                </span>{b("এখনো কোনো ইভেন্ট নেই — প্রথম রান শেষ হলে লগ এখানে আসবে।", "No events yet — the log appears here after the first run finishes.")}</p>
             )
           ) : null}
           {tab === "sources" ? (
@@ -617,14 +610,14 @@ function Console({ posts, stats, events, sources }: HeroPanelsProps) {
                   <em>{s.ok ? "OK" : "PAUSED"}</em>
                 </div>
               ))}
-              {!sources?.length ? <p>কোনো সোর্স তালিকাভুক্ত নয়।</p> : null}
+              {!sources?.length ? <p>{b("কোনো সোর্স তালিকাভুক্ত নয়।", "No source is listed.")}</p> : null}
             </div>
           ) : null}
           {tab === "errors" ? (
             <div className="hv-console-errors">
               <p>
                 <span>LAST 24H</span>
-                <span>কোনো ত্রুটি নথিভুক্ত নেই।</span>
+                <span>{b("কোনো ত্রুটি নথিভুক্ত নেই।", "No error is recorded.")}</span>
                 <em>{bnNum(stats.collected)} OK</em>
               </p>
             </div>
@@ -632,8 +625,7 @@ function Console({ posts, stats, events, sources }: HeroPanelsProps) {
         </div>
         <div className="hv-console-foot">
           <span>
-            <span className="cat-dot bg-lime" aria-hidden="true" /> সংযুক্ত
-          </span>
+            <span className="cat-dot bg-lime" aria-hidden="true" />{b("সংযুক্ত", "CONNECTED")}</span>
           <span>
             {bnNum(posts.length)} প্রকাশিত · {bnNum(stats.dups)} ডুপ্লিকেট
           </span>
@@ -645,6 +637,7 @@ function Console({ posts, stats, events, sources }: HeroPanelsProps) {
 
 /* ── 09 · Cinema spotlight ──────────────────────────────────────────────── */
 function Spotlight({ posts }: HeroPanelsProps) {
+  const b = useBi();
   const [index, setIndex] = useState(0);
   const lead = posts[index] ?? posts[0];
   if (!lead) return <Empty what="প্রধান খবর" />;
@@ -655,7 +648,7 @@ function Spotlight({ posts }: HeroPanelsProps) {
       ) : null}
       <span className="hvs-scrim" aria-hidden="true" />
       <div className="hvs-top">
-        <span>স্পটলাইট</span>
+        <span>{b("স্পটলাইট", "SPOTLIGHT")}</span>
         <em>{lead.category}</em>
       </div>
       <div className="hvs-copy">
@@ -667,9 +660,7 @@ function Spotlight({ posts }: HeroPanelsProps) {
         <div className="hvs-meta">
           <span>{lead.source}</span>
           <span>{bnNum(lead.minutes)} মিনিট পাঠ</span>
-          <Link href={`/post/${lead.slug}`}>
-            পড়ুন
-            <svg
+          <Link href={`/post/${lead.slug}`}>{b("পড়ুন", "READ")}<svg
               width="12"
               height="12"
               viewBox="0 0 24 24"
@@ -689,7 +680,7 @@ function Spotlight({ posts }: HeroPanelsProps) {
       </div>
       <div className="hvs-side">
         <div className="hvs-side-head">
-          <span>সিরি</span>
+          <span>{b("সিরি", "SIRI")}</span>
           <span>{bnNum(posts.length)}</span>
         </div>
         {posts.slice(0, 3).map((p, i) => (
@@ -713,6 +704,7 @@ function Spotlight({ posts }: HeroPanelsProps) {
 
 /* ── 10 · Constellation ─────────────────────────────────────────────────── */
 function Constellation({ posts, stats }: HeroPanelsProps) {
+  const b = useBi();
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const reduced = useReduceMotion();
   useEffect(() => {
@@ -772,10 +764,10 @@ function Constellation({ posts, stats }: HeroPanelsProps) {
       <canvas ref={canvas} className="hvc-canvas" aria-hidden="true" />
       <div className="hvc-card">
         <div className="hvc-head">
-          <span>নেটওয়ার্ক</span>
+          <span>{b("নেটওয়ার্ক", "NETWORK")}</span>
           <span>{bnNum(stats.collected)} নোড</span>
         </div>
-        <strong>সোর্স থেকে প্রকাশ পর্যন্ত</strong>
+        <strong>{b("সোর্স থেকে প্রকাশ পর্যন্ত", "From source to publication")}</strong>
         <ul>
           {posts.slice(0, 3).map((p) => (
             <li key={p.id}>
@@ -795,6 +787,7 @@ function Constellation({ posts, stats }: HeroPanelsProps) {
 
 /* ── 11 · Oscillograph ──────────────────────────────────────────────────── */
 function Waveform({ posts, stats }: HeroPanelsProps) {
+  const b = useBi();
   const points = useMemo(() => {
     const bars = wave(stats, 48);
     return bars
@@ -821,15 +814,15 @@ function Waveform({ posts, stats }: HeroPanelsProps) {
       </div>
       <div className="hvw-readout">
         <div>
-          <span>সংগৃহীত</span>
+          <span>{b("সংগৃহীত", "Collected")}</span>
           <strong>{bnNum(stats.collected)}</strong>
         </div>
         <div>
-          <span>প্রকাশিত</span>
+          <span>{b("প্রকাশিত", "Published")}</span>
           <strong>{bnNum(stats.published)}</strong>
         </div>
         <div>
-          <span>ডুপ্লিকেট</span>
+          <span>{b("ডুপ্লিকেট", "Duplicate")}</span>
           <strong>{bnNum(stats.dups)}</strong>
         </div>
       </div>
@@ -847,6 +840,7 @@ function Waveform({ posts, stats }: HeroPanelsProps) {
 
 /* ── 12 · Hour dial ─────────────────────────────────────────────────────── */
 function Timeline({ posts, stats }: HeroPanelsProps) {
+  const b = useBi();
   const hour = stats.lastRunIso ? new Date(stats.lastRunIso).getUTCHours() : 0;
   const angle = (hour / 24) * 360 - 90;
   const ticks = Array.from({ length: 24 }, (_, i) => i);
@@ -888,7 +882,7 @@ function Timeline({ posts, stats }: HeroPanelsProps) {
         </svg>
       </div>
       <div className="hvt2-card">
-        <span className="hv-mono-label">সর্বশেষ প্রকাশ</span>
+        <span className="hv-mono-label">{b("সর্বশেষ প্রকাশ", "Latest publication")}</span>
         {posts[0] ? (
           <Link className="hvt2-story" href={`/post/${posts[0].slug}`}>
             {posts[0].image ? <img src={posts[0].image} alt="" /> : null}
@@ -899,9 +893,7 @@ function Timeline({ posts, stats }: HeroPanelsProps) {
             </span>
           </Link>
         ) : (
-          <p style={{ fontSize: 12, color: "var(--o-sec)" }}>
-            এখনো কিছু প্রকাশ হয়নি।
-          </p>
+          <p style={{ fontSize: 12, color: "var(--o-sec)" }}>{b("এখনো কিছু প্রকাশ হয়নি।", "Nothing has been published yet.")}</p>
         )}
       </div>
     </div>

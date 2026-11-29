@@ -21,6 +21,7 @@ import { useMvData } from "@/components/mv/ui/mv-data";
 import { bn } from "@/lib/mv/format";
 
 import ObsidianGraph from "@/components/mv/charts/ObsidianGraph";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 export default function Insights({
   variant,
@@ -54,6 +55,7 @@ function avgDaily(series: { collected: number }[]) {
 
 /* ── variant 1 · mixed dashboard ───────────────────────────── */
 function DashboardVariant({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { syncSeries: SYNC_SERIES, categoryMix: CATEGORY_MIX, factRadar: FACT_RADAR, pipelineGauges: PIPELINE_GAUGES } = useMvData();
   const [range, setRange] = useState(30);
   const data = SYNC_SERIES.slice(-range);
@@ -62,7 +64,7 @@ function DashboardVariant({ density }: { density: "compact" | "comfortable" | "s
     <SectionShell id="live-insights" density={density}>
       <SectionHead
         kicker="▚ LIVE INSIGHTS · TURSO DATABASE"
-        title={<>ডাটাবেসে যা জমেছে, <span className="text-gradient">গ্রাফে তার হিসাব</span></>}
+        title={<>{b("ডাটাবেসে যা জমেছে,", "What the database holds,")}<span className="text-gradient">{b("গ্রাফে তার হিসাব", "the graphs account for")}</span></>}
         desc="গ্রাফে মাউস রাখুন বা Tab চাপুন — প্রতিটি সময়ের সংখ্যা দেখা যাবে। প্রতি ১০ সেকেন্ডে নতুন তথ্য।"
         right={
           <div className="flex items-center gap-1.5 rounded-full border border-white/10 p-1">
@@ -86,7 +88,7 @@ function DashboardVariant({ density }: { density: "compact" | "comfortable" | "s
       <div className="grid gap-4 lg:grid-cols-3">
         <Reveal className="lg:col-span-2">
           <ChartCard
-            title="সংগ্রহ বনাম প্রকাশ"
+            title={b("সংগ্রহ বনাম প্রকাশ", "Collected vs published")}
             sub={`শেষ ${bn(range)} দিনের রেকর্ড ট্রেন্ড`}
             height={300}
             right={
@@ -100,19 +102,19 @@ function DashboardVariant({ density }: { density: "compact" | "comfortable" | "s
         </Reveal>
 
         <Reveal delay={0.08}>
-          <ChartCard title="ক্যাটাগরি মিক্স" sub="বিষয়ভিত্তিক রেকর্ড বণ্টন" height={300}>
+          <ChartCard title={b("ক্যাটাগরি মিক্স", "Category mix")} sub="বিষয়ভিত্তিক রেকর্ড বণ্টন" height={300}>
             <DonutChart data={CATEGORY_MIX} height={300} />
           </ChartCard>
         </Reveal>
 
         <Reveal delay={0.14} className="lg:col-span-2">
-          <ChartCard title="কোয়ালিটি গেট তুলনা" sub="কাঁচা ফিড বনাম পুনর্লিখিত প্রতিবেদনের স্কোর" height={280}>
+          <ChartCard title={b("কোয়ালিটি গেট তুলনা", "Quality gate comparison")} sub="কাঁচা ফিড বনাম পুনর্লিখিত প্রতিবেদনের স্কোর" height={280}>
             <FactRadarChart data={FACT_RADAR} height={280} />
           </ChartCard>
         </Reveal>
 
         <Reveal delay={0.2}>
-          <ChartCard title="টপ ক্যাটাগরি" sub="প্রতিবেদন সংখ্যা অনুযায়ী" height={280}>
+          <ChartCard title={b("টপ ক্যাটাগরি", "Top categories")} sub="প্রতিবেদন সংখ্যা অনুযায়ী" height={280}>
             <CategoryBarChart data={CATEGORY_MIX} height={280} horizontal />
           </ChartCard>
         </Reveal>
@@ -146,6 +148,7 @@ function DashboardVariant({ density }: { density: "compact" | "comfortable" | "s
 
 /* ── variant 2 · stacked area only ───────────────────────────── */
 function AreaVariant({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { syncSeries: SYNC_SERIES } = useMvData();
   const [range, setRange] = useState(30);
   const [mode, setMode] = useState<"stacked" | "smooth" | "stepped">("smooth");
@@ -154,7 +157,7 @@ function AreaVariant({ density }: { density: "compact" | "comfortable" | "spacio
     <SectionShell id="live-insights" density={density}>
       <SectionHead
         kicker="▚ ONE CHART · ALL SIGNAL"
-        title={<>সংগৃহীত বনাম প্রকাশিত — <span className="text-gradient">এক নজরে</span></>}
+        title={<>{b("সংগৃহীত বনাম প্রকাশিত —", "Collected vs published —")}<span className="text-gradient">{b("এক নজরে", "at a glance")}</span></>}
         desc="একটাই বড় গ্র্যাডিয়েন্ট এরিয়া চার্ট। সময়ের পরিসর আর রেখার ধরন নিজেই বদলে দেখুন।"
         right={
           <div className="flex flex-wrap items-center gap-2">
@@ -225,18 +228,19 @@ function AreaVariant({ density }: { density: "compact" | "comfortable" | "spacio
 
 /* ── variant 3 · radial gauges ───────────────────────────── */
 function GaugesVariant({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { pipelineGauges: PIPELINE_GAUGES, services: SERVICES, retention: RETENTION } = useMvData();
   return (
     <SectionShell id="live-insights" density={density}>
       <SectionHead
         kicker="▚ PIPELINE HEALTH GAUGES"
-        title={<>পাইপলাইনের <span className="text-gradient">স্বাস্থ্য পরিমাপ</span></>}
+        title={<>{b("পাইপলাইনের", "the pipeline's")}<span className="text-gradient">{b("স্বাস্থ্য পরিমাপ", "health measures")}</span></>}
         desc="চারটি গজ আর প্রতিটি সার্ভিসের লেটেন্সি — সব এক প্যানেলে।"
-        right={<Btn href="/admin" variant="outline">কনফিগারেশন</Btn>}
+        right={<Btn href="/admin" variant="outline">{b("কনফিগারেশন", "CONFIGURATION")}</Btn>}
       />
       <div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
         <Reveal>
-          <ChartCard title="মূল সূচক" sub="শেষ ৩০ দিনের গড়" height={320}>
+          <ChartCard title={b("মূল সূচক", "Key indicators")} sub="শেষ ৩০ দিনের গড়" height={320}>
             <RadialGauges data={PIPELINE_GAUGES} height={320} />
           </ChartCard>
         </Reveal>
@@ -264,7 +268,7 @@ function GaugesVariant({ density }: { density: "compact" | "comfortable" | "spac
           </div>
         </Reveal>
         <Reveal delay={0.16} className="lg:col-span-2">
-          <ChartCard title="পাঠক ধরে রাখার হার" sub="পেজ খোলার পর কতক্ষণ থাকে" height={230}>
+          <ChartCard title={b("পাঠক ধরে রাখার হার", "Reader retention")} sub="পেজ খোলার পর কতক্ষণ থাকে" height={230}>
             <RetentionBar data={RETENTION} height={230} />
           </ChartCard>
         </Reveal>
@@ -275,12 +279,13 @@ function GaugesVariant({ density }: { density: "compact" | "comfortable" | "spac
 
 /* ── variant 4 · treemap + funnel ───────────────────────────── */
 function TreemapVariant({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { treemapTopics: TREEMAP_TOPICS, funnelStages: FUNNEL_STAGES } = useMvData();
   return (
     <SectionShell id="live-insights" density={density}>
       <SectionHead
         kicker="▚ TOPIC MAP × CONVERSION"
-        title={<>কোন বিষয়ে কত খবর, <span className="text-gradient">আর কতটুকু প্রকাশিত</span></>}
+        title={<>{b("কোন বিষয়ে কত খবর,", "how much news per topic,")}<span className="text-gradient">{b("আর কতটুকু প্রকাশিত", "and how much was published")}</span></>}
         desc="ট্রিম্যাপের প্রতিটি ঘর একটি উপ-বিষয়; রঙের গাঢ়তা বলে দেয় কোনটি কোন ক্যাটাগরির।"
         right={
           <span className="mono-label flex items-center gap-2 text-mist-400">
@@ -290,18 +295,15 @@ function TreemapVariant({ density }: { density: "compact" | "comfortable" | "spa
       />
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <Reveal>
-          <ChartCard title="বিষয়ভিত্তিক ট্রিম্যাপ" sub="যাচাইকৃত বনাম অপেক্ষমাণ" height={340}>
+          <ChartCard title={b("বিষয়ভিত্তিক ট্রিম্যাপ", "Topic treemap")} sub="যাচাইকৃত বনাম অপেক্ষমাণ" height={340}>
             <TopicTreemap data={TREEMAP_TOPICS} height={340} />
           </ChartCard>
         </Reveal>
         <Reveal delay={0.1}>
           <div className="surface h-full rounded-2xl p-5 md:p-6">
-            <p className="mono-label mb-4 text-mist-400">কনভার্সন ফানেল</p>
+            <p className="mono-label mb-4 text-mist-400">{b("কনভার্সন ফানেল", "Conversion funnel")}</p>
             <Funnel stages={FUNNEL_STAGES} />
-            <p className="mt-5 border-t border-white/8 pt-4 text-[12.5px] leading-relaxed text-mist-400">
-              ফানেলের প্রতিটি ধাপ আলাদা লগ রাখে। কোনো ধাপ ব্যর্থ হলে রেকর্ড পরের ধাপে যায় না — সেটি রিট্রাই কিউ-তে
-              ফিরে যায়।
-            </p>
+            <p className="mt-5 border-t border-white/8 pt-4 text-[12.5px] leading-relaxed text-mist-400">{b("ফানেলের প্রতিটি ধাপ আলাদা লগ রাখে। কোনো ধাপ ব্যর্থ হলে রেকর্ড পরের ধাপে যায় না — সেটি রিট্রাই কিউ-তে ফিরে যায়।", "Each funnel step keeps its own log. If a step fails, the record does not move on — it returns to the retry queue.")}</p>
           </div>
         </Reveal>
       </div>
@@ -311,11 +313,12 @@ function TreemapVariant({ density }: { density: "compact" | "comfortable" | "spa
 
 /* ── variant 5 · Obsidian interactive knowledge graph matrix ────────── */
 function ObsidianGraphVariant({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell id="live-insights" density={density}>
       <SectionHead
         kicker="▚ OBSIDIAN NEURAL MATRIX"
-        title={<>ইন্টারেক্টিভ <span className="text-gradient">নলেজ গ্রাফ</span></>}
+        title={<>{b("ইন্টারেক্টিভ", "INTERACTIVE")}<span className="text-gradient">{b("নলেজ গ্রাফ", "knowledge graph")}</span></>}
         desc="অবসিডিয়ান-ধাঁচের ইন্টারঅ্যাক্টিভ নোড নেটওয়ার্ক। নোড টেনে দেখুন, ক্লিক করে সংযুক্ত খবর, বিভাগ ও AI কোয়ালিটি স্কোর পরীক্ষা করুন।"
       />
       <Reveal>

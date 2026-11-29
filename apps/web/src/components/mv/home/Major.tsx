@@ -21,6 +21,7 @@ import { useMvData } from "@/components/mv/ui/mv-data";
 import { PLACEHOLDER_IMAGE } from "@/lib/mv/images";
 import { bn } from "@/lib/mv/format";
 import { subscribe } from "@/lib/mv/subscribe";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /* ══════════════════ CATEGORIES ══════════════════ */
 export function Categories({
@@ -38,17 +39,18 @@ export function Categories({
 }
 
 function DonutPanel({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { categoryMix: CATEGORY_MIX } = useMvData();
   return (
     <SectionShell id="categories" density={density}>
       <SectionHead
         kicker="▚ CATEGORY BREAKDOWN"
-        title={<>কোন বিষয়ে <span className="text-gradient">কত প্রতিবেদন</span></>}
+        title={<>{b("কোন বিষয়ে", "BY TOPIC")}<span className="text-gradient">{b("কত প্রতিবেদন", "how many stories")}</span></>}
         desc="ডোনাটে মাউস রাখলে কেন্দ্রে সেই ক্যাটাগরির সংখ্যা আর মোট ফিডে তার ভাগ দেখা যাবে।"
       />
       <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
         <Reveal>
-          <ChartCard title="বিষয় বণ্টন" sub="শেষ ৩০ দিন" height={300}>
+          <ChartCard title={b("বিষয় বণ্টন", "Topic distribution")} sub="শেষ ৩০ দিন" height={300}>
             <DonutChart data={CATEGORY_MIX} height={300} />
           </ChartCard>
         </Reveal>
@@ -83,6 +85,7 @@ function DonutPanel({ density }: { density: "compact" | "comfortable" | "spaciou
 }
 
 function ChipCloud({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { categoryMix: CATEGORY_MIX } = useMvData();
   const chips = CATEGORY_MIX.flatMap((c) => [
     { ...c, kind: "verify", label: `${c.name} · যাচাইকৃত`, size: c.value },
@@ -93,7 +96,7 @@ function ChipCloud({ density }: { density: "compact" | "comfortable" | "spacious
     <SectionShell id="categories" density={density}>
       <SectionHead
         kicker="▚ TAG CLOUD"
-        title={<>বিষয়ের <span className="text-gradient">চিপ ক্লাউড</span></>}
+        title={<>{b("বিষয়ের", "topic")}<span className="text-gradient">{b("চিপ ক্লাউড", "chip cloud")}</span></>}
         desc="চিপের আকার বলে দেয় সেই বিষয়ে কত রেকর্ড জমেছে।"
       />
       <Reveal>
@@ -131,13 +134,14 @@ function ChipCloud({ density }: { density: "compact" | "comfortable" | "spacious
 }
 
 function RankBars({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { categoryMix: CATEGORY_MIX } = useMvData();
   const max = Math.max(...CATEGORY_MIX.map((c) => c.value));
   return (
     <SectionShell id="categories" density={density}>
       <SectionHead
         kicker="▚ RANKING TABLE"
-        title={<>ক্যাটাগরি <span className="text-gradient">র‍্যাংকিং</span></>}
+        title={<>{b("ক্যাটাগরি", "CATEGORY")}<span className="text-gradient">{b("র‍্যাংকিং", "RANKING")}</span></>}
         desc="সর্বাধিক সংগৃহীত বিষয় থেকে কম সংগৃহীত বিষয় পর্যন্ত সাজানো।"
         right={<Badge tone="cool">LAST 30 DAYS</Badge>}
       />
@@ -170,7 +174,7 @@ function RankBars({ density }: { density: "compact" | "comfortable" | "spacious"
         </div>
       </Reveal>
       <Reveal delay={0.12} className="mt-4">
-        <ChartCard title="গ্রাফে একই র‍্যাংকিং" sub="অনুভূমিক বার" height={260}>
+        <ChartCard title={b("গ্রাফে একই র‍্যাংকিং", "Same ranking in the graph")} sub="অনুভূমিক বার" height={260}>
           <CategoryBarChart data={CATEGORY_MIX} height={260} horizontal />
         </ChartCard>
       </Reveal>
@@ -179,16 +183,17 @@ function RankBars({ density }: { density: "compact" | "comfortable" | "spacious"
 }
 
 function CategoryTiles({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { categoryMix: CATEGORY_MIX } = useMvData();
   return (
     <SectionShell id="categories" density={density}>
-      <SectionHead kicker="▚ BENTO CATEGORIES" title={<>বিষয়ভিত্তিক <span className="text-gradient">টাইলস</span></>} desc="প্রতিটি বিভাগের মোট রেকর্ড ও সক্রিয় অগ্রাধিকার।" />
+      <SectionHead kicker="▚ BENTO CATEGORIES" title={<>{b("বিষয়ভিত্তিক", "BY TOPIC")}<span className="text-gradient">{b("টাইলস", "TILES")}</span></>} desc="প্রতিটি বিভাগের মোট রেকর্ড ও সক্রিয় অগ্রাধিকার।" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORY_MIX.map((c) => (
           <div key={c.slug} className="surface card-lift rounded-2xl p-6 relative overflow-hidden">
             <span className="mono-label" style={{ color: c.color }}>{c.tone}</span>
             <h3 className="font-display-bn mt-3 text-2xl text-mist-100">{c.name}</h3>
-            <p className="font-latin mt-4 text-3xl font-bold" style={{ color: c.color }}><CountUp value={c.value} /> <span className="text-sm font-normal text-mist-400">রেকর্ড</span></p>
+            <p className="font-latin mt-4 text-3xl font-bold" style={{ color: c.color }}><CountUp value={c.value} /> <span className="text-sm font-normal text-mist-400">{b("রেকর্ড", "RECORDS")}</span></p>
           </div>
         ))}
       </div>
@@ -197,10 +202,11 @@ function CategoryTiles({ density }: { density: "compact" | "comfortable" | "spac
 }
 
 function CategoryMap({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { categoryMix: CATEGORY_MIX } = useMvData();
   return (
     <SectionShell id="categories" density={density}>
-      <SectionHead kicker="▚ TOPIC MATRIX" title={<>ক্যাটাগরি <span className="text-gradient">পরিসংখ্যান সারণি</span></>} />
+      <SectionHead kicker="▚ TOPIC MATRIX" title={<>{b("ক্যাটাগরি", "CATEGORY")}<span className="text-gradient">{b("পরিসংখ্যান সারণি", "stats table")}</span></>} />
       <div className="surface rounded-2xl p-6">
         <div className="space-y-3">
           {CATEGORY_MIX.map((c) => (
@@ -238,12 +244,13 @@ const STATUS_ICON = {
 } as const;
 
 function MonitorGrid({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { services: SERVICES, readHeatmap: READ_HEATMAP } = useMvData();
   return (
     <SectionShell id="system-health" density={density}>
       <SectionHead
         kicker="▚ SYSTEM MONITOR"
-        title={<>সিস্টেম <span className="text-gradient">স্বাস্থ্য</span></>}
+        title={<>{b("সিস্টেম", "SYSTEM")}<span className="text-gradient">{b("স্বাস্থ্য", "HEALTH")}</span></>}
         desc="প্রতিটি সার্ভিসের লেটেন্সি, আপটাইম আর পাঠকের পড়ার সময়ের হিটম্যাপ।"
         right={
           <Badge tone="ok">
@@ -309,14 +316,14 @@ function MonitorGrid({ density }: { density: "compact" | "comfortable" | "spacio
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="mono-label text-mist-400">READING HEATMAP</p>
-              <p className="mt-1 text-[14px] text-mist-200">সপ্তাহের কোন দিন, কোন ঘণ্টায় পাঠক বেশি পড়েন</p>
+              <p className="mt-1 text-[14px] text-mist-200">{b("সপ্তাহের কোন দিন, কোন ঘণ্টায় পাঠক বেশি পড়েন", "which day and hour readers read most")}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="mono-label text-mist-400">কম</span>
+              <span className="mono-label text-mist-400">{b("কম", "LESS")}</span>
               {[0.15, 0.35, 0.55, 0.75, 1].map((o) => (
                 <span key={o} className="h-3.5 w-6 rounded-[3px]" style={{ background: "var(--accent)", opacity: o }} />
               ))}
-              <span className="mono-label text-mist-400">বেশি</span>
+              <span className="mono-label text-mist-400">{b("বেশি", "MORE")}</span>
             </div>
           </div>
           <Heatmap rows={READ_HEATMAP} />
@@ -327,12 +334,13 @@ function MonitorGrid({ density }: { density: "compact" | "comfortable" | "spacio
 }
 
 function RunLogTable({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { runLog: RUN_LOG } = useMvData();
   return (
     <SectionShell id="system-health" density={density}>
       <SectionHead
         kicker="▚ RUN LOG · LAST 8 ENTRIES"
-        title={<>পাইপলাইন <span className="text-gradient">রান লগ</span></>}
+        title={<>{b("পাইপলাইন", "PIPELINE")}<span className="text-gradient">{b("রান লগ", "run log")}</span></>}
         desc="প্রতিটি ধাপের সময়, প্রসেস করা আইটেম ও ফলাফল — কাঁচা লগ ফরম্যাটে।"
       />
       <Reveal>
@@ -361,11 +369,9 @@ function RunLogTable({ density }: { density: "compact" | "comfortable" | "spacio
           ))}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-ink-950/60 px-5 py-4">
             <span className="mono-label flex items-center gap-2 text-mist-400">
-              <LiveDot /> STREAMING · প্রতি ১০ সেকেন্ডে
-            </span>
+              <LiveDot />{b("STREAMING · প্রতি ১০ সেকেন্ডে", "STREAMING · every 10 seconds")}</span>
             <Btn href="/admin" variant="outline" icon={false}>
-              <ShieldCheck className="h-4 w-4" /> পাইপলাইন কনফিগ
-            </Btn>
+              <ShieldCheck className="h-4 w-4" />{b("পাইপলাইন কনফিগ", "pipeline config")}</Btn>
           </div>
         </div>
       </Reveal>
@@ -374,10 +380,11 @@ function RunLogTable({ density }: { density: "compact" | "comfortable" | "spacio
 }
 
 function ServiceCards({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { services: SERVICES } = useMvData();
   return (
     <SectionShell id="system-health" density={density}>
-      <SectionHead kicker="SERVICES TELEMETRY" title={<>সার্ভিস <span className="text-gradient">কার্ড সারি</span></>} />
+      <SectionHead kicker="SERVICES TELEMETRY" title={<>{b("সার্ভিস", "SERVICE")}<span className="text-gradient">{b("কার্ড সারি", "CARD ROW")}</span></>} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {SERVICES.map((s) => (
           <div key={s.name} className="surface rounded-2xl p-5">
@@ -394,10 +401,11 @@ function ServiceCards({ density }: { density: "compact" | "comfortable" | "spaci
 }
 
 function HeatmapOnly({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { readHeatmap: READ_HEATMAP } = useMvData();
   return (
     <SectionShell id="system-health" density={density}>
-      <SectionHead kicker="READERSHIP ACTIVITY" title={<>সাপ্তাহিক <span className="text-gradient">সচলতা মানচিত্র</span></>} />
+      <SectionHead kicker="READERSHIP ACTIVITY" title={<>{b("সাপ্তাহিক", "WEEKLY")}<span className="text-gradient">{b("সচলতা মানচিত্র", "uptime map")}</span></>} />
       <div className="surface rounded-3xl p-6 md:p-8">
         <Heatmap rows={READ_HEATMAP} />
       </div>
@@ -406,10 +414,11 @@ function HeatmapOnly({ density }: { density: "compact" | "comfortable" | "spacio
 }
 
 function UptimeGauges({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { services: SERVICES } = useMvData();
   return (
     <SectionShell id="system-health" density={density}>
-      <SectionHead kicker="SYSTEM RELIABILITY" title={<>আপটাইম <span className="text-gradient">সূচক ও স্বাস্থ্য</span></>} />
+      <SectionHead kicker="SYSTEM RELIABILITY" title={<>{b("আপটাইম", "UPTIME")}<span className="text-gradient">{b("সূচক ও স্বাস্থ্য", "INDICATORS & HEALTH")}</span></>} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {SERVICES.slice(0, 4).map((s) => (
           <div key={s.name} className="surface-hi card-lift rounded-2xl p-6 text-center">
@@ -439,6 +448,7 @@ export function Newsletter({
 }
 
 function SubscribeForm({ dark = false, source = "home" }: { dark?: boolean; source?: string }) {
+  const b = useBi();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
@@ -473,8 +483,8 @@ function SubscribeForm({ dark = false, source = "home" }: { dark?: boolean; sour
               setEmail(e.target.value);
               if (state !== "idle") setState("idle");
             }}
-            placeholder="আপনার ইমেইল"
-            aria-label="ইমেইল ঠিকানা"
+            placeholder={b("আপনার ইমেইল", "Your email")}
+            aria-label={b("ইমেইল ঠিকানা", "Email address")}
             className="w-full bg-transparent text-[14px] text-mist-100 outline-none placeholder:text-mist-400/70"
           />
         </div>
@@ -496,6 +506,7 @@ function SubscribeForm({ dark = false, source = "home" }: { dark?: boolean; sour
 }
 
 function CtaBand({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell id="newsletter" density={density}>
       <Reveal>
@@ -506,18 +517,12 @@ function CtaBand({ density }: { density: "compact" | "comfortable" | "spacious" 
           <div className="relative flex flex-col items-start gap-8 p-8 md:flex-row md:items-center md:justify-between md:p-14">
             <div className="max-w-xl">
               <span className="mono-label text-ink-950/70">DAILY DIGEST · 07:00 BST</span>
-              <h2 className="font-display-bn mt-3 text-[clamp(1.9rem,4vw,3rem)] leading-tight text-ink-950">
-                প্রতিদিন সকালে যাচাই করা খবর, সরাসরি ইনবক্সে।
-              </h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-950/75">
-                বিজ্ঞাপন নেই, ট্র্যাকিং নেই — শুধু হৈচৈ ডেস্কের সম্পাদিত সংক্ষিপ্তসার আর দিনের সেরা গ্রাফ।
-              </p>
+              <h2 className="font-display-bn mt-3 text-[clamp(1.9rem,4vw,3rem)] leading-tight text-ink-950">{b("প্রতিদিন সকালে যাচাই করা খবর, সরাসরি ইনবক্সে।", "Verified news every morning, straight to your inbox.")}</h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-950/75">{b("বিজ্ঞাপন নেই, ট্র্যাকিং নেই — শুধু হৈচৈ ডেস্কের সম্পাদিত সংক্ষিপ্তসার আর দিনের সেরা গ্রাফ।", "No ads, no tracking — just the Hoichoi desk's edited briefing and the day's best graphs.")}</p>
             </div>
             <div className="w-full max-w-md">
               <SubscribeForm dark />
-              <p className="mono-label mt-4 text-ink-950/60">
-                ইতিমধ্যে <span className="font-bold">{bn(4280)}</span> জন সাবস্ক্রাইবার
-              </p>
+              <p className="mono-label mt-4 text-ink-950/60">{b("ইতিমধ্যে", "Already")}<span className="font-bold">{bn(4280)}</span>{b("জন সাবস্ক্রাইবার", "subscribers")}</p>
             </div>
           </div>
         </div>
@@ -527,6 +532,7 @@ function CtaBand({ density }: { density: "compact" | "comfortable" | "spacious" 
 }
 
 function TerminalForm({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const [line, setLine] = useState("$ hoichoi subscribe --digest=daily");
   return (
     <SectionShell id="newsletter" density={density}>
@@ -545,13 +551,8 @@ function TerminalForm({ density }: { density: "compact" | "comfortable" | "spaci
                 <span className="text-mint-400">➜</span> <span style={{ color: "var(--accent)" }}>~</span> {line}
                 <span className="caret ml-1">▊</span>
               </p>
-              <h2 className="font-display-bn mt-4 text-3xl leading-tight text-mist-100">
-                কমান্ড লাইন থেকেই সাবস্ক্রাইব।
-              </h2>
-              <p className="mt-2 text-[14px] text-mist-400">
-                ইমেইল লিখে Enter চাপুন — <span className="font-mono text-mist-200">--digest=daily</span> ফ্ল্যাগসহ প্রতিদিন
-                সকাল ৭টায় ডাইজেস্ট যাবে।
-              </p>
+              <h2 className="font-display-bn mt-4 text-3xl leading-tight text-mist-100">{b("কমান্ড লাইন থেকেই সাবস্ক্রাইব।", "Subscribe from the command line.")}</h2>
+              <p className="mt-2 text-[14px] text-mist-400">{b("ইমেইল লিখে Enter চাপুন —", "Type your email and press Enter —")}<span className="font-mono text-mist-200">--digest=daily</span>{b("ফ্ল্যাগসহ প্রতিদিন সকাল ৭টায় ডাইজেস্ট যাবে।", "A digest with flags goes out every morning at 7.")}</p>
             </div>
             <form
               onSubmit={async (e) => {
@@ -584,6 +585,7 @@ function TerminalForm({ density }: { density: "compact" | "comfortable" | "spaci
 }
 
 function SplitGlow({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { categoryMix: CATEGORY_MIX } = useMvData();
   const [open, setOpen] = useState(false);
   return (
@@ -596,12 +598,8 @@ function SplitGlow({ density }: { density: "compact" | "comfortable" | "spacious
               <span className="mono-label" style={{ color: "var(--accent)" }}>
                 HOICHOI DESK · NEWSLETTER
               </span>
-              <h2 className="font-display-bn mt-4 text-[clamp(1.9rem,3.6vw,2.9rem)] leading-tight text-mist-100">
-                শহরের হৈচৈ প্রতিদিন সকালে আপনার ইনবক্সে।
-              </h2>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-mist-400">
-                দিনের সবচেয়ে যাচাইকৃত পাঁচটি প্রতিবেদন, এক নজরের গ্রাফ আর পাইপলাইন রিপোর্ট — এক ইমেইলে।
-              </p>
+              <h2 className="font-display-bn mt-4 text-[clamp(1.9rem,3.6vw,2.9rem)] leading-tight text-mist-100">{b("শহরের হৈচৈ প্রতিদিন সকালে আপনার ইনবক্সে।", "The city's buzz in your inbox every morning.")}</h2>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-mist-400">{b("দিনের সবচেয়ে যাচাইকৃত পাঁচটি প্রতিবেদন, এক নজরের গ্রাফ আর পাইপলাইন রিপোর্ট — এক ইমেইলে।", "The five most verified stories of the day, a glance graph and the pipeline report — in one email.")}</p>
               <ul className="mt-7 space-y-2.5">
                 {["সম্পাদকীয় ডেস্কের বাছাই করা খবর", "দিনের সেরা ডেটা ভিজ্যুয়ালাইজেশন", "যেকোনো সময় এক ক্লিকে বন্ধ"].map((x) => (
                   <li key={x} className="flex items-center gap-2.5 text-[14px] text-mist-300">
@@ -617,9 +615,9 @@ function SplitGlow({ density }: { density: "compact" | "comfortable" | "spacious
           <div className="relative flex flex-col justify-center bg-ink-950 p-8 md:p-12">
             <SubscribeForm />
             <div className="mt-8 rounded-xl border border-white/8 bg-white/[0.02] p-4">
-              <p className="mono-label mb-3 text-mist-400">PREVIEW · আজকের ডাইজেস্ট</p>
+              <p className="mono-label mb-3 text-mist-400">{b("PREVIEW · আজকের ডাইজেস্ট", "PREVIEW · today's digest")}</p>
               <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between text-left">
-                <span className="text-[14px] font-medium text-mist-100">৫টি শিরোনাম, ৩টি গ্রাফ</span>
+                <span className="text-[14px] font-medium text-mist-100">{b("৫টি শিরোনাম, ৩টি গ্রাফ", "5 headlines, 3 graphs")}</span>
                 <ChevronDown className={clsx("h-4 w-4 text-mist-400 transition-transform duration-400", open && "rotate-180")} />
               </button>
               <div className={clsx("grid transition-all duration-500", open ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
@@ -635,7 +633,7 @@ function SplitGlow({ density }: { density: "compact" | "comfortable" | "spacious
                   </div>
                   <div className="mt-4 flex items-center gap-2 border-t border-white/8 pt-3">
                     <ArrowRight className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
-                    <span className="mono-label text-mist-400">সম্পূর্ণ ডাইজেস্ট · সকাল ৭:০০</span>
+                    <span className="mono-label text-mist-400">{b("সম্পূর্ণ ডাইজেস্ট · সকাল ৭:০০", "FULL DIGEST · 07:00")}</span>
                   </div>
                 </div>
               </div>
@@ -648,15 +646,14 @@ function SplitGlow({ density }: { density: "compact" | "comfortable" | "spacious
 }
 
 function EditorialLetter({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell id="newsletter" density={density}>
       <Reveal>
         <div className="surface mx-auto max-w-3xl rounded-3xl p-8 md:p-12 text-center">
-          <p className="mono-label" style={{ color: "var(--accent)" }}>সম্পাদকীয় বার্তা</p>
-          <h2 className="font-display-bn mt-3 text-3xl md:text-4xl text-mist-100">প্রতিদিনের সেরা যাচাই, সরাসরি আপনার ঠিকানায়</h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-mist-300">
-            আমরা বিজ্ঞাপনের পেছনে ছুটি না—ছুটি সত্য তথ্যের পেছনে। সকাল ৭টায় একটি মাত্র চিঠিতে পান দিনের সারসংক্ষেপ।
-          </p>
+          <p className="mono-label" style={{ color: "var(--accent)" }}>{b("সম্পাদকীয় বার্তা", "Editor's note")}</p>
+          <h2 className="font-display-bn mt-3 text-3xl md:text-4xl text-mist-100">{b("প্রতিদিনের সেরা যাচাই, সরাসরি আপনার ঠিকানায়", "The day's best verification, straight to your address")}</h2>
+          <p className="mt-4 text-[15px] leading-relaxed text-mist-300">{b("আমরা বিজ্ঞাপনের পেছনে ছুটি না—ছুটি সত্য তথ্যের পেছনে। সকাল ৭টায় একটি মাত্র চিঠিতে পান দিনের সারসংক্ষেপ।", "We don't chase advertising — we chase facts. One letter at 7 a.m. with the day in brief.")}</p>
           <div className="mt-8 flex justify-center">
             <SubscribeForm />
           </div>
@@ -667,13 +664,14 @@ function EditorialLetter({ density }: { density: "compact" | "comfortable" | "sp
 }
 
 function MinimalNewsletter({ density }: { density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell id="newsletter" density={density} className="!py-8">
       <Reveal>
         <div className="surface mx-auto flex max-w-4xl flex-col items-center justify-between gap-6 rounded-2xl p-6 sm:flex-row md:p-8">
           <div>
-            <p className="font-display-bn text-xl text-mist-100">হৈচৈ নিউজলেটার</p>
-            <p className="text-[13px] text-mist-400 mt-1">সকাল ৭টায় সংক্ষিপ্ত বাংলা ডাইজেস্ট</p>
+            <p className="font-display-bn text-xl text-mist-100">{b("হৈচৈ নিউজলেটার", "Hoichoi newsletter")}</p>
+            <p className="text-[13px] text-mist-400 mt-1">{b("সকাল ৭টায় সংক্ষিপ্ত বাংলা ডাইজেস্ট", "A short Bangla digest at 7 a.m.")}</p>
           </div>
           <SubscribeForm />
         </div>

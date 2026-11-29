@@ -73,16 +73,28 @@ export function bnDateTime(d: Date | string): string {
   return `${bnDate(d)} · ${bnDayName(d)} · ${bnTime(d)}`;
 }
 
-/** "N মিনিট আগে". Minute granularity so server and client render the same text. */
-export function timeAgo(d: Date | string): string {
+/**
+ * "N মিনিট আগে" / "N min ago". Minute granularity so server and client render
+ * the same text.
+ *
+ * `locale` is optional so an existing caller keeps the Bangla form; an English
+ * reader gets Latin digits and an English unit. Pass it whenever the component
+ * already knows the reader's language — a Bangla unit inside English copy is
+ * exactly the kind of half-translated page this file is meant to prevent.
+ */
+export function timeAgo(d: Date | string, locale: "bn" | "en" = "bn"): string {
   const date = typeof d === "string" ? new Date(d) : d;
+  const en = locale === "en";
+  const n = (v: number) => (en ? String(v) : bn(v));
   const mins = Math.max(1, Math.floor((Date.now() - date.getTime()) / 60000));
-  if (mins < 60) return `${bn(mins)} মিনিট আগে`;
+  if (mins < 60) return en ? `${n(mins)} min ago` : `${n(mins)} মিনিট আগে`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${bn(hrs)} ঘণ্টা আগে`;
+  if (hrs < 24) return en ? `${n(hrs)} hr ago` : `${n(hrs)} ঘণ্টা আগে`;
   const days = Math.floor(hrs / 24);
-  if (days < 30) return `${bn(days)} দিন আগে`;
-  return bnDate(date);
+  if (days < 30) return en ? `${n(days)} days ago` : `${n(days)} দিন আগে`;
+  return en
+    ? date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    : bnDate(date);
 }
 
 /** Deterministic pseudo-random so SSR markup matches client hydration. */

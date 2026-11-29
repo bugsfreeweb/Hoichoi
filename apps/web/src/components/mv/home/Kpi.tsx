@@ -19,6 +19,7 @@ import { RadialGauges } from "@/components/mv/charts";
 import { useMvData } from "@/components/mv/ui/mv-data";
 import type { SyncPoint } from "@/lib/mv/data";
 import { bn } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 export interface Totals {
   collected: number;
@@ -166,6 +167,7 @@ function GlassMetrics({
   totals: Totals;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const gauges = [
     {
       label: "সংগৃহীত",
@@ -207,13 +209,8 @@ function GlassMetrics({
             >
               <LiveDot tone="hot" /> LIVE METRICS
             </span>
-            <h3 className="font-display-bn mt-3 text-3xl leading-tight text-mist-100">
-              ডাটাবেসে এখন যা জমেছে
-            </h3>
-            <p className="mt-3 text-[14px] leading-relaxed text-mist-400">
-              প্রতি ১০ সেকেন্ডে নতুন তথ্য। গ্রাফে ডাটাবেসের রেকর্ড গণনা করা হয়; নমুনা
-              রেকর্ড থাকলে সেটিও অন্তর্ভুক্ত।
-            </p>
+            <h3 className="font-display-bn mt-3 text-3xl leading-tight text-mist-100">{b("ডাটাবেসে এখন যা জমেছে", "What the database holds now")}</h3>
+            <p className="mt-3 text-[14px] leading-relaxed text-mist-400">{b("প্রতি ১০ সেকেন্ডে নতুন তথ্য। গ্রাফে ডাটাবেসের রেকর্ড গণনা করা হয়; নমুনা রেকর্ড থাকলে সেটিও অন্তর্ভুক্ত।", "New data every 10 seconds. The graphs count database records; sample records are included when present.")}</p>
             <div className="mt-5 grid grid-cols-2 gap-3">
               {gauges.map((g) => (
                 <div
@@ -336,6 +333,7 @@ function StripRow({
   totals: Totals;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   return (
     <SectionShell density={density} className="!py-6">
       <div className="surface grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
@@ -363,7 +361,7 @@ function StripRow({
               >
                 {c.delta}
               </span>
-              <p className="mono-label mt-1 text-mist-400/60">১০ সে. সিঙ্ক</p>
+              <p className="mono-label mt-1 text-mist-400/60">{b("১০ সে. সিঙ্ক", "SYNC · 10s")}</p>
             </div>
           </div>
         ))}

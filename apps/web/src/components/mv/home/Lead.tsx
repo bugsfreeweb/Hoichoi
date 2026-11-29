@@ -20,6 +20,7 @@ import {
 } from "@/components/mv/ui/motion";
 import type { PostRecord } from "@/lib/mv/posts";
 import { bn, bnCompact, timeAgo } from "@/lib/mv/format";
+import { useBi, useLocale } from "@/components/i18n/LocaleProvider";
 
 export default function Lead({
   variant,
@@ -40,6 +41,7 @@ export default function Lead({
 }
 
 function MetaRow({ post }: { post: PostRecord }) {
+  const { locale } = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <Badge tone="hot">
@@ -50,7 +52,7 @@ function MetaRow({ post }: { post: PostRecord }) {
       </span>
       <span className="mono-label text-mist-400/60">·</span>
       <span className="mono-label text-mist-400">
-        SYNCED {timeAgo(post.publishedAt)}
+        SYNCED {timeAgo(post.publishedAt, locale)}
       </span>
       <span className="mono-label text-mist-400/60">·</span>
       <span className="mono-label flex items-center gap-1.5 text-mint-400">
@@ -68,17 +70,18 @@ function Compare({
   post: PostRecord;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <SectionShell density={density}>
       <SectionHead
         kicker="▚ REWRITE ENGINE · BANGLA STYLE GUIDE v2.4"
         title={
-          <>
-            একই ঘটনা — <span className="text-gradient">দুই জগত।</span>
+          <>{b("একই ঘটনা —", "One event —")}<span className="text-gradient">{b("দুই জগত।", "two worlds.")}</span>
           </>
         }
         desc="বামে: ফিডের কাঁচা অবস্থা — হুটোপাটো ক্যাপশন, বানান-ভুল, আধমাথা তথ্য। ডানে: হৈচৈর কোয়ালিটি গেট পার হওয়া পুনর্লিখন। হাতলটি ধরে টেনে নিজেই বিচার করুন।"
-        right={<Btn href={`/post/${post.slug}`}>সম্পূর্ণ প্রতিবেদন</Btn>}
+        right={<Btn href={`/post/${post.slug}`}>{b("সম্পূর্ণ প্রতিবেদন", "The full report")}</Btn>}
       />
 
       <Reveal>
@@ -137,9 +140,7 @@ function Compare({
                 <Link
                   href={`/post/${post.slug}`}
                   className="group mt-7 inline-flex items-center gap-2 text-[14px] font-semibold text-mist-100"
-                >
-                  পুরো লেখা পড়ুন
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                >{b("পুরো লেখা পড়ুন", "Read the whole story")}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </div>
             }
@@ -148,13 +149,8 @@ function Compare({
           <div className="surface-hi flex flex-col justify-between rounded-2xl p-6">
             <div>
               <p className="mono-label text-mist-400">REWRITE DIFF</p>
-              <h3 className="font-display-bn mt-3 text-2xl leading-snug text-mist-100">
-                হাতলটি ধরে টেনে তুলনা করুন
-              </h3>
-              <p className="mt-3 text-[13.5px] leading-relaxed text-mist-400">
-                ⟵ বাম দিকে কাঁচা ফিড, ডান দিকে পুনর্লিখিত সংস্করণ ⟶। প্রতিটি রিরাইটে
-                সংখ্যা, নাম ও সময় আলাদাভাবে যাচাই করা হয়।
-              </p>
+              <h3 className="font-display-bn mt-3 text-2xl leading-snug text-mist-100">{b("হাতলটি ধরে টেনে তুলনা করুন", "Drag the handle to compare")}</h3>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-mist-400">{b("⟵ বাম দিকে কাঁচা ফিড, ডান দিকে পুনর্লিখিত সংস্করণ ⟶। প্রতিটি রিরাইটে সংখ্যা, নাম ও সময় আলাদাভাবে যাচাই করা হয়।", "⟵ Raw feed on the left, the rewritten version on the right ⟶. Every rewrite is checked for numbers, names and dates separately.")}</p>
             </div>
             <div className="mt-6 space-y-3">
               {[
@@ -186,6 +182,8 @@ function Magazine({
   post: PostRecord;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const firstPara = String((post.body[0] as { text?: string })?.text ?? "");
   return (
     <SectionShell density={density}>
@@ -218,7 +216,7 @@ function Magazine({
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Btn href={`/post/${post.slug}`}>সম্পূর্ণ প্রতিবেদন</Btn>
+                <Btn href={`/post/${post.slug}`}>{b("সম্পূর্ণ প্রতিবেদন", "The full report")}</Btn>
                 <span className="mono-label text-mist-400">
                   {bn(post.readMinutes)} মিনিট পড়া
                 </span>
@@ -267,13 +265,14 @@ function SpotlightCard({
   post: PostRecord;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <SectionShell density={density}>
       <SectionHead
         kicker="▚ SPOTLIGHT · LEAD STORY"
         title={
-          <>
-            আজকের <span className="text-gradient">প্রধান হৈচৈ</span>
+          <>{b("আজকের", "TODAY'S")}<span className="text-gradient">{b("প্রধান হৈচৈ", "LEAD STORY")}</span>
           </>
         }
         desc="সর্বশেষ প্রকাশিত প্রতিবেদনটি এখানে দেখানো হচ্ছে; লিড হিসেবে নির্বাচনের আগে সম্পাদকীয় যাচাই প্রযোজ্য।"
@@ -292,11 +291,8 @@ function SpotlightCard({
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <Btn href={`/post/${post.slug}`}>
-                    <Sparkles className="h-4 w-4" /> এখনই পড়ুন
-                  </Btn>
-                  <Btn href="/#latest" variant="outline">
-                    বাকি সংগ্রহ
-                  </Btn>
+                    <Sparkles className="h-4 w-4" />{b("এখনই পড়ুন", "Read it now")}</Btn>
+                  <Btn href="/#latest" variant="outline">{b("বাকি সংগ্রহ", "Rest of the collection")}</Btn>
                 </div>
                 <div className="mt-9 flex flex-wrap gap-2">
                   {post.tags.map((t) => (
@@ -372,6 +368,8 @@ function LeadCover({
   post: PostRecord;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <SectionShell density={density}>
       <Reveal>
@@ -391,7 +389,7 @@ function LeadCover({
               {post.dek}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Btn href={`/post/${post.slug}`}>সম্পূর্ণ খবর পড়ুন</Btn>
+              <Btn href={`/post/${post.slug}`}>{b("সম্পূর্ণ খবর পড়ুন", "Read the full story")}</Btn>
               <span className="mono-label text-mint-400">
                 AI কোয়ালিটি স্কোর {bn(post.factScore)}/১০০
               </span>
@@ -411,13 +409,15 @@ function LeadMinimal({
   post: PostRecord;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <SectionShell density={density}>
       <Reveal>
         <div className="surface mx-auto max-w-4xl rounded-2xl p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
             <MetaRow post={post} />
-            <span className="mono-label text-mint-400">যাচাইকৃত সংস্করণ</span>
+            <span className="mono-label text-mint-400">{b("যাচাইকৃত সংস্করণ", "Verified version")}</span>
           </div>
           <div className="mt-5 flex flex-col gap-5 sm:flex-row">
             <PostImage
@@ -437,9 +437,9 @@ function LeadMinimal({
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-white/8 pt-4">
             <span className="mono-label text-mist-400">
-              {timeAgo(post.publishedAt)} · {bn(post.readMinutes)} মিনিট পাঠ
+              {timeAgo(post.publishedAt, locale)} · {bn(post.readMinutes)} মিনিট পাঠ
             </span>
-            <Btn href={`/post/${post.slug}`}>বিস্তারিত খবর</Btn>
+            <Btn href={`/post/${post.slug}`}>{b("বিস্তারিত খবর", "Detailed story")}</Btn>
           </div>
         </div>
       </Reveal>

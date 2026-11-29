@@ -24,6 +24,7 @@ import PostImage from "@/components/mv/ui/PostImage";
 import { Reveal } from "@/components/mv/ui/motion";
 import { playClick, playNodePing } from "@/lib/mv/sound";
 import { bn, bnTime } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /* ══════════════════════════════════════════════════════════════
    ১ · লাইভ ওয়্যার — নিউজরুমের চলমান কার্যক্রম (technical / live)
@@ -60,6 +61,7 @@ const KIND_STYLE: Record<WireKind, { color: string; Icon: typeof Radio }> = {
 };
 
 export function LiveWire({ density = "comfortable", variant = "stream" }: { density?: "compact" | "comfortable" | "spacious"; variant?: string }) {
+  const b = useBi();
   const seq = useRef(0);
   const detHash = (n: number) => (((n + 3) * 2654435761) >>> 0).toString(16).padStart(8, "0").slice(0, 6);
   /** `initial` items are what the server renders, so they must not use randomness or the clock. */
@@ -116,7 +118,7 @@ export function LiveWire({ density = "comfortable", variant = "stream" }: { dens
   if (variant === "console") {
     return (
       <SectionShell id="live-wire" density={density}>
-        <SectionHead kicker="▚ PIPELINE CONSOLE" title={<>লাইভ <span className="text-gradient">রান কনসোল</span></>} desc="পাইপলাইনের প্রতিটি ধাপ মোনো লগে প্রবাহিত।" right={toggle} />
+        <SectionHead kicker="▚ PIPELINE CONSOLE" title={<>{b("লাইভ", "LIVE")}<span className="text-gradient">{b("রান কনসোল", "run console")}</span></>} desc="পাইপলাইনের প্রতিটি ধাপ মোনো লগে প্রবাহিত।" right={toggle} />
         <Reveal>
           <div className="surface-hi overflow-hidden rounded-2xl">
             <div className="flex items-center gap-2 border-b border-white/8 bg-ink-950/70 px-4 py-2.5">
@@ -151,7 +153,7 @@ export function LiveWire({ density = "comfortable", variant = "stream" }: { dens
   if (variant === "cards") {
     return (
       <SectionShell id="live-wire" density={density}>
-        <SectionHead kicker="▚ EVENT CARDS" title={<>পাইপলাইনের <span className="text-gradient">ঘটনা কার্ড</span></>} desc="প্রতিটি ধাপ আলাদা কার্ডে, সঙ্গে ফলাফল।" right={toggle} />
+        <SectionHead kicker="▚ EVENT CARDS" title={<>{b("পাইপলাইনের", "the pipeline's")}<span className="text-gradient">{b("ঘটনা কার্ড", "event cards")}</span></>} desc="প্রতিটি ধাপ আলাদা কার্ডে, সঙ্গে ফলাফল।" right={toggle} />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.slice(0, 6).map((item) => {
             const meta = KIND_STYLE[item.kind];
@@ -180,13 +182,13 @@ export function LiveWire({ density = "comfortable", variant = "stream" }: { dens
   if (variant === "ledger") {
     return (
       <SectionShell id="live-wire" density={density}>
-        <SectionHead kicker="▚ PIPELINE LEDGER" title={<>ধাপভিত্তিক <span className="text-gradient">হিসাব-নথি</span></>} desc="সময়, ধাপ, বিবরণ ও ফলাফল সারিবদ্ধ।" right={toggle} />
+        <SectionHead kicker="▚ PIPELINE LEDGER" title={<>{b("ধাপভিত্তিক", "STEP BY STEP")}<span className="text-gradient">{b("হিসাব-নথি", "ledger")}</span></>} desc="সময়, ধাপ, বিবরণ ও ফলাফল সারিবদ্ধ।" right={toggle} />
         <Reveal>
           <div className="surface overflow-hidden rounded-2xl">
             <div className="grid grid-cols-[92px_1fr_auto] gap-3 border-b border-white/8 bg-white/[0.03] px-5 py-3">
-              <span className="mono-label text-mist-400">সময়</span>
-              <span className="mono-label text-mist-400">ধাপ ও বিবরণ</span>
-              <span className="mono-label text-right text-mist-400">ফলাফল</span>
+              <span className="mono-label text-mist-400">{b("সময়", "TIME")}</span>
+              <span className="mono-label text-mist-400">{b("ধাপ ও বিবরণ", "STEP & DETAIL")}</span>
+              <span className="mono-label text-right text-mist-400">{b("ফলাফল", "RESULT")}</span>
             </div>
             {items.map((item) => (
               <div key={item.id} className="grid grid-cols-[92px_1fr_auto] items-start gap-3 border-b border-white/6 px-5 py-3.5 last:border-0 hover:bg-white/[0.02]">
@@ -210,8 +212,7 @@ export function LiveWire({ density = "comfortable", variant = "stream" }: { dens
       <SectionShell id="live-wire" density={density} className="!py-8">
         <div className="surface flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl px-5 py-4">
           <span className="mono-label flex items-center gap-2 text-mist-300">
-            <Activity className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} /> পাইপলাইন অবস্থা
-          </span>
+            <Activity className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />{b("পাইপলাইন অবস্থা", "Pipeline state")}</span>
           {items.slice(0, 4).map((item) => (
             <span key={item.id} className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: KIND_STYLE[item.kind].color }} />
@@ -229,7 +230,7 @@ export function LiveWire({ density = "comfortable", variant = "stream" }: { dens
     <SectionShell id="live-wire" density={density}>
       <SectionHead
         kicker="▚ নিউজরুম ওয়্যার · প্রতি ১০ সেকেন্ডে"
-        title={<>সংবাদকক্ষে এখন <span className="text-gradient">যা ঘটছে</span></>}
+        title={<>{b("সংবাদকক্ষে এখন", "In the newsroom now")}<span className="text-gradient">{b("যা ঘটছে", "what is happening")}</span></>}
         desc="সংগ্রহ, হ্যাশ-যাচাই, পুনর্লিখন, কোয়ালিটি গেট ও প্রকাশ — পাইপলাইনের প্রতিটি ধাপ সরাসরি এখানে প্রবাহিত হয়।"
         right={toggle}
       />
@@ -276,8 +277,7 @@ export function LiveWire({ density = "comfortable", variant = "stream" }: { dens
                       ) : null}
                       {i === 0 && live ? (
                         <Badge tone="hot">
-                          <LiveDot tone="hot" /> নতুন
-                        </Badge>
+                          <LiveDot tone="hot" />{b("নতুন", "NEW")}</Badge>
                       ) : null}
                     </div>
                     <p className="mt-1 text-[13px] leading-relaxed text-mist-400">{item.detail}</p>
@@ -295,8 +295,7 @@ export function LiveWire({ density = "comfortable", variant = "stream" }: { dens
             <span className="mono-label flex items-center gap-2 text-mist-400">
               <Clock3 className="h-3 w-3" /> সর্বশেষ ঘটনা · {stamp}
             </span>
-            <Btn href="#pipeline" variant="ghost" icon={false}>
-              পাইপলাইন বিস্তারিত <ChevronRight className="h-3.5 w-3.5" />
+            <Btn href="#pipeline" variant="ghost" icon={false}>{b("পাইপলাইন বিস্তারিত", "pipeline details")}<ChevronRight className="h-3.5 w-3.5" />
             </Btn>
           </div>
         </div>
@@ -318,6 +317,7 @@ export function Briefing({
   variant?: string;
   posts: { slug: string; title: string; dek: string; category: string; image: string; factScore: number; readMinutes: number }[];
 }) {
+  const b = useBi();
   const [open, setOpen] = useState<string | null>(posts[0]?.slug ?? null);
   const [speaking, setSpeaking] = useState(false);
 
@@ -354,7 +354,7 @@ export function Briefing({
   const head = (
     <SectionHead
       kicker="▚ দৈনিক ব্রিফিং · সকাল ৭টা"
-      title={<>আজকের <span className="text-gradient">সংক্ষিপ্ত ব্রিফিং</span></>}
+      title={<>{b("আজকের", "TODAY'S")}<span className="text-gradient">{b("সংক্ষিপ্ত ব্রিফিং", "short briefing")}</span></>}
       desc="দিনের সবচেয়ে গুরুত্বপূর্ণ যাচাইকৃত প্রতিবেদনগুলো এক জায়গায় — কম সময়ে পুরো চিত্র।"
       right={
         <div className="flex flex-wrap items-center gap-2">
@@ -477,7 +477,7 @@ export function Briefing({
     <SectionShell id="briefing" density={density}>
       <SectionHead
         kicker="▚ দৈনিক ব্রিফিং · সকাল ৭টা"
-        title={<>আজকের <span className="text-gradient">সংক্ষিপ্ত ব্রিফিং</span></>}
+        title={<>{b("আজকের", "TODAY'S")}<span className="text-gradient">{b("সংক্ষিপ্ত ব্রিফিং", "short briefing")}</span></>}
         desc="দিনের সবচেয়ে গুরুত্বপূর্ণ যাচাইকৃত প্রতিবেদনগুলো এক জায়গায় — কম সময়ে পুরো চিত্র।"
         right={
           <div className="flex flex-wrap items-center gap-2">
@@ -535,7 +535,7 @@ export function Briefing({
                     )}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-5 pb-5 pl-[4.25rem]"><p className="text-[14px] leading-relaxed text-mist-400">{p.dek}</p><Link href={`/post/${p.slug}`} className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-mist-100 hover:underline">পুরো প্রতিবেদন পড়ুন <ChevronRight className="h-3.5 w-3.5" /></Link></div>
+                      <div className="px-5 pb-5 pl-[4.25rem]"><p className="text-[14px] leading-relaxed text-mist-400">{p.dek}</p><Link href={`/post/${p.slug}`} className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-mist-100 hover:underline">{b("পুরো প্রতিবেদন পড়ুন", "Read the full report")}<ChevronRight className="h-3.5 w-3.5" /></Link></div>
                     </div>
                   </div>
                 </div>
@@ -547,14 +547,9 @@ export function Briefing({
           <div className="surface-hi flex flex-col justify-between rounded-2xl p-6">
             <div>
               <Badge tone="ok">
-                <ShieldCheck className="h-3 w-3" /> সব কোয়ালিটি গেট পাস
-              </Badge>
-              <h3 className="font-display-bn mt-5 text-2xl leading-snug text-mist-100">
-                আজ সবচেয়ে যাচাইকৃত ৫টি খবর
-              </h3>
-              <p className="mt-3 text-[13.5px] leading-relaxed text-mist-400">
-                প্রতিটি প্রতিবেদন উৎস শনাক্ত, সংখ্যা মিলিয়ে দেখা এবং সম্পাদকীয় রিভিউ পেরিয়ে প্রকাশিত হয়েছে।
-              </p>
+                <ShieldCheck className="h-3 w-3" />{b("সব কোয়ালিটি গেট পাস", "All quality gates passed")}</Badge>
+              <h3 className="font-display-bn mt-5 text-2xl leading-snug text-mist-100">{b("আজ সবচেয়ে যাচাইকৃত ৫টি খবর", "The five most verified stories today")}</h3>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-mist-400">{b("প্রতিটি প্রতিবেদন উৎস শনাক্ত, সংখ্যা মিলিয়ে দেখা এবং সম্পাদকীয় রিভিউ পেরিয়ে প্রকাশিত হয়েছে।", "Every report has been published after source identification, number checks and editorial review.")}</p>
             </div>
 
             <div className="mt-6 space-y-2.5">
@@ -569,9 +564,7 @@ export function Briefing({
             <Link
               href="#latest"
               className="group mt-6 flex items-center justify-between rounded-xl border border-white/10 px-4 py-3 text-[13.5px] font-semibold text-mist-100 transition-all hover:border-white/25 hover:bg-white/[0.04]"
-            >
-              সম্পূর্ণ সংগ্রহ দেখুন
-              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            >{b("সম্পূর্ণ সংগ্রহ দেখুন", "See the whole collection")}<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
@@ -658,12 +651,12 @@ function useAcademy() {
 type AcademyState = ReturnType<typeof useAcademy>;
 
 function StepList({ a }: { a: AcademyState }) {
+  const b = useBi();
   return (
     <div className="surface overflow-hidden rounded-2xl">
       <div className="flex items-center justify-between border-b border-white/8 bg-white/[0.02] px-5 py-3">
         <span className="mono-label flex items-center gap-2 text-mist-300">
-          <BookOpen className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} /> যাচাইয়ের পাঁচ ধাপ
-        </span>
+          <BookOpen className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />{b("যাচাইয়ের পাঁচ ধাপ", "Five steps of verification")}</span>
         <span className="mono-label text-mist-400">{bn(a.done.length)} / {bn(ACADEMY_STEPS.length)} সম্পন্ন</span>
       </div>
       <div className="h-1 w-full bg-white/8">
@@ -693,10 +686,11 @@ function StepList({ a }: { a: AcademyState }) {
 }
 
 function QuizPanel({ a }: { a: AcademyState }) {
+  const b = useBi();
   return (
     <div className="surface-hi flex h-full flex-col rounded-2xl p-6">
       <div className="flex items-center justify-between">
-        <Badge tone="cool"><TriangleAlert className="h-3 w-3" /> নিজেকে যাচাই করুন</Badge>
+        <Badge tone="cool"><TriangleAlert className="h-3 w-3" />{b("নিজেকে যাচাই করুন", "Check yourself")}</Badge>
         <span className="mono-label text-mist-400">স্কোর {bn(a.score)} / {bn(QUIZ.length)}</span>
       </div>
       <div className="mt-5 space-y-5">
@@ -736,7 +730,7 @@ function QuizPanel({ a }: { a: AcademyState }) {
         {a.attempted === QUIZ.length ? (
           <div className="rounded-xl p-4 text-center" style={{ background: a.score === QUIZ.length ? "rgba(74,222,128,0.12)" : "rgba(245,165,36,0.12)" }}>
             <p className="text-[14px] font-semibold text-mist-100">{a.score === QUIZ.length ? "দুর্দান্ত — আপনি যাচাইকারী হওয়ার পথে!" : "ভালো চেষ্টা — আবার পড়ে দেখুন।"}</p>
-            <button onClick={a.reset} className="mono-label mt-2 text-mist-300 underline-offset-4 hover:underline">আবার শুরু করুন</button>
+            <button onClick={a.reset} className="mono-label mt-2 text-mist-300 underline-offset-4 hover:underline">{b("আবার শুরু করুন", "Start again")}</button>
           </div>
         ) : (
           <p className="text-center text-[12.5px] text-mist-400">{bn(QUIZ.length - a.attempted)}টি প্রশ্ন বাকি — উত্তর দিয়ে আপনার স্কোর দেখুন।</p>
@@ -747,13 +741,14 @@ function QuizPanel({ a }: { a: AcademyState }) {
 }
 
 export function Academy({ density = "comfortable", variant = "checklist" }: { density?: "compact" | "comfortable" | "spacious"; variant?: string }) {
+  const b = useBi();
   const a = useAcademy();
   const head = (
     <SectionHead
       kicker="▚ যাচাই একাডেমি · পাঠকের দক্ষতা"
-      title={<>নিজেই হয়ে উঠুন <span className="text-gradient">যাচাইকারী</span></>}
+      title={<>{b("নিজেই হয়ে উঠুন", "Become")}<span className="text-gradient">{b("যাচাইকারী", "a verifier")}</span></>}
       desc="হৈচৈর সম্পাদকীয় ডেস্ক যে পদ্ধতিতে খবর যাচাই করে, সেই পাঁচ ধাপ শিখে আপনিও ভুয়া খবর চিনতে পারবেন।"
-      right={<Badge tone="violet"><GraduationCap className="h-3 w-3" /> মুক্ত পাঠ</Badge>}
+      right={<Badge tone="violet"><GraduationCap className="h-3 w-3" />{b("মুক্ত পাঠ", "OPEN READING")}</Badge>}
     />
   );
 
@@ -781,7 +776,7 @@ export function Academy({ density = "comfortable", variant = "checklist" }: { de
             <div className="surface-hi flex h-full flex-col justify-center rounded-2xl p-5 text-center">
               <GraduationCap className="mx-auto h-7 w-7" style={{ color: "var(--accent)" }} />
               <p className="font-display-bn mt-3 text-xl text-mist-100">{bn(a.done.length)} / {bn(ACADEMY_STEPS.length)} ধাপ শেষ</p>
-              <a href="#academy-quiz" className="mono-label mt-2 text-mist-300 hover:text-mist-100">কুইজে যান ↓</a>
+              <a href="#academy-quiz" className="mono-label mt-2 text-mist-300 hover:text-mist-100">{b("কুইজে যান ↓", "Go to the quiz ↓")}</a>
             </div>
           </Reveal>
         </div>
@@ -830,7 +825,7 @@ export function Academy({ density = "comfortable", variant = "checklist" }: { de
     return (
       <SectionShell id="academy" density={density} className="!py-10">
         <div className="surface mx-auto max-w-4xl rounded-2xl p-5 md:p-6">
-          <div className="mb-4 flex items-center gap-2"><GraduationCap className="h-4 w-4" style={{ color: "var(--accent)" }} /><h3 className="font-display-bn text-xl text-mist-100">খবর যাচাইয়ের পাঁচ নিয়ম</h3></div>
+          <div className="mb-4 flex items-center gap-2"><GraduationCap className="h-4 w-4" style={{ color: "var(--accent)" }} /><h3 className="font-display-bn text-xl text-mist-100">{b("খবর যাচাইয়ের পাঁচ নিয়ম", "Five rules of verifying news")}</h3></div>
           <ol className="grid gap-2 sm:grid-cols-2">
             {ACADEMY_STEPS.map((step, i) => (
               <li key={step.n} className="flex gap-3 rounded-lg border border-white/8 px-3.5 py-3">

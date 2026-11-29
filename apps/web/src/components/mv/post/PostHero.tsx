@@ -27,6 +27,7 @@ import { CountUp, Reveal, Scramble } from "@/components/mv/ui/motion";
 import type { PostRecord } from "@/lib/mv/posts";
 import { sourcePlatformBn } from "@/lib/source-meta";
 import { bn, bnCompact, bnDate, bnTime, timeAgo } from "@/lib/mv/format";
+import { useBi, useLocale } from "@/components/i18n/LocaleProvider";
 
 /** Inline brand glyph (lucide no longer ships brand icons). */
 function Facebook({ className }: { className?: string }) {
@@ -55,15 +56,13 @@ export function PostHero({
 }
 
 function Breadcrumb({ post }: { post: PostRecord }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <nav className="flex flex-wrap items-center gap-2 text-[12.5px] text-mist-400">
-      <Link href="/" className="transition-colors hover:text-mist-100">
-        হোম
-      </Link>
+      <Link href="/" className="transition-colors hover:text-mist-100">{b("হোম", "Home")}</Link>
       <span className="text-mist-400/40">/</span>
-      <Link href="/#latest" className="transition-colors hover:text-mist-100">
-        সংগ্রহ
-      </Link>
+      <Link href="/#latest" className="transition-colors hover:text-mist-100">{b("সংগ্রহ", "collection")}</Link>
       <span className="text-mist-400/40">/</span>
       <span className="mono-label" style={{ color: "var(--accent)" }}>
         {post.category}
@@ -92,6 +91,7 @@ function MetaList({ post, className }: { post: PostRecord; className?: string })
 
 /* ── variant 1 · editorial doc ───────────────────────────── */
 function EditorialDoc({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const { locale } = useLocale();
   return (
     <SectionShell density={density} className="!pt-12 md:!pt-16">
       <div className="mx-auto max-w-[900px] text-center">
@@ -121,7 +121,7 @@ function EditorialDoc({ post, density }: { post: PostRecord; density: "compact" 
           </div>
           <MetaList post={post} className="justify-center" />
           <p className="mono-label mt-3 text-mist-400">
-            {bnDate(post.publishedAt)} · {bnTime(post.publishedAt)} · {timeAgo(post.publishedAt)}
+            {bnDate(post.publishedAt)} · {bnTime(post.publishedAt)} · {timeAgo(post.publishedAt, locale)}
           </p>
 
           <figure className="group mt-10 text-left">
@@ -138,6 +138,8 @@ function EditorialDoc({ post, density }: { post: PostRecord; density: "compact" 
 
 /* ── variant 2 · cinematic cover ───────────────────────────── */
 function CinemaCover({ post }: { post: PostRecord }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <section className="relative min-h-[76vh] overflow-hidden">
       <img src={post.image} alt={post.title} className="ken-burns absolute inset-0 h-full w-full object-cover opacity-60" />
@@ -147,15 +149,13 @@ function CinemaCover({ post }: { post: PostRecord }) {
       <div className="relative mx-auto flex min-h-[76vh] max-w-[1320px] flex-col justify-end px-5 pb-14 pt-36 md:px-8">
         <Reveal y={24}>
           <Link href="/" className="mono-label mb-6 inline-flex items-center gap-2 text-mist-300 transition-colors hover:text-white">
-            <ArrowLeft className="h-3.5 w-3.5" /> হোমে ফিরুন
-          </Link>
+            <ArrowLeft className="h-3.5 w-3.5" />{b("হোমে ফিরুন", "Back to home")}</Link>
           <div className="mb-5 flex flex-wrap items-center gap-2">
             <Badge tone="hot">
               <LiveDot tone="hot" /> {post.category}
             </Badge>
             <Badge tone="ok">
-              <ShieldCheck className="h-3 w-3" /> যাচাইকৃত
-            </Badge>
+              <ShieldCheck className="h-3 w-3" />{b("যাচাইকৃত", "VERIFIED")}</Badge>
             <Badge tone="mute">
               <Hash className="h-3 w-3" /> {post.hash}
             </Badge>
@@ -308,13 +308,15 @@ function ScoreRing({ score, size = 96 }: { score: number; size?: number }) {
 }
 
 function FactProgress({ post }: { post: PostRecord }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const stages = ["উৎস শনাক্ত", "নাম-তারিখ মিল", "পুনরাবৃত্তি যাচাই", "তথ্য পুনর্লিখন", "সম্পাদকীয় পর্যালোচনা"];
   return (
     <SectionShell density="compact" className="!py-6">
       <Reveal y={12}>
         <div className="surface rounded-2xl p-5 md:p-7">
           <div className="flex flex-wrap items-center gap-5">
-            <div className="flex items-center gap-3"><ScoreRing score={post.factScore} size={72} /><div><p className="mono-label text-mist-400">যাচাইয়ের আস্থা</p><p className="font-display-bn mt-1 text-lg text-mist-100">{post.factScore >= 90 ? "উচ্চ আস্থা" : "সম্পাদকীয়ভাবে পর্যালোচিত"}</p></div></div>
+            <div className="flex items-center gap-3"><ScoreRing score={post.factScore} size={72} /><div><p className="mono-label text-mist-400">{b("যাচাইয়ের আস্থা", "verification confidence")}</p><p className="font-display-bn mt-1 text-lg text-mist-100">{post.factScore >= 90 ? "উচ্চ আস্থা" : "সম্পাদকীয়ভাবে পর্যালোচিত"}</p></div></div>
             <div className="ml-auto flex items-center gap-1.5"><Hash className="h-3.5 w-3.5 text-mint-400" /><span className="mono-label text-mint-400">{post.hash}</span></div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -327,13 +329,15 @@ function FactProgress({ post }: { post: PostRecord }) {
 }
 
 function FactAudit({ post }: { post: PostRecord }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <SectionShell density="compact" className="!py-6">
       <Reveal>
         <div className="surface-hi mx-auto grid max-w-5xl gap-5 rounded-2xl p-5 md:grid-cols-[auto_1fr_0.8fr] md:items-center md:p-7">
           <ScoreRing score={post.factScore} size={84} />
-          <div><p className="mono-label text-mist-400">সম্পাদকীয় যাচাই-নথি</p><h3 className="font-display-bn mt-2 text-xl text-mist-100">মূল উৎস ও দাবির মিল পরীক্ষা করা হয়েছে</h3><p className="mt-1 text-[13px] text-mist-400">{post.source} · {post.author} · {post.location}</p></div>
-          <div className="grid grid-cols-2 gap-2"><div className="rounded-lg border border-white/8 p-3"><p className="mono-label text-mist-400">সূত্র-চিহ্ন</p><p className="font-mono mt-1 text-[13px] text-mint-400">{post.hash}</p></div><div className="rounded-lg border border-white/8 p-3"><p className="mono-label text-mist-400">পড়ার সময়</p><p className="mt-1 text-[13px] text-mist-100">{bn(post.readMinutes)} মিনিট</p></div></div>
+          <div><p className="mono-label text-mist-400">{b("সম্পাদকীয় যাচাই-নথি", "Editorial verification record")}</p><h3 className="font-display-bn mt-2 text-xl text-mist-100">{b("মূল উৎস ও দাবির মিল পরীক্ষা করা হয়েছে", "Original source and claims have been cross-checked")}</h3><p className="mt-1 text-[13px] text-mist-400">{post.source} · {post.author} · {post.location}</p></div>
+          <div className="grid grid-cols-2 gap-2"><div className="rounded-lg border border-white/8 p-3"><p className="mono-label text-mist-400">{b("সূত্র-চিহ্ন", "SOURCE MARK")}</p><p className="font-mono mt-1 text-[13px] text-mint-400">{post.hash}</p></div><div className="rounded-lg border border-white/8 p-3"><p className="mono-label text-mist-400">{b("পড়ার সময়", "Reading time")}</p><p className="mt-1 text-[13px] text-mist-100">{bn(post.readMinutes)} মিনিট</p></div></div>
         </div>
       </Reveal>
     </SectionShell>
@@ -342,6 +346,8 @@ function FactAudit({ post }: { post: PostRecord }) {
 
 /* ── variant 1 · trust meter ───────────────────────────── */
 function TrustMeter({ post }: { post: PostRecord }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const checks = [
     { k: "সূত্র শনাক্ত", ok: true },
     { k: "সংখ্যা যাচাই", ok: true },
@@ -360,7 +366,7 @@ function TrustMeter({ post }: { post: PostRecord }) {
               <p className="font-display-bn mt-1 text-xl text-mist-100">
                 {post.factScore >= 90 ? "উচ্চ আস্থা" : post.factScore >= 84 ? "মধ্যম আস্থা" : "সীমিত আস্থা"}
               </p>
-              <p className="mt-1 text-[12.5px] text-mist-400">থ্রেশহোল্ড ০.৯০ · Bangla style guide v2.4</p>
+              <p className="mt-1 text-[12.5px] text-mist-400">{b("থ্রেশহোল্ড ০.৯০ · Bangla style guide v2.4", "threshold 0.90 · Bangla style guide v2.4")}</p>
             </div>
           </div>
 
@@ -466,6 +472,8 @@ function BylineChips({ post }: { post: PostRecord }) {
 
 /* ══════════════════ SHARE ══════════════════ */
 export function ShareRail({ post, title, variant = "rail" }: { post: PostRecord; title: string; variant?: string }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const [copied, setCopied] = useState(false);
   const copy = () => {
     void navigator.clipboard?.writeText(`${typeof window !== "undefined" ? window.location.origin : ""}/post/${post.slug}`);
@@ -489,7 +497,7 @@ export function ShareRail({ post, title, variant = "rail" }: { post: PostRecord;
               : "fixed left-4 top-1/2 hidden -translate-y-1/2 flex-col xl:flex",
         )}
       >
-        {variant === "sticky" ? <span className="hidden text-[12px] font-medium text-mist-300 sm:inline">প্রতিবেদনটি ভাগ করুন</span> : null}
+        {variant === "sticky" ? <span className="hidden text-[12px] font-medium text-mist-300 sm:inline">{b("প্রতিবেদনটি ভাগ করুন", "Share this report")}</span> : null}
         {items.map(({ Icon, label, onClick }) => (
           <button
             key={label}
@@ -504,7 +512,7 @@ export function ShareRail({ post, title, variant = "rail" }: { post: PostRecord;
             <Icon className="h-4 w-4 transition-colors group-hover:text-[var(--accent)]" />
           </button>
         ))}
-        {variant === "rail" ? <div className="surface mt-2 flex h-20 w-11 flex-col items-center justify-center gap-1 rounded-xl"><Share2 className="h-3.5 w-3.5 text-mist-400" /><span className="mono-label text-mist-400">ভাগ</span></div> : null}
+        {variant === "rail" ? <div className="surface mt-2 flex h-20 w-11 flex-col items-center justify-center gap-1 rounded-xl"><Share2 className="h-3.5 w-3.5 text-mist-400" /><span className="mono-label text-mist-400">{b("ভাগ", "SHARE")}</span></div> : null}
       </div>
       <span className="sr-only">{title}</span>
     </>
@@ -512,6 +520,8 @@ export function ShareRail({ post, title, variant = "rail" }: { post: PostRecord;
 }
 
 export function ShareBar({ post, variant = "bar" }: { post: PostRecord; variant?: string }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
@@ -520,7 +530,7 @@ export function ShareBar({ post, variant = "bar" }: { post: PostRecord; variant?
     <Reveal>
       <div className={clsx("surface flex flex-col gap-5 rounded-2xl p-6 md:flex-row md:items-center md:justify-between", variant === "compact" && "gap-3 !p-4 md:!p-4")}>
         <div>
-          <p className="mono-label text-mist-400">প্রতিবেদনটি কেমন লাগল?</p>
+          <p className="mono-label text-mist-400">{b("প্রতিবেদনটি কেমন লাগল?", "How did the report feel?")}</p>
           <div className="mt-3 flex items-center gap-2">
             {[
               { id: "up", label: "তথ্যবহুল", emoji: "📌" },
@@ -547,8 +557,7 @@ export function ShareBar({ post, variant = "bar" }: { post: PostRecord; variant?
             variant="outline"
             icon={false}
           >
-            <Facebook className="h-4 w-4" /> ফেসবুকে শেয়ার
-          </Btn>
+            <Facebook className="h-4 w-4" />{b("ফেসবুকে শেয়ার", "Share on Facebook")}</Btn>
           <button
             onClick={() => {
               void navigator.clipboard?.writeText(`${typeof window !== "undefined" ? window.location.origin : ""}/post/${post.slug}`);

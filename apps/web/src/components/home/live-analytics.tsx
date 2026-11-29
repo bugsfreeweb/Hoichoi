@@ -13,6 +13,7 @@ import Counter from "./counter";
 import { bnNum, fullTimeBn, timeBn } from "@/lib/bn";
 import type { AnalyticsPoint } from "@/lib/analytics-types";
 import s from "./live-analytics.module.css";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /* ---- inline SVG icons (the web app avoids lucide-react) ---- */
 type IconProps = {
@@ -153,6 +154,7 @@ function Trends({
   points: AnalyticsPoint[];
   range: string;
 }) {
+  const b = useBi();
   const [hover, setHover] = useState<number | null>(null);
   const id = useId().replace(/:/g, "");
   const max = Math.max(
@@ -182,7 +184,7 @@ function Trends({
       <svg
         viewBox="0 0 800 240"
         role="img"
-        aria-label="নির্বাচিত সময়ে সংগৃহীত ও প্রকাশিত প্রতিবেদনের গ্রাফ"
+        aria-label={b("নির্বাচিত সময়ে সংগৃহীত ও প্রকাশিত প্রতিবেদনের গ্রাফ", "Graph of stories collected and published in the selected period")}
         preserveAspectRatio="none"
       >
         <defs>
@@ -298,11 +300,9 @@ function Trends({
           }}
         >
           <b>{fullTimeBn(point.at)}</b>
-          <p style={{ color: "var(--color-lime)" }}>
-            সংগৃহীত <span>{bnNum(point.collected)}টি</span>
+          <p style={{ color: "var(--color-lime)" }}>{b("সংগৃহীত", "Collected")}<span>{bnNum(point.collected)}টি</span>
           </p>
-          <p style={{ color: "var(--color-cat-blue)" }}>
-            প্রকাশিত <span>{bnNum(point.published)}টি</span>
+          <p style={{ color: "var(--color-cat-blue)" }}>{b("প্রকাশিত", "Published")}<span>{bnNum(point.published)}টি</span>
           </p>
         </div>
       )}
@@ -315,6 +315,7 @@ function ContentDonut({
 }: {
   values: { published: number; pending: number; duplicate: number };
 }) {
+  const b = useBi();
   const [active, setActive] = useState<number | null>(null);
   const parts = [
     {
@@ -343,7 +344,7 @@ function ContentDonut({
       <div className={s.donutWrap}>
         <svg
           viewBox="0 0 200 200"
-          aria-label="প্রকাশিত, রিভিউ অপেক্ষায় ও ডুপ্লিকেট কনটেন্টের অনুপাত"
+          aria-label={b("প্রকাশিত, রিভিউ অপেক্ষায় ও ডুপ্লিকেট কনটেন্টের অনুপাত", "Ratio of published, awaiting review and duplicate content")}
           role="img"
         >
           <circle
@@ -410,6 +411,7 @@ function ContentDonut({
 }
 
 export default function LiveAnalytics() {
+  const b = useBi();
   const live = useLiveData();
   const metrics = useMemo(
     () => [
@@ -482,13 +484,9 @@ export default function LiveAnalytics() {
         <header className={s.header}>
           <div>
             <div className={s.eyebrow}>THE NEWSROOM, IN NUMBERS</div>
-            <h2 className={s.title}>
-              হৈচৈ চলছে। <span>দেখুন সংখ্যায়।</span>
+            <h2 className={s.title}>{b("হৈচৈ চলছে।", "Hoichoi is running.")}<span>{b("দেখুন সংখ্যায়।", "See the numbers.")}</span>
             </h2>
-            <p className={s.intro}>
-              কত খবর এল, কতটি প্রকাশ হলো, আর কত মন্তব্য অনুমোদন পেল—ডাটাবেসের তথ্যেই
-              পুরো ছবিটা দেখুন।
-            </p>
+            <p className={s.intro}>{b("কত খবর এল, কতটি প্রকাশ হলো, আর কত মন্তব্য অনুমোদন পেল—ডাটাবেসের তথ্যেই পুরো ছবিটা দেখুন।", "How much news came in, how much was published, how many comments were approved — the whole picture from the database itself.")}</p>
           </div>
           <div
             className={s.livePill + (paused || error ? ` ${s.paused}` : "")}
@@ -508,7 +506,7 @@ export default function LiveAnalytics() {
             </span>
           </div>
           <div className={s.controls}>
-            <div className={s.range} aria-label="পরিসংখ্যানের সময়সীমা">
+            <div className={s.range} aria-label={b("পরিসংখ্যানের সময়সীমা", "Statistics range")}>
               {(Object.keys(rangeLabels) as (keyof typeof rangeLabels)[]).map(
                 (r) => (
                   <button
@@ -536,8 +534,8 @@ export default function LiveAnalytics() {
               className={s.iconButton}
               onClick={refresh}
               disabled={loading}
-              aria-label="পরিসংখ্যান রিফ্রেশ"
-              title="রিফ্রেশ"
+              aria-label={b("পরিসংখ্যান রিফ্রেশ", "Refresh statistics")}
+              title={b("রিফ্রেশ", "Refresh")}
             >
               <IconRefreshCw size={14} className={loading ? s.spinning : ""} />
             </button>
@@ -548,7 +546,7 @@ export default function LiveAnalytics() {
             <span>
               {error} {data ? "শেষ পাওয়া তথ্য দেখানো হচ্ছে।" : ""}
             </span>
-            <button onClick={refresh}>আবার চেষ্টা</button>
+            <button onClick={refresh}>{b("আবার চেষ্টা", "Try again")}</button>
           </div>
         )}
         <div className={s.metrics}>
@@ -566,7 +564,7 @@ export default function LiveAnalytics() {
               </div>
               <div className={s.metricValue}>
                 {m.value === undefined ? "—" : <Counter end={m.value} />}
-                <small>টি</small>
+                <small>{b("টি", "")}</small>
               </div>
               <div className={s.metricBottom}>{m.caption}</div>
               <div className={s.metricLine} />
@@ -577,7 +575,7 @@ export default function LiveAnalytics() {
           <article className={s.card}>
             <div className={s.cardHeader}>
               <div>
-                <h3 className={s.cardTitle}>সংগ্রহ থেকে প্রকাশ</h3>
+                <h3 className={s.cardTitle}>{b("সংগ্রহ থেকে প্রকাশ", "From collection to publication")}</h3>
                 <p className={s.cardSub}>
                   সময় অনুযায়ী প্রতিবেদনের সংখ্যা · {rangeLabels[range]}
                 </p>
@@ -586,13 +584,9 @@ export default function LiveAnalytics() {
             </div>
             <div className={s.legend}>
               <span>
-                <i style={{ background: "#c8f65d" }} />
-                সংগৃহীত
-              </span>
+                <i style={{ background: "#c8f65d" }} />{b("সংগৃহীত", "Collected")}</span>
               <span>
-                <i style={{ background: "#90afff" }} />
-                প্রকাশিত
-              </span>
+                <i style={{ background: "#90afff" }} />{b("প্রকাশিত", "Published")}</span>
             </div>
             {data ? (
               <Trends points={data.series} range={range} />
@@ -600,15 +594,13 @@ export default function LiveAnalytics() {
               <div className={s.skeleton} />
             )}
             <div className={s.chartNote}>
-              <IconInfo size={12} />
-              গ্রাফে মাউস রাখুন বা Tab চাপুন—প্রতিটি সময়ের সংখ্যা দেখা যাবে।
-            </div>
+              <IconInfo size={12} />{b("গ্রাফে মাউস রাখুন বা Tab চাপুন—প্রতিটি সময়ের সংখ্যা দেখা যাবে।", "Hover the graph or press Tab — the count for each period appears.")}</div>
           </article>
           <article className={s.card}>
             <div className={s.cardHeader}>
               <div>
-                <h3 className={s.cardTitle}>কনটেন্টের অবস্থা</h3>
-                <p className={s.cardSub}>ডেটাবেসের সব রেকর্ড · লাইভ গণনা</p>
+                <h3 className={s.cardTitle}>{b("কনটেন্টের অবস্থা", "Content status")}</h3>
+                <p className={s.cardSub}>{b("ডেটাবেসের সব রেকর্ড · লাইভ গণনা", "All database records · live count")}</p>
               </div>
               <IconFiles size={17} color="#9dad96" />
             </div>
@@ -623,8 +615,8 @@ export default function LiveAnalytics() {
           <article className={s.card}>
             <div className={s.cardHeader}>
               <div>
-                <h3 className={s.cardTitle}>কোন বিষয়ে কত খবর</h3>
-                <p className={s.cardSub}>নির্বাচিত সময়ে প্রকাশিত · শীর্ষ ৫ বিষয়</p>
+                <h3 className={s.cardTitle}>{b("কোন বিষয়ে কত খবর", "How much news per topic")}</h3>
+                <p className={s.cardSub}>{b("নির্বাচিত সময়ে প্রকাশিত · শীর্ষ ৫ বিষয়", "Published in the selected period · top 5 topics")}</p>
               </div>
             </div>
             <div className={s.categories}>
@@ -648,15 +640,15 @@ export default function LiveAnalytics() {
                 <div className={s.skeleton} />
               )}
               {data && data.categories.length === 0 && (
-                <p className={s.empty}>এখনো কোনো প্রকাশিত প্রতিবেদন নেই।</p>
+                <p className={s.empty}>{b("এখনো কোনো প্রকাশিত প্রতিবেদন নেই।", "No published story yet.")}</p>
               )}
             </div>
           </article>
           <article className={s.card}>
             <div className={s.cardHeader}>
               <div>
-                <h3 className={s.cardTitle}>সর্বশেষ প্রকাশনা</h3>
-                <p className={s.cardSub}>প্রকাশিত সময় অনুযায়ী · স্বয়ংক্রিয় আপডেট</p>
+                <h3 className={s.cardTitle}>{b("সর্বশেষ প্রকাশনা", "Latest publications")}</h3>
+                <p className={s.cardSub}>{b("প্রকাশিত সময় অনুযায়ী · স্বয়ংক্রিয় আপডেট", "By publication time · updates automatically")}</p>
               </div>
               <IconArrowUpRight size={16} color="#a0b290" />
             </div>
@@ -671,24 +663,22 @@ export default function LiveAnalytics() {
                 </Link>
               ))}
               {data && !data.activity.length && (
-                <p className={s.empty}>এখনো কোনো প্রকাশিত প্রতিবেদন নেই।</p>
+                <p className={s.empty}>{b("এখনো কোনো প্রকাশিত প্রতিবেদন নেই।", "No published story yet.")}</p>
               )}
             </div>
           </article>
           <article className={s.card}>
             <div className={s.cardHeader}>
               <div>
-                <h3 className={s.cardTitle}>এই মুহূর্তের অবস্থা</h3>
-                <p className={s.cardSub}>পরীক্ষিত সংযোগ, অনুমান নয়</p>
+                <h3 className={s.cardTitle}>{b("এই মুহূর্তের অবস্থা", "The current state")}</h3>
+                <p className={s.cardSub}>{b("পরীক্ষিত সংযোগ, অনুমান নয়", "Tested connections, not guesses")}</p>
               </div>
               <IconRadio size={17} color="#c8f65d" />
             </div>
             <div className={s.services}>
               <div className={s.service}>
                 <IconDatabase size={16} />
-                <p>
-                  HOICHOI ডাটাবেস
-                  <small>
+                <p>{b("HOICHOI ডাটাবেস", "HOICHOI DATABASE")}<small>
                     {data
                       ? `${data.database.mode.toUpperCase()} · ${data.database.latencyMs}ms query`
                       : "পরীক্ষা চলছে"}
@@ -712,8 +702,7 @@ export default function LiveAnalytics() {
               </div>
               <div className={s.service}>
                 <IconWifi size={16} />
-                <p>
-                  পাবলিক ডেটা API<small>GET /api/stats · 10s</small>
+                <p>{b("পাবলিক ডেটা API", "Public data API")}<small>GET /api/stats · 10s</small>
                 </p>
                 <span
                   className={
@@ -733,9 +722,7 @@ export default function LiveAnalytics() {
               </div>
               <div className={s.service}>
                 <IconRadio size={16} />
-                <p>
-                  ডেস্কটপ কালেক্টর
-                  <small>
+                <p>{b("ডেস্কটপ কালেক্টর", "Desktop collector")}<small>
                     {data?.collector.lastSeenAt
                       ? `Heartbeat ${timeBn(data.collector.lastSeenAt)}`
                       : "Heartbeat পাওয়া যায়নি"}
@@ -756,12 +743,8 @@ export default function LiveAnalytics() {
         </div>
         <div className={s.footnote}>
           <span>
-            <IconInfo size={13} />
-            প্রতি ১০ সেকেন্ডে নতুন তথ্য। গ্রাফে ডাটাবেসের রেকর্ড গণনা করা হয়; নমুনা
-            রেকর্ড থাকলে সেটিও অন্তর্ভুক্ত। কালেক্টর শুধু প্রকৃত heartbeat পেলেই সংযুক্ত
-            দেখাবে।
-          </span>
-          <Link href="/system">পাইপলাইন কীভাবে চলে ↗</Link>
+            <IconInfo size={13} />{b("প্রতি ১০ সেকেন্ডে নতুন তথ্য। গ্রাফে ডাটাবেসের রেকর্ড গণনা করা হয়; নমুনা রেকর্ড থাকলে সেটিও অন্তর্ভুক্ত। কালেক্টর শুধু প্রকৃত heartbeat পেলেই সংযুক্ত দেখাবে।", "New data every 10 seconds. The graphs count database records; sample records are included when present. The collector counts as connected only when a real heartbeat arrived.")}</span>
+          <Link href="/system">{b("পাইপলাইন কীভাবে চলে ↗", "How the pipeline runs ↗")}</Link>
         </div>
         <div className={s.srOnly} aria-live="polite">
           {error

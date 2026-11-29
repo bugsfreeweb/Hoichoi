@@ -21,6 +21,7 @@ import clsx from "clsx";
 import TactileToggle from "@/components/mv/ui/TactileToggle";
 import { playNotificationChime, isSoundEnabled, toggleSound, playClick } from "@/lib/mv/sound";
 import { bn } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 type AlertKind = "breaking" | "fact" | "sync" | "security";
 
@@ -113,6 +114,7 @@ const KIND_META: Record<AlertKind, { label: string; color: string; Icon: typeof 
 };
 
 export default function NotificationHUD() {
+  const b = useBi();
   const [settings, setSettings] = useState<NotifySettings>(DEFAULT_SETTINGS);
   const [hydrated, setHydrated] = useState(false);
   const [activeAlert, setActiveAlert] = useState<WireAlert | null>(null);
@@ -285,14 +287,11 @@ export default function NotificationHUD() {
                       href={`/post/${activeAlert.slug}`}
                       onClick={dismissToast}
                       className="group inline-flex items-center gap-1 text-[12.5px] font-semibold text-mist-100"
-                    >
-                      প্রতিবেদনটি পড়ুন
-                      <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    >{b("প্রতিবেদনটি পড়ুন", "Read the report")}<ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                     </Link>
                   ) : (
                     <span className="mono-label flex items-center gap-1 text-mint-400">
-                      <CheckCircle2 className="h-3 w-3" /> ডেটাবেসে সিঙ্কড
-                    </span>
+                      <CheckCircle2 className="h-3 w-3" />{b("ডেটাবেসে সিঙ্কড", "Synced to the database")}</span>
                   )}
                   <button
                     onClick={() => {
@@ -300,9 +299,7 @@ export default function NotificationHUD() {
                       update({ toasts: false });
                     }}
                     className="mono-label text-mist-400 transition-colors hover:text-mist-200"
-                  >
-                    পপ-আপ বন্ধ করুন
-                  </button>
+                  >{b("পপ-আপ বন্ধ করুন", "Close the pop-up")}</button>
                 </div>
               </div>
 
@@ -310,7 +307,7 @@ export default function NotificationHUD() {
                 type="button"
                 onClick={dismissToast}
                 className="grid h-6 w-6 shrink-0 place-items-center rounded-lg text-mist-400 hover:bg-white/10 hover:text-mist-100"
-                aria-label="বিজ্ঞপ্তি বন্ধ করুন"
+                aria-label={b("বিজ্ঞপ্তি বন্ধ করুন", "Close notifications")}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -344,7 +341,7 @@ export default function NotificationHUD() {
                     <Radio className="h-4.5 w-4.5" />
                   </span>
                   <div>
-                    <h2 className="font-display-bn text-xl text-mist-100">হৈচৈ লাইভ ওয়্যার</h2>
+                    <h2 className="font-display-bn text-xl text-mist-100">{b("হৈচৈ লাইভ ওয়্যার", "Hoichoi live wire")}</h2>
                     <p className="mono-label text-mist-400">
                       {settings.enabled ? "বিজ্ঞপ্তি সক্রিয়" : "বিজ্ঞপ্তি বন্ধ"}
                     </p>
@@ -358,7 +355,7 @@ export default function NotificationHUD() {
                       playClick(680);
                       setShowSettings((v) => !v);
                     }}
-                    aria-label="বিজ্ঞপ্তি সেটিংস"
+                    aria-label={b("বিজ্ঞপ্তি সেটিংস", "Notification settings")}
                     className={clsx(
                       "grid h-8 w-8 place-items-center rounded-lg border transition-colors",
                       showSettings
@@ -372,7 +369,7 @@ export default function NotificationHUD() {
                   <button
                     type="button"
                     onClick={closeDrawer}
-                    aria-label="বন্ধ করুন"
+                    aria-label={b("বন্ধ করুন", "Close")}
                     className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-mist-300 hover:bg-white/5"
                   >
                     <X className="h-4 w-4" />
@@ -390,12 +387,12 @@ export default function NotificationHUD() {
                     className="overflow-hidden border-b border-white/10 bg-ink-950/50"
                   >
                     <div className="space-y-4 p-5">
-                      <p className="mono-label text-mist-400">পাঠকের বিজ্ঞপ্তি নিয়ন্ত্রণ</p>
+                      <p className="mono-label text-mist-400">{b("পাঠকের বিজ্ঞপ্তি নিয়ন্ত্রণ", "Reader notification controls")}</p>
 
                       <div className="surface flex items-center justify-between gap-3 rounded-xl p-3.5">
                         <div>
-                          <p className="text-[13.5px] font-semibold text-mist-100">বিজ্ঞপ্তি চালু রাখুন</p>
-                          <p className="mt-0.5 text-[12px] text-mist-400">বন্ধ করলে ঘণ্টা ও সব পপ-আপ নিষ্ক্রিয় হবে</p>
+                          <p className="text-[13.5px] font-semibold text-mist-100">{b("বিজ্ঞপ্তি চালু রাখুন", "Keep notifications on")}</p>
+                          <p className="mt-0.5 text-[12px] text-mist-400">{b("বন্ধ করলে ঘণ্টা ও সব পপ-আপ নিষ্ক্রিয় হবে", "Turning this off disables the bell and every pop-up")}</p>
                         </div>
                         <TactileToggle
                           checked={settings.enabled}
@@ -406,8 +403,8 @@ export default function NotificationHUD() {
 
                       <div className="surface flex items-center justify-between gap-3 rounded-xl p-3.5">
                         <div>
-                          <p className="text-[13.5px] font-semibold text-mist-100">স্বয়ংক্রিয় পপ-আপ</p>
-                          <p className="mt-0.5 text-[12px] text-mist-400">পর্দার কোণে ভাসমান বার্তা দেখাবে</p>
+                          <p className="text-[13.5px] font-semibold text-mist-100">{b("স্বয়ংক্রিয় পপ-আপ", "Automatic pop-ups")}</p>
+                          <p className="mt-0.5 text-[12px] text-mist-400">{b("পর্দার কোণে ভাসমান বার্তা দেখাবে", "Shows a floating message in the corner of the screen")}</p>
                         </div>
                         <TactileToggle
                           checked={settings.toasts}
@@ -419,8 +416,8 @@ export default function NotificationHUD() {
 
                       <div className="surface flex items-center justify-between gap-3 rounded-xl p-3.5">
                         <div>
-                          <p className="text-[13.5px] font-semibold text-mist-100">বিজ্ঞপ্তির শব্দ</p>
-                          <p className="mt-0.5 text-[12px] text-mist-400">নতুন খবর এলে মৃদু চাইম বাজবে</p>
+                          <p className="text-[13.5px] font-semibold text-mist-100">{b("বিজ্ঞপ্তির শব্দ", "Notification sound")}</p>
+                          <p className="mt-0.5 text-[12px] text-mist-400">{b("নতুন খবর এলে মৃদু চাইম বাজবে", "A soft chime plays when new news arrives")}</p>
                         </div>
                         <TactileToggle
                           checked={soundOn}
@@ -431,7 +428,7 @@ export default function NotificationHUD() {
                       </div>
 
                       <div>
-                        <p className="mono-label mb-2.5 text-mist-400">কোন ধরনের খবর পেতে চান</p>
+                        <p className="mono-label mb-2.5 text-mist-400">{b("কোন ধরনের খবর পেতে চান", "Which kinds of news do you want")}</p>
                         <div className="space-y-2">
                           {(Object.keys(KIND_META) as AlertKind[]).map((kind) => (
                             <div
@@ -460,9 +457,7 @@ export default function NotificationHUD() {
                           update(DEFAULT_SETTINGS);
                         }}
                         className="mono-label w-full rounded-lg border border-white/12 py-2.5 text-mist-300 transition-colors hover:border-white/25 hover:text-mist-100"
-                      >
-                        ডিফল্ট সেটিংসে ফিরুন
-                      </button>
+                      >{b("ডিফল্ট সেটিংসে ফিরুন", "Back to default settings")}</button>
                     </div>
                   </motion.div>
                 ) : null}
@@ -499,8 +494,7 @@ export default function NotificationHUD() {
                   }}
                   className="mono-label ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-mist-400 hover:text-mist-100"
                 >
-                  <Trash2 className="h-3 w-3" /> সাফ
-                </button>
+                  <Trash2 className="h-3 w-3" />{b("সাফ", "CLEAR")}</button>
               </div>
 
               {/* List */}
@@ -508,15 +502,11 @@ export default function NotificationHUD() {
                 {!settings.enabled ? (
                   <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center">
                     <BellOff className="mx-auto h-6 w-6 text-mist-400" />
-                    <p className="mt-3 text-[14px] font-semibold text-mist-200">বিজ্ঞপ্তি বন্ধ আছে</p>
-                    <p className="mt-1 text-[12.5px] text-mist-400">
-                      উপরের সেটিংস আইকনে চাপ দিয়ে আবার চালু করতে পারেন।
-                    </p>
+                    <p className="mt-3 text-[14px] font-semibold text-mist-200">{b("বিজ্ঞপ্তি বন্ধ আছে", "Notifications are off")}</p>
+                    <p className="mt-1 text-[12.5px] text-mist-400">{b("উপরের সেটিংস আইকনে চাপ দিয়ে আবার চালু করতে পারেন।", "Turn them back on from the settings icon above.")}</p>
                   </div>
                 ) : visibleAlerts.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-[13px] text-mist-400">
-                    এই মুহূর্তে নতুন কোনো আপডেট নেই।
-                  </div>
+                  <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-[13px] text-mist-400">{b("এই মুহূর্তে নতুন কোনো আপডেট নেই।", "No new update right now.")}</div>
                 ) : (
                   visibleAlerts.map((alert) => {
                     const meta = KIND_META[alert.type];
@@ -537,8 +527,7 @@ export default function NotificationHUD() {
                             href={`/post/${alert.slug}`}
                             onClick={closeDrawer}
                             className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-mist-100"
-                          >
-                            বিস্তারিত প্রতিবেদন <ChevronRight className="h-3.5 w-3.5" />
+                          >{b("বিস্তারিত প্রতিবেদন", "Detailed report")}<ChevronRight className="h-3.5 w-3.5" />
                           </Link>
                         ) : null}
                       </div>
@@ -548,7 +537,7 @@ export default function NotificationHUD() {
               </div>
 
               <div className="flex items-center justify-between border-t border-white/10 bg-ink-950/60 p-4">
-                <p className="mono-label text-mist-400">প্রতি ১০ সেকেন্ডে স্বয়ংক্রিয় রান</p>
+                <p className="mono-label text-mist-400">{b("প্রতি ১০ সেকেন্ডে স্বয়ংক্রিয় রান", "Automatic run every 10 seconds")}</p>
                 <span className="mono-label flex items-center gap-1.5 text-mist-400">
                   {soundOn ? <Volume2 className="h-3 w-3 text-mint-400" /> : <VolumeX className="h-3 w-3" />}
                   {soundOn ? "শব্দ চালু" : "শব্দ বন্ধ"}

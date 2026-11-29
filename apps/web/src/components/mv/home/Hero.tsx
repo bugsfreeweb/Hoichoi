@@ -33,6 +33,7 @@ import { PLACEHOLDER_IMAGE } from "@/lib/mv/images";
 import { useMvData } from "@/components/mv/ui/mv-data";
 import type { SyncPoint } from "@/lib/mv/data";
 import { bn, bnCompact } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 export interface HeroProps {
   variant: string;
@@ -64,6 +65,7 @@ function getSparks(series: SyncPoint[]) {
 }
 
 function ChainStrip() {
+  const b = useBi();
   return (
     <div className="mask-fade-r overflow-hidden border-y border-white/8 py-2.5">
       <Marquee speed="slow">
@@ -76,9 +78,7 @@ function ChainStrip() {
             <span
               className="h-1 w-1 rounded-full"
               style={{ background: "var(--accent)" }}
-            />
-            প্রতি ৮ ঘণ্টায় অটোমেটেড রান
-            <span
+            />{b("প্রতি ৮ ঘণ্টায় অটোমেটেড রান", "Automated runs every 8 hours")}<span
               className="h-1 w-1 rounded-full"
               style={{ background: "var(--accent)" }}
             />
@@ -97,6 +97,7 @@ function SplitHero({
   totals: HeroProps["totals"];
   density: HeroProps["density"];
 }) {
+  const b = useBi();
   const { syncSeries: SYNC_SERIES } = useMvData();
   const { spark, sparkPub } = getSparks(SYNC_SERIES);
   return (
@@ -115,9 +116,7 @@ function SplitHero({
           </h1>
           <p className="mt-5 max-w-xl font-display-bn text-[clamp(1.25rem,2.6vw,1.9rem)] leading-snug text-mist-200">
             {HOME_META.tagline} —{" "}
-            <span className="text-gradient">
-              শহর ফিডে যা বলে, আমরা তা যাচাই করে লিখি।
-            </span>
+            <span className="text-gradient">{b("শহর ফিডে যা বলে, আমরা তা যাচাই করে লিখি।", "What the city feeds say, we verify and write.")}</span>
           </p>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-mist-400">
             {HOME_META.intro}
@@ -125,14 +124,11 @@ function SplitHero({
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Magnetic>
-              <Btn href="#latest">সর্বশেষ সংগ্রহ পড়ুন</Btn>
+              <Btn href="#latest">{b("সর্বশেষ সংগ্রহ পড়ুন", "Read the latest collection")}</Btn>
             </Magnetic>
-            <Btn href="/admin" variant="outline">
-              অ্যাডমিন প্যানেল
-            </Btn>
+            <Btn href="/admin" variant="outline">{b("অ্যাডমিন প্যানেল", "Admin panel")}</Btn>
             <Btn href="#live-insights" variant="ghost" icon={false}>
-              <ArrowDown className="h-4 w-4" /> লাইভ গ্রাফ
-            </Btn>
+              <ArrowDown className="h-4 w-4" />{b("লাইভ গ্রাফ", "Live graph")}</Btn>
           </div>
 
           <div className="mt-10 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/8 bg-white/8 sm:grid-cols-4">
@@ -168,13 +164,10 @@ function SplitHero({
           <div className="surface-hi relative overflow-hidden rounded-2xl p-6">
             <div className="flex items-center justify-between">
               <span className="mono-label flex items-center gap-2 text-mist-300">
-                <LiveDot /> লাইভ সিঙ্ক
-              </span>
+                <LiveDot />{b("লাইভ সিঙ্ক", "Live sync")}</span>
               <LiveClock className="mono-label text-mist-400" />
             </div>
-            <p className="mt-4 font-display-bn text-2xl text-mist-100">
-              সর্বশেষ তথ্য
-            </p>
+            <p className="mt-4 font-display-bn text-2xl text-mist-100">{b("সর্বশেষ তথ্য", "Latest figures")}</p>
             <p className="mt-1 text-[13px] text-mist-400">
               সর্বশেষ নথিভুক্ত রান ·{" "}
               <span className="text-mist-200">
@@ -184,13 +177,13 @@ function SplitHero({
 
             <div className="mt-6 space-y-4">
               <SparklineWrap
-                label="সংগৃহীত"
+                label={b("সংগৃহীত", "Collected")}
                 data={spark}
                 color="#ff5c38"
                 value={totals.collected}
               />
               <SparklineWrap
-                label="প্রকাশিত"
+                label={b("প্রকাশিত", "Published")}
                 data={sparkPub}
                 color="#f5a524"
                 value={totals.published}
@@ -234,9 +227,7 @@ function SplitHero({
             <Link
               href="#live-insights"
               className="mt-6 flex items-center justify-between rounded-xl border border-white/10 px-4 py-3 text-[13.5px] font-medium text-mist-100 transition-all hover:border-white/25 hover:bg-white/[0.04]"
-            >
-              লাইভ গ্রাফ দেখুন
-              <ArrowDown className="h-4 w-4" />
+            >{b("লাইভ গ্রাফ দেখুন", "View the live graph")}<ArrowDown className="h-4 w-4" />
             </Link>
           </div>
         </div>
@@ -250,11 +241,12 @@ function SplitHero({
 
 /* ───────────────── variant 2 · cinematic ───────────────── */
 function CinemaHero({ totals }: { totals: HeroProps["totals"] }) {
+  const b = useBi();
   return (
     <section className="relative min-h-[92vh] overflow-hidden">
       <img
         src={PLACEHOLDER_IMAGE}
-        alt="শহরের রাতের দৃশ্য"
+        alt={b("শহরের রাতের দৃশ্য", "A night view of the city")}
         className="ken-burns absolute inset-0 h-full w-full object-cover opacity-45"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/55 to-ink-950" />
@@ -275,26 +267,17 @@ function CinemaHero({ totals }: { totals: HeroProps["totals"] }) {
           </Badge>
         </div>
 
-        <h1 className="font-display-bn max-w-5xl text-[clamp(2.6rem,7.6vw,6rem)] leading-[1.02] text-mist-100">
-          শহরের <span className="text-gradient">হৈচৈ</span>,
-          <br />
-          সংবাদের ভাষায়।
-        </h1>
-        <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-mist-300 md:text-[17px]">
-          ফিড থেকে সংগ্রহ, হ্যাশ-ডুপ্লিকেট গেট, কোয়ালিটি গেট পুনর্লিখন আর মানুষের রিভিউ —
-          ছয় ধাপ পেরিয়ে খবর পৌঁছায় আপনার স্ক্রিনে। প্রতি ৮ ঘণ্টায় স্বয়ংক্রিয় রান।
-        </p>
+        <h1 className="font-display-bn max-w-5xl text-[clamp(2.6rem,7.6vw,6rem)] leading-[1.02] text-mist-100">{b("শহরের", "THE CITY'S")}<span className="text-gradient">{b("হৈচৈ", "HOICHOI")}</span>,
+          <br />{b("সংবাদের ভাষায়।", "newsroom voice.")}</h1>
+        <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-mist-300 md:text-[17px]">{b("ফিড থেকে সংগ্রহ, হ্যাশ-ডুপ্লিকেট গেট, কোয়ালিটি গেট পুনর্লিখন আর মানুষের রিভিউ — ছয় ধাপ পেরিয়ে খবর পৌঁছায় আপনার স্ক্রিনে। প্রতি ৮ ঘণ্টায় স্বয়ংক্রিয় রান।", "Collect from feeds, a hash-duplicate gate, quality-gated rewriting and human review — news crosses six steps before it reaches your screen. Automated every 8 hours.")}</p>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">
           <Magnetic>
-            <Btn href="#latest">সর্বশেষ পড়ুন</Btn>
+            <Btn href="#latest">{b("সর্বশেষ পড়ুন", "Read the latest")}</Btn>
           </Magnetic>
-          <Btn href="#live-insights" variant="outline">
-            ডেটা দেখুন
-          </Btn>
+          <Btn href="#live-insights" variant="outline">{b("ডেটা দেখুন", "See the data")}</Btn>
           <Btn href="/admin" variant="ghost" icon={false}>
-            <Sparkles className="h-4 w-4" /> ডেস্ক লঞ্চ
-          </Btn>
+            <Sparkles className="h-4 w-4" />{b("ডেস্ক লঞ্চ", "Launch the desk")}</Btn>
         </div>
 
         <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
@@ -353,7 +336,7 @@ function CinemaHero({ totals }: { totals: HeroProps["totals"] }) {
               style={{ background: "var(--accent)" }}
             />
           </span>
-          <span className="mono-label">SCROLL · নিচে নামুন</span>
+          <span className="mono-label">{b("SCROLL · নিচে নামুন", "SCROLL · keep going")}</span>
         </div>
       </div>
     </section>
@@ -368,6 +351,7 @@ function BentoHero({
   totals: HeroProps["totals"];
   density: HeroProps["density"];
 }) {
+  const b = useBi();
   const {
     syncSeries: SYNC_SERIES,
     pipelineGauges: PIPELINE_GAUGES,
@@ -384,8 +368,7 @@ function BentoHero({
           />
           <div className="relative">
             <Badge tone="hot">
-              <LiveDot tone="hot" /> এই সিঙ্কের প্রধান কনটেন্ট
-            </Badge>
+              <LiveDot tone="hot" />{b("এই সিঙ্কের প্রধান কনটেন্ট", "Lead story of this sync")}</Badge>
             <h1 className="font-display-bn mt-6 text-[clamp(2.4rem,5.4vw,4.4rem)] leading-[1.05] text-mist-100">
               <Scramble text="হৈচৈ!" />
               <span className="mt-3 block text-[clamp(1.1rem,2.1vw,1.6rem)] font-normal text-mist-300">
@@ -398,18 +381,16 @@ function BentoHero({
           </div>
           <div className="relative mt-8 flex flex-wrap gap-3">
             <Magnetic>
-              <Btn href="#latest">সর্বশেষ সংগ্রহ</Btn>
+              <Btn href="#latest">{b("সর্বশেষ সংগ্রহ", "Latest collection")}</Btn>
             </Magnetic>
-            <Btn href="/admin" variant="outline">
-              ডেস্ক লঞ্চ
-            </Btn>
+            <Btn href="/admin" variant="outline">{b("ডেস্ক লঞ্চ", "Launch the desk")}</Btn>
           </div>
         </div>
 
         <div className="surface relative col-span-1 overflow-hidden rounded-2xl p-5 lg:row-span-2">
           <img
             src={PLACEHOLDER_IMAGE}
-            alt="নিউজরুম"
+            alt={b("নিউজরুম", "The newsroom")}
             className="ken-burns absolute inset-0 h-full w-full object-cover opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/50 to-transparent" />
@@ -420,20 +401,17 @@ function BentoHero({
             >
               AUTOMATION PIPELINE
             </span>
-            <p className="font-display-bn text-xl leading-snug text-mist-100">
-              প্রতি ৮ ঘণ্টায় ছয় ধাপ, মানুষের যাচাই।
-            </p>
+            <p className="font-display-bn text-xl leading-snug text-mist-100">{b("প্রতি ৮ ঘণ্টায় ছয় ধাপ, মানুষের যাচাই।", "Six steps every 8 hours, verified by people.")}</p>
             <Link
               href="#pipeline"
               className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-mist-200 hover:text-white"
-            >
-              পুরো ব্লুপ্রিন্ট <ArrowDown className="h-3.5 w-3.5" />
+            >{b("পুরো ব্লুপ্রিন্ট", "The full blueprint")}<ArrowDown className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
 
         <div className="surface card-lift col-span-1 rounded-2xl p-5">
-          <p className="mono-label text-mist-400">সংগৃহীত রেকর্ড</p>
+          <p className="mono-label text-mist-400">{b("সংগৃহীত রেকর্ড", "Records collected")}</p>
           <p className="font-latin mt-2 text-4xl font-bold text-mist-100">
             <CountUp value={totals.collected} />
           </p>
@@ -443,7 +421,7 @@ function BentoHero({
         </div>
 
         <div className="surface card-lift col-span-1 rounded-2xl p-5">
-          <p className="mono-label text-mist-400">প্রকাশিত</p>
+          <p className="mono-label text-mist-400">{b("প্রকাশিত", "Published")}</p>
           <p
             className="font-latin mt-2 text-4xl font-bold"
             style={{ color: "#f5a524" }}
@@ -512,6 +490,7 @@ const CONSOLE_LINES = [
 ];
 
 function TerminalHero({ totals }: { totals: HeroProps["totals"] }) {
+  const b = useBi();
   return (
     <SectionShell density="comfortable" className="pt-10">
       <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
@@ -527,11 +506,8 @@ function TerminalHero({ totals }: { totals: HeroProps["totals"] }) {
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Btn href="#live-insights" icon={false}>
-              <Terminal className="h-4 w-4" /> রান লগ দেখুন
-            </Btn>
-            <Btn href="/admin" variant="outline">
-              কনফিগ
-            </Btn>
+              <Terminal className="h-4 w-4" />{b("রান লগ দেখুন", "View the run log")}</Btn>
+            <Btn href="/admin" variant="outline">{b("কনফিগ", "Config")}</Btn>
           </div>
           <div className="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
@@ -611,16 +587,15 @@ function CenterHero({
   totals: HeroProps["totals"];
   density: HeroProps["density"];
 }) {
+  const b = useBi();
   return (
     <SectionShell density={density} className="pt-12 text-center md:pt-20">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex flex-wrap items-center justify-center gap-2.5">
           <Badge tone="hot">
-            <LiveDot tone="hot" /> লাইভ বাংলা সংবাদকক্ষ
-          </Badge>
+            <LiveDot tone="hot" />{b("লাইভ বাংলা সংবাদকক্ষ", "Live Bangla newsroom")}</Badge>
           <Badge tone="ok">
-            <ShieldCheck className="h-3 w-3" /> কোয়ালিটি গেট সক্রিয়
-          </Badge>
+            <ShieldCheck className="h-3 w-3" />{b("কোয়ালিটি গেট সক্রিয়", "Quality gate active")}</Badge>
         </div>
 
         <h1 className="font-display-bn text-[clamp(2.8rem,7.5vw,5.5rem)] leading-[1.04] text-mist-100">
@@ -636,11 +611,9 @@ function CenterHero({
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Magnetic>
-            <Btn href="#latest">সর্বশেষ খবর পড়ুন</Btn>
+            <Btn href="#latest">{b("সর্বশেষ খবর পড়ুন", "Read the latest stories")}</Btn>
           </Magnetic>
-          <Btn href="#live-insights" variant="outline">
-            লাইভ নলেজ গ্রাফ
-          </Btn>
+          <Btn href="#live-insights" variant="outline">{b("লাইভ নলেজ গ্রাফ", "Live knowledge graph")}</Btn>
         </div>
 
         <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4">

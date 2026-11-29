@@ -24,6 +24,7 @@ import PostImage from "@/components/mv/ui/PostImage";
 import { Reveal, Stagger, StaggerItem } from "@/components/mv/ui/motion";
 import type { PostRecord } from "@/lib/mv/posts";
 import { bn, bnCompact, timeAgo } from "@/lib/mv/format";
+import { useBi, useLocale } from "@/components/i18n/LocaleProvider";
 
 export default function Latest({
   variant,
@@ -89,13 +90,14 @@ function Grid({
   posts: PostRecord[];
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <SectionShell id="latest" density={density}>
       <SectionHead
         kicker="▚ TODAY'S COLLECTION · AUTO-CURATED"
         title={
-          <>
-            আজকের <span className="text-gradient">সংগ্রহ</span>
+          <>{b("আজকের", "TODAY'S")}<span className="text-gradient">{b("সংগ্রহ", "collection")}</span>
           </>
         }
         desc="প্রতিটি কার্ডের হ্যাশ স্ট্যাম্প দেখুন — এটাই এর জন্মসনদ। একই খবর দুইবার এখানে জায়গা পায় না; পায় শুধু যাচাই করা, পুনর্লিখিত সংস্করণ।"
@@ -148,7 +150,7 @@ function Grid({
                     <PostStats post={p} />
                     <div className="mt-3 flex items-center justify-between">
                       <span className="mono-label text-mist-400">
-                        {timeAgo(p.publishedAt)}
+                        {timeAgo(p.publishedAt, locale)}
                       </span>
                       <span
                         className="grid h-8 w-8 place-items-center rounded-full border border-white/10 text-mist-300 transition-all duration-400 group-hover:border-transparent group-hover:text-ink-950"
@@ -184,13 +186,14 @@ function EditorialList({
   posts: PostRecord[];
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   return (
     <SectionShell id="latest" density={density}>
       <SectionHead
         kicker="▚ EDITORIAL INDEX"
         title={
-          <>
-            সর্বশেষ <span className="text-gradient">নথিভুক্ত তালিকা</span>
+          <>{b("সর্বশেষ", "LATEST")}<span className="text-gradient">{b("নথিভুক্ত তালিকা", "logged list")}</span>
           </>
         }
         desc="প্রতিটি সারি একটি প্রতিবেদন — নম্বর, শিরোনাম, ক্যাটাগরি ও যাচাই স্কোর একসঙ্গে।"
@@ -217,7 +220,7 @@ function EditorialList({
                     className="mono-label mb-2"
                     style={{ color: "var(--accent)" }}
                   >
-                    {p.category} · {timeAgo(p.publishedAt)}
+                    {p.category} · {timeAgo(p.publishedAt, locale)}
                   </p>
                   <h3 className="font-display-bn text-[clamp(1.25rem,2.4vw,1.7rem)] leading-[1.35] text-mist-100 transition-colors group-hover:text-white">
                     {p.title}
@@ -253,6 +256,8 @@ function Masonry({
   posts: PostRecord[];
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const cols = [[], [], []] as PostRecord[][];
   posts.forEach((p, i) => cols[i % 3]?.push(p));
   return (
@@ -260,8 +265,7 @@ function Masonry({
       <SectionHead
         kicker="▚ MOSAIC · AUTO-CURATED"
         title={
-          <>
-            সংগ্রহের <span className="text-gradient">মোজাইক</span>
+          <>{b("সংগ্রহের", "the collection's")}<span className="text-gradient">{b("মোজাইক", "MOSAIC")}</span>
           </>
         }
         desc="অসম উচ্চতার কার্ড — চোখ যেখানে খুশি আটকাক।"
@@ -327,7 +331,7 @@ function Masonry({
                       </div>
                       <div className="relative mt-6 flex items-center justify-between border-t border-white/8 pt-4">
                         <span className="mono-label text-mist-400">
-                          {timeAgo(p.publishedAt)}
+                          {timeAgo(p.publishedAt, locale)}
                         </span>
                         <span className="mono-label flex items-center gap-1.5 text-mist-300">
                           <Eye className="h-3 w-3" /> {bnCompact(p.views)}
@@ -353,6 +357,8 @@ function Rail({
   posts: PostRecord[];
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const ref = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
 
@@ -377,8 +383,7 @@ function Rail({
         <SectionHead
           kicker="▚ COLLECTION RAIL"
           title={
-            <>
-              সংগ্রহের <span className="text-gradient">রেইল</span>
+            <>{b("সংগ্রহের", "the collection's")}<span className="text-gradient">{b("রেইল", "RAIL")}</span>
             </>
           }
           desc="পাশে স্ক্রল করুন অথবা তীর চিহ্ন ব্যবহার করুন।"
@@ -387,14 +392,14 @@ function Rail({
               <button
                 onClick={() => nudge(-1)}
                 className="grid h-10 w-10 place-items-center rounded-full border border-white/12 text-mist-200 transition-all hover:border-white/30 hover:bg-white/5"
-                aria-label="আগের"
+                aria-label={b("আগের", "Previous")}
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={() => nudge(1)}
                 className="grid h-10 w-10 place-items-center rounded-full border border-white/12 text-mist-200 transition-all hover:border-white/30 hover:bg-white/5"
-                aria-label="পরবর্তী"
+                aria-label={b("পরবর্তী", "Next")}
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -444,12 +449,8 @@ function Rail({
             <Badge tone="hot">
               <LiveDot tone="hot" /> LATEST
             </Badge>
-            <p className="font-display-bn text-lg text-mist-100">
-              সর্বশেষ প্রকাশিত সংবাদ
-            </p>
-            <Btn href="/admin" variant="outline" className="mt-2">
-              ডেস্ক দেখুন
-            </Btn>
+            <p className="font-display-bn text-lg text-mist-100">{b("সর্বশেষ প্রকাশিত সংবাদ", "Latest published stories")}</p>
+            <Btn href="/admin" variant="outline" className="mt-2">{b("ডেস্ক দেখুন", "See the desk")}</Btn>
           </div>
         </div>
       </div>
@@ -477,6 +478,8 @@ function FeaturedSplit({
   posts: PostRecord[];
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
+  const { locale } = useLocale();
   const [first, ...rest] = posts;
   if (!first) return null;
   return (
@@ -484,8 +487,7 @@ function FeaturedSplit({
       <SectionHead
         kicker="EDITORIAL FEATURE & WIRE"
         title={
-          <>
-            প্রধান ও <span className="text-gradient">সংগৃহীত তালিকা</span>
+          <>{b("প্রধান ও", "Lead and")}<span className="text-gradient">{b("সংগৃহীত তালিকা", "collected list")}</span>
           </>
         }
         desc="এক নজরে প্রধান সংবাদ ও তার পাশে সাম্প্রতিক ওয়্যার ফিড।"
@@ -522,7 +524,7 @@ function FeaturedSplit({
         </Link>
 
         <div className="surface rounded-3xl p-6">
-          <p className="mono-label mb-4 text-mist-400">ওয়্যারে যুক্ত অন্যান্য খবর</p>
+          <p className="mono-label mb-4 text-mist-400">{b("ওয়্যারে যুক্ত অন্যান্য খবর", "other news in the wire")}</p>
           <div className="space-y-3 divide-y divide-white/8">
             {rest.slice(0, 4).map((p) => (
               <Link
@@ -547,7 +549,7 @@ function FeaturedSplit({
                     {p.title}
                   </span>
                   <span className="mono-label mt-1 block text-mist-400">
-                    {timeAgo(p.publishedAt)}
+                    {timeAgo(p.publishedAt, locale)}
                   </span>
                 </span>
               </Link>

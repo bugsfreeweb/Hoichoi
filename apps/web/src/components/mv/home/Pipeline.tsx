@@ -19,6 +19,7 @@ import {
 } from "@/components/mv/ui/motion";
 import { useMvData } from "@/components/mv/ui/mv-data";
 import { bn } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 export default function Pipeline({
   variant,
@@ -40,6 +41,7 @@ function FlowLine({
 }: {
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const { pipelineSteps: PIPELINE_STEPS } = useMvData();
   return (
     <SectionShell id="pipeline" density={density}>
@@ -48,14 +50,12 @@ function FlowLine({
         title={
           <>
             ফিড থেকে প্রকাশ — ছয় ধাপ,{" "}
-            <span className="text-gradient">মানুষের যাচাই।</span>
+            <span className="text-gradient">{b("মানুষের যাচাই।", "human verification.")}</span>
           </>
         }
         desc="আলোর বিন্দুটি রাস্তাটা দেখিয়ে দিচ্ছে — প্রতিটি রানে ডেটা ঠিক এই পথ ধরে এগোয়: সোর্স থেকে শট, শট থেকে হ্যাশ, হ্যাশ পেরোলে লেখা, লেখা শেষে সোজা প্রোডাকশনে।"
         right={
-          <Btn href="/admin" variant="outline">
-            পুরো ব্লুপ্রিন্ট
-          </Btn>
+          <Btn href="/admin" variant="outline">{b("পুরো ব্লুপ্রিন্ট", "the full blueprint")}</Btn>
         }
       />
 
@@ -165,8 +165,7 @@ function FlowLine({
             <Link
               href="#live-insights"
               className="mono-label ml-auto flex items-center gap-1.5 text-mist-200 transition-colors hover:text-white"
-            >
-              রান মেট্রিক্স দেখুন <ArrowRight className="h-3 w-3" />
+            >{b("রান মেট্রিক্স দেখুন", "See run metrics")}<ArrowRight className="h-3 w-3" />
             </Link>
           </div>
         </div>
@@ -181,14 +180,14 @@ function BlueprintSteps({
 }: {
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const { pipelineSteps: PIPELINE_STEPS } = useMvData();
   return (
     <SectionShell id="pipeline" density={density}>
       <SectionHead
         kicker="BLUEPRINT · 6 STAGES"
         title={
-          <>
-            পাইপলাইনের <span className="text-gradient">ব্লুপ্রিন্ট</span>
+          <>{b("পাইপলাইনের", "the pipeline's")}<span className="text-gradient">{b("ব্লুপ্রিন্ট", "BLUEPRINT")}</span>
           </>
         }
         desc="প্রতিটি ধাপ আলাদাভাবে লগ করা, আলাদাভাবে ব্যর্থ হতে পারে — এবং আলাদাভাবে রিট্রাই হয়।"
@@ -244,6 +243,7 @@ function FunnelVariant({
 }: {
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const { funnelStages: FUNNEL_STAGES } = useMvData();
   const total = FUNNEL_STAGES[0]?.count ?? 0;
   const yieldPct = FUNNEL_STAGES[FUNNEL_STAGES.length - 1]?.pct ?? 0;
@@ -254,7 +254,7 @@ function FunnelVariant({
         title={
           <>
             সংগ্রহ থেকে প্রকাশ —{" "}
-            <span className="text-gradient">কতটুকু টিকে থাকে</span>
+            <span className="text-gradient">{b("কতটুকু টিকে থাকে", "how much survives")}</span>
           </>
         }
         desc={`${bn(total)}টি সংগৃহীত রেকর্ডের মধ্যে কতগুলো হ্যাশ-গেট পেরোয়, কতগুলো রিরাইট হয়, আর কতগুলো শেষ পর্যন্ত প্রকাশিত হয়।`}
@@ -275,11 +275,7 @@ function FunnelVariant({
                   %
                 </span>
               </p>
-              <p className="mt-3 text-[13.5px] leading-relaxed text-mist-400">
-                প্রতি পাঁচটি সংগৃহীত রেকর্ডের একটি প্রকাশিত প্রতিবেদনে রূপান্তরিত হয়।
-                বাকিগুলো ডুপ্লিকেট গেটে আটকায় অথবা কোয়ালিটি গেট স্কোর ০.৯০-এর নিচে
-                থাকে।
-              </p>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-mist-400">{b("প্রতি পাঁচটি সংগৃহীত রেকর্ডের একটি প্রকাশিত প্রতিবেদনে রূপান্তরিত হয়। বাকিগুলো ডুপ্লিকেট গেটে আটকায় অথবা কোয়ালিটি গেট স্কোর ০.৯০-এর নিচে থাকে।", "One in five collected records becomes a published story. The rest are stopped by the duplicate gate or score below 0.90 on the quality gate.")}</p>
             </div>
             <div className="mt-6 space-y-2.5">
               {FUNNEL_STAGES.slice(0, 3).map((f) => (
@@ -298,9 +294,7 @@ function FunnelVariant({
               href="#live-insights"
               variant="outline"
               className="mt-6 w-full justify-center"
-            >
-              বিস্তারিত মেট্রিক্স
-            </Btn>
+            >{b("বিস্তারিত মেট্রিক্স", "Detailed metrics")}</Btn>
           </div>
         </Reveal>
       </div>
@@ -314,14 +308,14 @@ function VerticalSteps({
 }: {
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const { pipelineSteps: PIPELINE_STEPS } = useMvData();
   return (
     <SectionShell id="pipeline" density={density}>
       <SectionHead
         kicker="EDITORIAL WORKFLOW"
         title={
-          <>
-            ধাপে ধাপে <span className="text-gradient">যাচাই ও প্রকাশ</span>
+          <>{b("ধাপে ধাপে", "step by step")}<span className="text-gradient">{b("যাচাই ও প্রকাশ", "VERIFY & PUBLISH")}</span>
           </>
         }
         desc="প্রতিটি খবরের পেছনে ছয়টি ধারাবাহিক সম্পাদকীয় ও প্রযুক্তিগত ধাপ।"
@@ -361,14 +355,14 @@ function TerminalPipeline({
 }: {
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const { runLog: RUN_LOG } = useMvData();
   return (
     <SectionShell id="pipeline" density={density}>
       <SectionHead
         kicker="TERMINAL TELEMETRY"
         title={
-          <>
-            পাইপলাইন <span className="text-gradient">লাইভ রান-লগ</span>
+          <>{b("পাইপলাইন", "PIPELINE")}<span className="text-gradient">{b("লাইভ রান-লগ", "live run log")}</span>
           </>
         }
         desc="প্রতিটি রানের লাইভ টার্মিনাল লগ ও এক্সিকিউশন টাইম।"

@@ -24,6 +24,7 @@ import { EngagementAreaChart, EngagementPie, RetentionBar, SentimentRadar, Chart
 import type { PostRecord } from "@/lib/mv/posts";
 import { useMvData } from "@/components/mv/ui/mv-data";
 import { bn, bnCompact } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 type Block = { type?: string; text?: string; cite?: string; items?: string[] };
 
@@ -86,6 +87,7 @@ function BlockText({ b, dropCap = false }: { b: Block; dropCap?: boolean }) {
 
 /* ── variant 1 · sticky TOC ───────────────────────────── */
 function StickyToc({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const ref = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const blocks = blocksOf(post);
@@ -110,10 +112,10 @@ function StickyToc({ post, density }: { post: PostRecord; density: "compact" | "
       <div className="grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-14">
         <aside className="hidden lg:block">
           <div className="sticky top-28">
-            <p className="mono-label mb-4 text-mist-400">বিষয়সূচি</p>
+            <p className="mono-label mb-4 text-mist-400">{b("বিষয়সূচি", "CONTENTS")}</p>
             <nav className="space-y-2 border-l border-white/8 pl-4">
               {headings.length === 0 ? (
-                <span className="text-[13px] text-mist-400">এই প্রতিবেদনে উপ-শিরোনাম নেই</span>
+                <span className="text-[13px] text-mist-400">{b("এই প্রতিবেদনে উপ-শিরোনাম নেই", "This report has no subheads")}</span>
               ) : (
                 headings.map((h) => (
                   <a
@@ -128,7 +130,7 @@ function StickyToc({ post, density }: { post: PostRecord; density: "compact" | "
             </nav>
 
             <div className="mt-8">
-              <p className="mono-label mb-2 text-mist-400">রিডিং প্রোগ্রেস</p>
+              <p className="mono-label mb-2 text-mist-400">{b("রিডিং প্রোগ্রেস", "Reading progress")}</p>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/8">
                 <div className="h-full rounded-full transition-all duration-150" style={{ width: `${Math.max(2, progress)}%`, background: "var(--accent)" }} />
               </div>
@@ -177,6 +179,7 @@ function StickyToc({ post, density }: { post: PostRecord; density: "compact" | "
 
 /* ── variant 2 · longform ───────────────────────────── */
 function Longform({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const blocks = blocksOf(post);
   return (
     <SectionShell density={density} className="!pt-4">
@@ -193,13 +196,10 @@ function Longform({ post, density }: { post: PostRecord; density: "compact" | "c
             </Reveal>
           ))}
           <div className="mt-12 rounded-2xl border border-white/8 bg-white/[0.02] p-6">
-            <p className="mono-label mb-2" style={{ color: "var(--accent)" }}>
-              সম্পাদকীয় নোট
-            </p>
+            <p className="mono-label mb-2" style={{ color: "var(--accent)" }}>{b("সম্পাদকীয় নোট", "Editor's note")}</p>
             <p className="text-[15px] leading-relaxed text-mist-300">
               এই প্রতিবেদনটি {sourcePhraseBn({ source_url: post.sourceUrl, source_name: post.source })}
-              অবলম্বনে সংবাদ শৈলীতে পুনর্লিখিত। মূল পোস্টের স্ক্রিনশট আর্কাইভে সংরক্ষিত আছে এবং কনটেন্ট হ্যাশ <span className="font-mono text-mist-100">{post.hash}</span> দিয়ে যাচাই করা যায়।
-            </p>
+              অবলম্বনে সংবাদ শৈলীতে পুনর্লিখিত। মূল পোস্টের স্ক্রিনশট আর্কাইভে সংরক্ষিত আছে এবং কনটেন্ট হ্যাশ <span className="font-mono text-mist-100">{post.hash}</span>{b("দিয়ে যাচাই করা যায়।", "can be verified with.")}</p>
           </div>
         </Reveal>
       </article>
@@ -243,6 +243,7 @@ function WideBlocks({ post, density }: { post: PostRecord; density: "compact" | 
 }
 
 function MagazineBody({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const blocks = blocksOf(post);
   const quote = blocks.find((block) => block.type === "quote");
   return (
@@ -253,7 +254,7 @@ function MagazineBody({ post, density }: { post: PostRecord; density: "compact" 
           {blocks.map((block, index) => <Reveal key={index} y={10}><BlockText b={block} dropCap={index === 0 && block.type === "p"} /></Reveal>)}
         </article>
         <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-          <div className="surface rounded-2xl p-5"><p className="mono-label mb-3 text-mist-400">মূল তথ্য</p><ul className="space-y-3">{post.keyPoints.slice(0, 4).map((point, index) => <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed text-mist-300"><span style={{ color: "var(--accent)" }}>{bn(index + 1)}</span>{point}</li>)}</ul></div>
+          <div className="surface rounded-2xl p-5"><p className="mono-label mb-3 text-mist-400">{b("মূল তথ্য", "KEY FACTS")}</p><ul className="space-y-3">{post.keyPoints.slice(0, 4).map((point, index) => <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed text-mist-300"><span style={{ color: "var(--accent)" }}>{bn(index + 1)}</span>{point}</li>)}</ul></div>
           <div className="surface-hi rounded-2xl p-5"><Quote className="h-5 w-5" style={{ color: "var(--accent)" }} /><p className="font-display-bn mt-3 text-[16px] leading-relaxed text-mist-100">{quote?.text ?? post.dek}</p>{quote?.cite ? <p className="mono-label mt-3 text-mist-400">— {quote.cite}</p> : null}</div>
         </aside>
       </div>
@@ -262,6 +263,7 @@ function MagazineBody({ post, density }: { post: PostRecord; density: "compact" 
 }
 
 function FocusBody({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const [wide, setWide] = useState(false);
   const blocks = blocksOf(post);
   return (
@@ -269,7 +271,7 @@ function FocusBody({ post, density }: { post: PostRecord; density: "compact" | "
       <article className={clsx("surface mx-auto rounded-2xl px-6 py-8 transition-all duration-500 md:px-12 md:py-12", wide ? "max-w-[1000px]" : "max-w-[720px]")}>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4"><p className="mono-label text-mist-400">বিক্ষেপহীন পাঠ · {bn(post.readMinutes)} মিনিট</p><button onClick={() => setWide((value) => !value)} className="rounded-full border border-white/10 px-3 py-1.5 text-[12px] text-mist-300 hover:border-white/25">{wide ? "সরু পাঠ" : "প্রশস্ত পাঠ"}</button></div>
         {blocks.map((block, index) => <BlockText key={index} b={block} dropCap={index === 0 && block.type === "p"} />)}
-        <div className="mt-10 flex items-center justify-between border-t border-white/8 pt-5"><span className="mono-label text-mist-400">শেষ পর্যন্ত পড়ে নিচে যান</span><BookOpenCheck className="h-4 w-4" style={{ color: "var(--accent)" }} /></div>
+        <div className="mt-10 flex items-center justify-between border-t border-white/8 pt-5"><span className="mono-label text-mist-400">{b("শেষ পর্যন্ত পড়ে নিচে যান", "Read to the end and scroll down")}</span><BookOpenCheck className="h-4 w-4" style={{ color: "var(--accent)" }} /></div>
       </article>
     </SectionShell>
   );
@@ -294,12 +296,13 @@ export function PostAnalytics({
 
 /* ── variant 1 · engagement dashboard ───────────────────────────── */
 function EngagementDashboard({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { hourlyViews: HOURLY_VIEWS, engagementMix: ENGAGEMENT_MIX, retention: RETENTION } = useMvData();
   return (
     <SectionShell id="post-analytics" density={density}>
       <SectionHead
         kicker="▚ STORY ANALYTICS"
-        title={<>এই প্রতিবেদন <span className="text-gradient">কীভাবে পড়া হয়েছে</span></>}
+        title={<>{b("এই প্রতিবেদন", "This report")}<span className="text-gradient">{b("কীভাবে পড়া হয়েছে", "how it was read")}</span></>}
         desc="ঘণ্টাভিত্তিক ভিউ, এনগেজমেন্ট মিক্স আর পাঠক কতটা পড়ে শেষ করেছে।"
         right={
           <Badge tone="ok">
@@ -309,17 +312,17 @@ function EngagementDashboard({ post, density }: { post: PostRecord; density: "co
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <Reveal className="lg:col-span-2">
-          <ChartCard title="ঘণ্টাভিত্তিক ভিউ" sub="প্রকাশের পর ২৪ ঘণ্টা" height={260}>
+          <ChartCard title={b("ঘণ্টাভিত্তিক ভিউ", "Views by hour")} sub="প্রকাশের পর ২৪ ঘণ্টা" height={260}>
             <EngagementAreaChart data={HOURLY_VIEWS} height={260} />
           </ChartCard>
         </Reveal>
         <Reveal delay={0.08}>
-          <ChartCard title="এনগেজমেন্ট মিক্স" sub="রিঅ্যাক্ট · কমেন্ট · শেয়ার · সেভ" height={260}>
+          <ChartCard title={b("এনগেজমেন্ট মিক্স", "Engagement mix")} sub="রিঅ্যাক্ট · কমেন্ট · শেয়ার · সেভ" height={260}>
             <EngagementPie data={ENGAGEMENT_MIX} height={260} />
           </ChartCard>
         </Reveal>
         <Reveal delay={0.14}>
-          <ChartCard title="সময়ভিত্তিক পাঠ" sub="দিনের কোন ভাগে কতটা পড়া হয়" height={240}>
+          <ChartCard title={b("সময়ভিত্তিক পাঠ", "Reading time")} sub="দিনের কোন ভাগে কতটা পড়া হয়" height={240}>
             <RetentionBar data={RETENTION} height={240} />
           </ChartCard>
         </Reveal>
@@ -348,6 +351,7 @@ function EngagementDashboard({ post, density }: { post: PostRecord; density: "co
 
 /* ── variant 2 · sparkline row ───────────────────────────── */
 function SparkRow({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { hourlyViews: HOURLY_VIEWS, engagementMix: ENGAGEMENT_MIX } = useMvData();
   const tiles = [
     { k: "ভিউ", v: post.views, data: HOURLY_VIEWS.map((h) => h.views), color: "#ff5c38" },
@@ -359,7 +363,7 @@ function SparkRow({ post, density }: { post: PostRecord; density: "compact" | "c
     <SectionShell id="post-analytics" density={density}>
       <SectionHead
         kicker="▚ QUICK METRICS"
-        title={<>সংখ্যায় <span className="text-gradient">এই প্রতিবেদন</span></>}
+        title={<>{b("সংখ্যায়", "In numbers")}<span className="text-gradient">{b("এই প্রতিবেদন", "This report")}</span></>}
         desc="চারটি টাইল, প্রতিটিতে ছোট স্পার্কলাইন — দিনের ধারা এক নজরে।"
       />
       <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -383,17 +387,18 @@ function SparkRow({ post, density }: { post: PostRecord; density: "compact" | "c
 
 /* ── variant 3 · sentiment radar ───────────────────────────── */
 function SentimentPanel({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { sentimentRadar: SENTIMENT_RADAR, trafficSources: TRAFFIC_SOURCES, readHeatmap: READ_HEATMAP } = useMvData();
   return (
     <SectionShell id="post-analytics" density={density}>
       <SectionHead
         kicker="▚ TONE & READER PATTERN"
-        title={<>ডিভাইস বণ্টন আর <span className="text-gradient">পাঠকের ছন্দ</span></>}
+        title={<>{b("ডিভাইস বণ্টন আর", "device split and")}<span className="text-gradient">{b("পাঠকের ছন্দ", "reader rhythm")}</span></>}
         desc="সেশনভিত্তিক ডিভাইস বিশ্লেষণ, সপ্তাহভিত্তিক পড়ার হিটম্যাপ আর পাঠকের দেশ।"
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <Reveal>
-          <ChartCard title="ডিভাইস রেডার" sub="ডিভাইস অনুযায়ী সেশনের ভাগ" height={270}>
+          <ChartCard title={b("ডিভাইস রেডার", "Device radar")} sub="ডিভাইস অনুযায়ী সেশনের ভাগ" height={270}>
             <SentimentRadar data={SENTIMENT_RADAR} height={270} />
           </ChartCard>
         </Reveal>
@@ -431,11 +436,12 @@ function SentimentPanel({ post, density }: { post: PostRecord; density: "compact
 }
 
 function StoryTrend({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const { hourlyViews: HOURLY_VIEWS } = useMvData();
   return (
     <SectionShell id="post-analytics" density={density}>
-      <SectionHead kicker="২৪ ঘণ্টার পাঠ-প্রবণতা" title={<>পাঠক কখন <span className="text-gradient">খবরটি পড়েছেন</span></>} desc="প্রকাশের পর প্রথম দিনের ভিউ, ভাগ ও মন্তব্যের ওঠানামা।" />
-      <ChartCard title="ঘণ্টাভিত্তিক পাঠ" sub={`${bnCompact(post.views)} মোট ভিউ · ${bnCompact(post.shares)} বার ভাগ করা হয়েছে`} height={340}>
+      <SectionHead kicker="২৪ ঘণ্টার পাঠ-প্রবণতা" title={<>{b("পাঠক কখন", "when readers")}<span className="text-gradient">{b("খবরটি পড়েছেন", "read the story")}</span></>} desc="প্রকাশের পর প্রথম দিনের ভিউ, ভাগ ও মন্তব্যের ওঠানামা।" />
+      <ChartCard title={b("ঘণ্টাভিত্তিক পাঠ", "Reading by hour")} sub={`${bnCompact(post.views)} মোট ভিউ · ${bnCompact(post.shares)} বার ভাগ করা হয়েছে`} height={340}>
         <EngagementAreaChart data={HOURLY_VIEWS} height={340} />
       </ChartCard>
     </SectionShell>
@@ -443,6 +449,7 @@ function StoryTrend({ post, density }: { post: PostRecord; density: "compact" | 
 }
 
 function StoryScorecards({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const metrics = post.metrics as { reach?: number; ctr?: number; readPct?: number };
   const cards = [
     { label: "মোট পাঠক", value: post.views, suffix: "", color: "#ff5c38", sub: "প্রতিবেদন খোলা হয়েছে" },
@@ -452,7 +459,7 @@ function StoryScorecards({ post, density }: { post: PostRecord; density: "compac
   ];
   return (
     <SectionShell id="post-analytics" density={density}>
-      <SectionHead kicker="প্রতিবেদনের পাঠক-হিসাব" title={<>এই প্রতিবেদনের <span className="text-gradient">চারটি সূচক</span></>} />
+      <SectionHead kicker="প্রতিবেদনের পাঠক-হিসাব" title={<>{b("এই প্রতিবেদনের", "This report's")}<span className="text-gradient">{b("চারটি সূচক", "four indicators")}</span></>} />
       <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => <StaggerItem key={card.label}><div className="surface card-lift h-full rounded-2xl p-6"><p className="mono-label text-mist-400">{card.label}</p><p className="font-latin mt-3 text-3xl font-bold" style={{ color: card.color }}><CountUp value={card.value} suffix={card.suffix} /></p><p className="mt-2 text-[12.5px] text-mist-400">{card.sub}</p><div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/8"><div className="h-full rounded-full" style={{ width: `${Math.min(100, card.suffix ? card.value : (card.value / Math.max(post.views * 4, 1)) * 100)}%`, background: card.color }} /></div></div></StaggerItem>)}
       </Stagger>
@@ -482,11 +489,12 @@ export function PostTimeline({
 }
 
 function VerticalTimeline({ items, density }: { items: TlItem[]; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell density={density}>
       <SectionHead
         kicker="▚ EVENT TIMELINE"
-        title={<>ঘটনা যেভাবে <span className="text-gradient">এগিয়েছে</span></>}
+        title={<>{b("ঘটনা যেভাবে", "How the event")}<span className="text-gradient">{b("এগিয়েছে", "unfolded")}</span></>}
         desc="স্ক্রল করলে একটি একটি করে নোড জ্বলে উঠবে।"
       />
       <div className="relative mx-auto max-w-3xl pl-8 md:pl-0">
@@ -516,13 +524,14 @@ function VerticalTimeline({ items, density }: { items: TlItem[]; density: "compa
 }
 
 function HorizontalTimeline({ items, density }: { items: TlItem[]; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const ref = useRef<HTMLDivElement>(null);
   return (
     <SectionShell density={density} bleed>
       <div className="mx-auto max-w-[1600px] px-5 md:px-8">
         <SectionHead
           kicker="▚ TIMELINE SCRUB"
-          title={<>পাশে টেনে <span className="text-gradient">সময়রেখা দেখুন</span></>}
+          title={<>{b("পাশে টেনে", "Drag alongside")}<span className="text-gradient">{b("সময়রেখা দেখুন", "to see the timeline")}</span></>}
         />
       </div>
       <div ref={ref} className="relative overflow-x-auto px-5 pb-6 md:px-8 [scrollbar-width:thin]">
@@ -549,15 +558,18 @@ function HorizontalTimeline({ items, density }: { items: TlItem[]; density: "com
 }
 
 function TimelineCards({ items, density }: { items: TlItem[]; density: "compact" | "comfortable" | "spacious" }) {
-  return <SectionShell density={density}><SectionHead kicker="ঘটনার সময়রেখা" title={<>সময়ের <span className="text-gradient">গুরুত্বপূর্ণ বাঁক</span></>} /><Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((item, index) => <StaggerItem key={index}><article className="surface card-lift h-full rounded-2xl p-5"><span className="mono-label" style={{ color: "var(--accent)" }}>{item.at}</span><h3 className="font-display-bn mt-3 text-xl text-mist-100">{item.title}</h3><p className="mt-2 text-[13.5px] leading-relaxed text-mist-400">{item.body}</p></article></StaggerItem>)}</Stagger></SectionShell>;
+  const b = useBi();
+  return <SectionShell density={density}><SectionHead kicker="ঘটনার সময়রেখা" title={<>{b("সময়ের", "The turning")}<span className="text-gradient">{b("গুরুত্বপূর্ণ বাঁক", "points in time")}</span></>} /><Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((item, index) => <StaggerItem key={index}><article className="surface card-lift h-full rounded-2xl p-5"><span className="mono-label" style={{ color: "var(--accent)" }}>{item.at}</span><h3 className="font-display-bn mt-3 text-xl text-mist-100">{item.title}</h3><p className="mt-2 text-[13.5px] leading-relaxed text-mist-400">{item.body}</p></article></StaggerItem>)}</Stagger></SectionShell>;
 }
 
 function TimelineTable({ items, density }: { items: TlItem[]; density: "compact" | "comfortable" | "spacious" }) {
-  return <SectionShell density={density}><SectionHead kicker="সময় ও ঘটনা" title={<>তারিখভিত্তিক <span className="text-gradient">ঘটনার তালিকা</span></>} /><div className="surface mx-auto max-w-4xl overflow-hidden rounded-2xl"><div className="grid grid-cols-[110px_1fr] gap-4 border-b border-white/8 bg-white/[0.03] px-5 py-3"><span className="mono-label text-mist-400">সময়</span><span className="mono-label text-mist-400">ঘটনা ও বিবরণ</span></div>{items.map((item, index) => <div key={index} className="grid grid-cols-[110px_1fr] gap-4 border-b border-white/6 px-5 py-4 last:border-0"><span className="mono-label pt-1" style={{ color: "var(--accent)" }}>{item.at}</span><div><p className="font-display-bn text-lg text-mist-100">{item.title}</p><p className="mt-1 text-[13.5px] leading-relaxed text-mist-400">{item.body}</p></div></div>)}</div></SectionShell>;
+  const b = useBi();
+  return <SectionShell density={density}><SectionHead kicker="সময় ও ঘটনা" title={<>{b("তারিখভিত্তিক", "date-by-date")}<span className="text-gradient">{b("ঘটনার তালিকা", "list of events")}</span></>} /><div className="surface mx-auto max-w-4xl overflow-hidden rounded-2xl"><div className="grid grid-cols-[110px_1fr] gap-4 border-b border-white/8 bg-white/[0.03] px-5 py-3"><span className="mono-label text-mist-400">{b("সময়", "TIME")}</span><span className="mono-label text-mist-400">{b("ঘটনা ও বিবরণ", "EVENT & DETAIL")}</span></div>{items.map((item, index) => <div key={index} className="grid grid-cols-[110px_1fr] gap-4 border-b border-white/6 px-5 py-4 last:border-0"><span className="mono-label pt-1" style={{ color: "var(--accent)" }}>{item.at}</span><div><p className="font-display-bn text-lg text-mist-100">{item.title}</p><p className="mt-1 text-[13.5px] leading-relaxed text-mist-400">{item.body}</p></div></div>)}</div></SectionShell>;
 }
 
 function TimelineProcess({ items, density }: { items: TlItem[]; density: "compact" | "comfortable" | "spacious" }) {
-  return <SectionShell density={density}><SectionHead kicker="ঘটনার ধাপ" title={<>একটির পর একটি <span className="text-gradient">যা ঘটেছে</span></>} /><div className="mx-auto max-w-4xl space-y-3">{items.map((item, index) => <Reveal key={index} delay={index * 0.05}><div className="surface flex gap-4 rounded-xl p-5"><span className="font-latin grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-bold text-ink-950" style={{ background: "var(--accent)" }}>{bn(index + 1)}</span><div className="flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display-bn text-lg text-mist-100">{item.title}</h3><span className="mono-label text-mist-400">{item.at}</span></div><p className="mt-1.5 text-[13.5px] leading-relaxed text-mist-400">{item.body}</p></div></div></Reveal>)}</div></SectionShell>;
+  const b = useBi();
+  return <SectionShell density={density}><SectionHead kicker="ঘটনার ধাপ" title={<>{b("একটির পর একটি", "one after another")}<span className="text-gradient">{b("যা ঘটেছে", "what happened")}</span></>} /><div className="mx-auto max-w-4xl space-y-3">{items.map((item, index) => <Reveal key={index} delay={index * 0.05}><div className="surface flex gap-4 rounded-xl p-5"><span className="font-latin grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-bold text-ink-950" style={{ background: "var(--accent)" }}>{bn(index + 1)}</span><div className="flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display-bn text-lg text-mist-100">{item.title}</h3><span className="mono-label text-mist-400">{item.at}</span></div><p className="mt-1.5 text-[13.5px] leading-relaxed text-mist-400">{item.body}</p></div></div></Reveal>)}</div></SectionShell>;
 }
 
 /* ══════════════════ AT A GLANCE ══════════════════ */
@@ -578,18 +590,21 @@ export function PostGlance({
 }
 
 function GlanceChecklist({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const [checked, setChecked] = useState<number[]>([]);
-  return <SectionShell density={density}><SectionHead kicker="পড়া শুরুর আগে" title={<>মূল তথ্য <span className="text-gradient">যাচাই তালিকা</span></>} desc="প্রতিবেদন পড়ার সময় গুরুত্বপূর্ণ তথ্যগুলো মিলিয়ে দেখুন।" /><div className="mx-auto max-w-3xl space-y-2">{post.keyPoints.map((point, index) => <button key={index} onClick={() => setChecked((old) => old.includes(index) ? old.filter((n) => n !== index) : [...old, index])} className={clsx("flex w-full items-start gap-3 rounded-xl border px-4 py-3.5 text-left text-[14px] leading-relaxed transition-colors", checked.includes(index) ? "border-mint-500/30 bg-mint-500/5 text-mist-100" : "border-white/8 bg-white/[0.02] text-mist-300 hover:border-white/20")}><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border border-white/15">{checked.includes(index) ? <Check className="h-3.5 w-3.5 text-mint-400" /> : null}</span>{point}</button>)}</div></SectionShell>;
+  return <SectionShell density={density}><SectionHead kicker="পড়া শুরুর আগে" title={<>{b("মূল তথ্য", "KEY FACTS")}<span className="text-gradient">{b("যাচাই তালিকা", "verification list")}</span></>} desc="প্রতিবেদন পড়ার সময় গুরুত্বপূর্ণ তথ্যগুলো মিলিয়ে দেখুন।" /><div className="mx-auto max-w-3xl space-y-2">{post.keyPoints.map((point, index) => <button key={index} onClick={() => setChecked((old) => old.includes(index) ? old.filter((n) => n !== index) : [...old, index])} className={clsx("flex w-full items-start gap-3 rounded-xl border px-4 py-3.5 text-left text-[14px] leading-relaxed transition-colors", checked.includes(index) ? "border-mint-500/30 bg-mint-500/5 text-mist-100" : "border-white/8 bg-white/[0.02] text-mist-300 hover:border-white/20")}><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border border-white/15">{checked.includes(index) ? <Check className="h-3.5 w-3.5 text-mint-400" /> : null}</span>{point}</button>)}</div></SectionShell>;
 }
 
 function GlanceSummary({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
-  return <SectionShell density={density}><Reveal><div className="surface-hi mx-auto max-w-4xl rounded-3xl p-7 md:p-10"><Badge tone="hot">এক নজরে প্রতিবেদন</Badge><h3 className="font-display-bn mt-4 text-[clamp(1.5rem,3.3vw,2.3rem)] leading-snug text-mist-100">{post.dek}</h3><div className="mt-7 grid gap-3 sm:grid-cols-2">{post.keyPoints.slice(0, 4).map((point, index) => <div key={index} className="flex gap-3 rounded-xl border border-white/8 bg-white/[0.025] p-4"><span className="font-latin text-sm font-bold" style={{ color: "var(--accent)" }}>{bn(index + 1)}</span><p className="text-[13.5px] leading-relaxed text-mist-300">{point}</p></div>)}</div></div></Reveal></SectionShell>;
+  const b = useBi();
+  return <SectionShell density={density}><Reveal><div className="surface-hi mx-auto max-w-4xl rounded-3xl p-7 md:p-10"><Badge tone="hot">{b("এক নজরে প্রতিবেদন", "The report at a glance")}</Badge><h3 className="font-display-bn mt-4 text-[clamp(1.5rem,3.3vw,2.3rem)] leading-snug text-mist-100">{post.dek}</h3><div className="mt-7 grid gap-3 sm:grid-cols-2">{post.keyPoints.slice(0, 4).map((point, index) => <div key={index} className="flex gap-3 rounded-xl border border-white/8 bg-white/[0.025] p-4"><span className="font-latin text-sm font-bold" style={{ color: "var(--accent)" }}>{bn(index + 1)}</span><p className="text-[13.5px] leading-relaxed text-mist-300">{point}</p></div>)}</div></div></Reveal></SectionShell>;
 }
 
 function GlanceList({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell density={density}>
-      <SectionHead kicker="▚ AT A GLANCE" title={<>মূল <span className="text-gradient">বিষয়সমূহ</span></>} />
+      <SectionHead kicker="▚ AT A GLANCE" title={<>{b("মূল", "KEY")}<span className="text-gradient">{b("বিষয়সমূহ", "topics")}</span></>} />
       <Stagger className="grid gap-3 md:grid-cols-2">
         {post.keyPoints.map((k, i) => (
           <StaggerItem key={i}>
@@ -607,6 +622,7 @@ function GlanceList({ post, density }: { post: PostRecord; density: "compact" | 
 }
 
 function CalloutQuote({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const quote = (post.body as unknown as Block[]).find((b) => b.type === "quote");
   return (
     <SectionShell density={density}>
@@ -620,7 +636,7 @@ function CalloutQuote({ post, density }: { post: PostRecord; density: "compact" 
             {quote?.cite ? <p className="mono-label mt-5 text-mist-400">— {quote.cite}</p> : null}
           </div>
           <div className="border-t border-white/8 pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-            <p className="mono-label mb-4 text-mist-400">সংক্ষিপ্তসার</p>
+            <p className="mono-label mb-4 text-mist-400">{b("সংক্ষিপ্তসার", "SUMMARY")}</p>
             <ul className="space-y-3">
               {post.keyPoints.map((k, i) => (
                 <li key={i} className="flex gap-3 text-[14px] leading-relaxed text-mist-300">
@@ -637,6 +653,7 @@ function CalloutQuote({ post, density }: { post: PostRecord; density: "compact" 
 }
 
 function GlanceAccordion({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const [open, setOpen] = useState<number | null>(0);
   const qa = [
     ...post.keyPoints.map((k, i) => ({ q: `মূল পয়েন্ট ${bn(i + 1)}`, a: k })),
@@ -644,7 +661,7 @@ function GlanceAccordion({ post, density }: { post: PostRecord; density: "compac
   ];
   return (
     <SectionShell density={density}>
-      <SectionHead kicker="▚ EXPAND FOR DETAILS" title={<>এক নজরে — <span className="text-gradient">খুলে দেখুন</span></>} />
+      <SectionHead kicker="▚ EXPAND FOR DETAILS" title={<>{b("এক নজরে —", "At a glance —")}<span className="text-gradient">{b("খুলে দেখুন", "open it")}</span></>} />
       <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-white/8">
         {qa.map((item, i) => (
           <div key={i} className="border-b border-white/6 last:border-0">
@@ -680,6 +697,7 @@ export function PostVerify({
   post: PostRecord;
   density: "compact" | "comfortable" | "spacious";
 }) {
+  const b = useBi();
   const facts = post.facts as unknown as Fact[];
   if (variant === "inline") return <InlineSource post={post} />;
   if (variant === "audit") return <VerifyAudit post={post} facts={facts} density={density} />;
@@ -689,7 +707,7 @@ export function PostVerify({
     <SectionShell density={density}>
       <SectionHead
         kicker="─── সূত্র ও যাচাই ───"
-        title={<>প্রতিটি দাবি <span className="text-gradient">আলাদাভাবে যাচাই</span></>}
+        title={<>{b("প্রতিটি দাবি", "Every claim")}<span className="text-gradient">{b("আলাদাভাবে যাচাই", "verified separately")}</span></>}
         desc="পুনর্লিখনের সময় প্রতিটি তথ্যবিন্দু আলাদা ফ্ল্যাগ পায় — যাচাইকৃত, আংশিক, অযাচাইত বা বাতিল।"
       />
       <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
@@ -723,11 +741,8 @@ export function PostVerify({
               <p className="mono-label flex items-center gap-2 text-mist-400">
                 <FileSearch className="h-3.5 w-3.5" /> ARCHIVE SNAPSHOT
               </p>
-              <h3 className="font-display-bn mt-3 text-2xl leading-snug text-mist-100">মূল পোস্ট সংরক্ষিত</h3>
-              <p className="mt-3 text-[14px] leading-relaxed text-mist-400">
-                প্রতিটি সংগৃহীত পোস্টের ফুল-স্ক্রিন স্ক্রিনশট, টাইমস্ট্যাম্প ও কনটেন্ট হ্যাশ আর্কাইভে থাকে। পুনর্লিখিত
-                প্রতিবেদনের প্রতিটি তথ্য সেই আর্কাইভের সঙ্গে মিলিয়ে দেখা হয়।
-              </p>
+              <h3 className="font-display-bn mt-3 text-2xl leading-snug text-mist-100">{b("মূল পোস্ট সংরক্ষিত", "Original post preserved")}</h3>
+              <p className="mt-3 text-[14px] leading-relaxed text-mist-400">{b("প্রতিটি সংগৃহীত পোস্টের ফুল-স্ক্রিন স্ক্রিনশট, টাইমস্ট্যাম্প ও কনটেন্ট হ্যাশ আর্কাইভে থাকে। পুনর্লিখিত প্রতিবেদনের প্রতিটি তথ্য সেই আর্কাইভের সঙ্গে মিলিয়ে দেখা হয়।", "A full-screen screenshot, timestamp and content hash of every collected post stay in the archive. Every fact in the rewritten report is checked against that archive.")}</p>
               <div className="mt-5 space-y-2.5">
                 {[
                   { k: "সূত্র", v: post.source },
@@ -750,8 +765,7 @@ export function PostVerify({
               ))}
             </div>
             <Btn href={post.sourceUrl || "#"} variant="outline" className="mt-6 w-full justify-center">
-              <ShieldCheck className="h-4 w-4" /> মূল পোস্টের লিংক
-            </Btn>
+              <ShieldCheck className="h-4 w-4" />{b("মূল পোস্টের লিংক", "Link to the original post")}</Btn>
           </div>
         </Reveal>
       </div>
@@ -760,25 +774,29 @@ export function PostVerify({
 }
 
 function VerifyAudit({ post, facts, density }: { post: PostRecord; facts: Fact[]; density: "compact" | "comfortable" | "spacious" }) {
-  return <SectionShell density={density}><SectionHead kicker="দাবি ধরে যাচাই" title={<>সম্পাদকীয় <span className="text-gradient">নিরীক্ষা-সারণি</span></>} desc="প্রতিটি দাবির পাশে যাচাইয়ের সিদ্ধান্ত ও ব্যাখ্যা দেওয়া হয়েছে।" /><div className="surface mx-auto max-w-5xl overflow-hidden rounded-2xl"><div className="grid grid-cols-[1fr_auto] gap-4 border-b border-white/8 bg-white/[0.03] px-5 py-3"><span className="mono-label text-mist-400">যে দাবিটি যাচাই হয়েছে</span><span className="mono-label text-mist-400">সিদ্ধান্ত</span></div>{facts.map((fact, index) => <div key={index} className="grid grid-cols-[1fr_auto] items-start gap-4 border-b border-white/6 px-5 py-4 last:border-0"><div><p className="text-[14px] text-mist-100">{fact.claim}</p><p className="mt-1 text-[12.5px] text-mist-400">{fact.note}</p></div><Badge tone={fact.verdict === "যাচাইকৃত" ? "ok" : fact.verdict === "বাতিল" ? "hot" : "warn"}>{fact.verdict}</Badge></div>)}<div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 p-4"><span className="mono-label text-mist-400">উৎস: {post.source}</span><span className="mono-label text-mint-400">হ্যাশ · {post.hash}</span></div></div></SectionShell>;
+  const b = useBi();
+  return <SectionShell density={density}><SectionHead kicker="দাবি ধরে যাচাই" title={<>{b("সম্পাদকীয়", "Editorial")}<span className="text-gradient">{b("নিরীক্ষা-সারণি", "audit table")}</span></>} desc="প্রতিটি দাবির পাশে যাচাইয়ের সিদ্ধান্ত ও ব্যাখ্যা দেওয়া হয়েছে।" /><div className="surface mx-auto max-w-5xl overflow-hidden rounded-2xl"><div className="grid grid-cols-[1fr_auto] gap-4 border-b border-white/8 bg-white/[0.03] px-5 py-3"><span className="mono-label text-mist-400">{b("যে দাবিটি যাচাই হয়েছে", "The claim that was verified")}</span><span className="mono-label text-mist-400">{b("সিদ্ধান্ত", "DECISION")}</span></div>{facts.map((fact, index) => <div key={index} className="grid grid-cols-[1fr_auto] items-start gap-4 border-b border-white/6 px-5 py-4 last:border-0"><div><p className="text-[14px] text-mist-100">{fact.claim}</p><p className="mt-1 text-[12.5px] text-mist-400">{fact.note}</p></div><Badge tone={fact.verdict === "যাচাইকৃত" ? "ok" : fact.verdict === "বাতিল" ? "hot" : "warn"}>{fact.verdict}</Badge></div>)}<div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 p-4"><span className="mono-label text-mist-400">উৎস: {post.source}</span><span className="mono-label text-mint-400">হ্যাশ · {post.hash}</span></div></div></SectionShell>;
 }
 
 function VerifySource({ post, density }: { post: PostRecord; density: "compact" | "comfortable" | "spacious" }) {
-  return <SectionShell density={density}><Reveal><div className="surface-hi mx-auto grid max-w-4xl gap-6 rounded-3xl p-7 md:grid-cols-[auto_1fr] md:p-10"><span className="grid h-14 w-14 place-items-center rounded-2xl" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}><FileSearch className="h-7 w-7" /></span><div><Badge tone="ok"><ShieldCheck className="h-3 w-3" />উৎস সংরক্ষিত</Badge><h3 className="font-display-bn mt-3 text-2xl text-mist-100">মূল প্রকাশনা ও সংরক্ষিত তথ্য</h3><p className="mt-2 text-[14px] leading-relaxed text-mist-400">সংবাদটির মূল উৎস শনাক্ত করা হয়েছে। শিরোনাম, প্রকাশক, অবস্থান ও বিষয়বস্তুর হ্যাশ সংরক্ষিত আছে।</p><div className="mt-5 grid gap-2 sm:grid-cols-2">{[{ k: "প্রকাশক", v: post.source }, { k: "লেখক", v: post.author }, { k: "ঘটনাস্থল", v: post.location }, { k: "সংরক্ষণ-চিহ্ন", v: post.hash }].map((item) => <div key={item.k} className="rounded-lg border border-white/8 px-4 py-3"><p className="mono-label text-mist-400">{item.k}</p><p className="mt-1 break-words text-[13px] text-mist-100">{item.v}</p></div>)}</div><Btn href={post.sourceUrl || "#"} variant="outline" className="mt-5">মূল উৎস খুলুন</Btn></div></div></Reveal></SectionShell>;
+  const b = useBi();
+  return <SectionShell density={density}><Reveal><div className="surface-hi mx-auto grid max-w-4xl gap-6 rounded-3xl p-7 md:grid-cols-[auto_1fr] md:p-10"><span className="grid h-14 w-14 place-items-center rounded-2xl" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}><FileSearch className="h-7 w-7" /></span><div><Badge tone="ok"><ShieldCheck className="h-3 w-3" />{b("উৎস সংরক্ষিত", "Source preserved")}</Badge><h3 className="font-display-bn mt-3 text-2xl text-mist-100">{b("মূল প্রকাশনা ও সংরক্ষিত তথ্য", "Original publication and the archived facts")}</h3><p className="mt-2 text-[14px] leading-relaxed text-mist-400">{b("সংবাদটির মূল উৎস শনাক্ত করা হয়েছে। শিরোনাম, প্রকাশক, অবস্থান ও বিষয়বস্তুর হ্যাশ সংরক্ষিত আছে।", "The story's original source has been identified. The headline, publisher, location and a content hash are archived.")}</p><div className="mt-5 grid gap-2 sm:grid-cols-2">{[{ k: "প্রকাশক", v: post.source }, { k: "লেখক", v: post.author }, { k: "ঘটনাস্থল", v: post.location }, { k: "সংরক্ষণ-চিহ্ন", v: post.hash }].map((item) => <div key={item.k} className="rounded-lg border border-white/8 px-4 py-3"><p className="mono-label text-mist-400">{item.k}</p><p className="mt-1 break-words text-[13px] text-mist-100">{item.v}</p></div>)}</div><Btn href={post.sourceUrl || "#"} variant="outline" className="mt-5">{b("মূল উৎস খুলুন", "Open the original source")}</Btn></div></div></Reveal></SectionShell>;
 }
 
 function VerifyTimeline({ post, facts, density }: { post: PostRecord; facts: Fact[]; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const steps = ["উৎস শনাক্ত", "মূল দাবিগুলো আলাদা", "সংখ্যা ও নাম মিলিয়ে দেখা", "সম্পাদকীয় সিদ্ধান্ত নথিভুক্ত"];
-  return <SectionShell density={density}><SectionHead kicker="যাচাইয়ের পথ" title={<>উৎস থেকে <span className="text-gradient">প্রকাশ পর্যন্ত</span></>} /><div className="mx-auto grid max-w-5xl gap-3 md:grid-cols-4">{steps.map((step, index) => <Reveal key={step} delay={index * 0.06}><div className="surface h-full rounded-2xl p-5"><span className="font-latin grid h-8 w-8 place-items-center rounded-full text-sm font-bold text-ink-950" style={{ background: "var(--accent)" }}>{bn(index + 1)}</span><h3 className="font-display-bn mt-4 text-lg text-mist-100">{step}</h3><p className="mt-2 text-[12.5px] leading-relaxed text-mist-400">{index === 0 ? `${post.source} থেকে প্রকাশ্য তথ্য সংগ্রহ।` : index === 1 ? `${bn(facts.length)}টি দাবির পৃথক পর্যালোচনা।` : index === 2 ? "পরিমাণ, নাম ও সময়ের সঙ্গে সংরক্ষিত উৎস মেলানো।" : "সিদ্ধান্তসহ প্রতিবেদনের তথ্য পাঠকের জন্য প্রকাশ।"}</p></div></Reveal>)}</div></SectionShell>;
+  return <SectionShell density={density}><SectionHead kicker="যাচাইয়ের পথ" title={<>{b("উৎস থেকে", "From the source")}<span className="text-gradient">{b("প্রকাশ পর্যন্ত", "to publication")}</span></>} /><div className="mx-auto grid max-w-5xl gap-3 md:grid-cols-4">{steps.map((step, index) => <Reveal key={step} delay={index * 0.06}><div className="surface h-full rounded-2xl p-5"><span className="font-latin grid h-8 w-8 place-items-center rounded-full text-sm font-bold text-ink-950" style={{ background: "var(--accent)" }}>{bn(index + 1)}</span><h3 className="font-display-bn mt-4 text-lg text-mist-100">{step}</h3><p className="mt-2 text-[12.5px] leading-relaxed text-mist-400">{index === 0 ? `${post.source} থেকে প্রকাশ্য তথ্য সংগ্রহ।` : index === 1 ? `${bn(facts.length)}টি দাবির পৃথক পর্যালোচনা।` : index === 2 ? "পরিমাণ, নাম ও সময়ের সঙ্গে সংরক্ষিত উৎস মেলানো।" : "সিদ্ধান্তসহ প্রতিবেদনের তথ্য পাঠকের জন্য প্রকাশ।"}</p></div></Reveal>)}</div></SectionShell>;
 }
 
 function InlineSource({ post }: { post: PostRecord }) {
+  const b = useBi();
   return (
     <SectionShell density="compact" className="!py-8">
       <Reveal y={12}>
         <div className="mx-auto flex max-w-3xl flex-col items-start gap-3 border-t border-white/8 pt-6 text-[13.5px] text-mist-400 md:flex-row md:items-center md:justify-between">
           <p>
-            <span className="mono-label mr-2 text-mist-300">─── সূত্র ───</span>
+            <span className="mono-label mr-2 text-mist-300">{b("─── সূত্র ───", "─── SOURCES ───")}</span>
             লেখক: {post.author} · সূত্র: {post.source} ({bn(post.readMinutes)} মিনিট পড়া)
           </p>
           <div className="flex items-center gap-3">
@@ -790,8 +808,7 @@ function InlineSource({ post }: { post: PostRecord }) {
               target="_blank"
               rel="noreferrer noopener"
               className="mono-label flex items-center gap-1 text-mist-200 transition-colors hover:text-white"
-            >
-              মূল পোস্টের লিংক <ArrowUpRight className="h-3 w-3" />
+            >{b("মূল পোস্টের লিংক", "Link to the original post")}<ArrowUpRight className="h-3 w-3" />
             </a>
           </div>
         </div>
@@ -819,19 +836,22 @@ export function PostRelated({
 }
 
 function RelatedCarousel({ posts, density }: { posts: PostRecord[]; density: "compact" | "comfortable" | "spacious" }) {
-  return <SectionShell density={density} bleed><div className="mx-auto max-w-[1500px] px-5 md:px-8"><SectionHead kicker="সম্পাদকীয় সুপারিশ" title={<>আরও <span className="text-gradient">পড়ুন</span></>} desc="পাশে সরিয়ে সম্পর্কিত প্রতিবেদন বেছে নিন।" /></div><div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-5 md:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{posts.map((post, index) => <Link key={post.slug} href={`/post/${post.slug}`} className="group w-[300px] shrink-0 snap-start md:w-[360px]"><article className="surface card-lift relative h-full overflow-hidden rounded-2xl p-6"><span className="font-latin absolute -right-1 -top-5 text-7xl font-bold text-white/[0.04]">{bn(index + 1)}</span><Badge tone="mute">{post.category}</Badge><h3 className="font-display-bn relative mt-5 line-clamp-3 text-xl leading-snug text-mist-100">{post.title}</h3><p className="mt-3 line-clamp-3 text-[13.5px] leading-relaxed text-mist-400">{post.dek}</p><div className="mt-5 border-t border-white/8 pt-4"><span className="mono-label text-mint-400">যাচাই {bn(post.factScore)} · {bn(post.readMinutes)} মিনিট</span></div></article></Link>)}</div></SectionShell>;
+  const b = useBi();
+  return <SectionShell density={density} bleed><div className="mx-auto max-w-[1500px] px-5 md:px-8"><SectionHead kicker="সম্পাদকীয় সুপারিশ" title={<>{b("আরও", "More")}<span className="text-gradient">{b("পড়ুন", "to read")}</span></>} desc="পাশে সরিয়ে সম্পর্কিত প্রতিবেদন বেছে নিন।" /></div><div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-5 md:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{posts.map((post, index) => <Link key={post.slug} href={`/post/${post.slug}`} className="group w-[300px] shrink-0 snap-start md:w-[360px]"><article className="surface card-lift relative h-full overflow-hidden rounded-2xl p-6"><span className="font-latin absolute -right-1 -top-5 text-7xl font-bold text-white/[0.04]">{bn(index + 1)}</span><Badge tone="mute">{post.category}</Badge><h3 className="font-display-bn relative mt-5 line-clamp-3 text-xl leading-snug text-mist-100">{post.title}</h3><p className="mt-3 line-clamp-3 text-[13.5px] leading-relaxed text-mist-400">{post.dek}</p><div className="mt-5 border-t border-white/8 pt-4"><span className="mono-label text-mint-400">যাচাই {bn(post.factScore)} · {bn(post.readMinutes)} মিনিট</span></div></article></Link>)}</div></SectionShell>;
 }
 
 function RelatedFeature({ posts, density }: { posts: PostRecord[]; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   const [first, ...rest] = posts;
   if (!first) return null;
-  return <SectionShell density={density}><SectionHead kicker="আপনার জন্য নির্বাচিত" title={<>সম্পাদকীয় <span className="text-gradient">সুপারিশ</span></>} /><div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]"><Link href={`/post/${first.slug}`} className="group"><article className="surface-hi card-lift h-full rounded-3xl p-7 md:p-10"><Badge tone="hot">প্রধান সুপারিশ · {first.category}</Badge><h3 className="font-display-bn mt-5 text-[clamp(1.6rem,3.5vw,2.6rem)] leading-snug text-mist-100 group-hover:text-white">{first.title}</h3><p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-mist-400">{first.dek}</p><span className="mt-6 inline-flex items-center gap-2 text-[13px] font-semibold" style={{ color: "var(--accent)" }}>প্রতিবেদনটি পড়ুন <ArrowUpRight className="h-4 w-4" /></span></article></Link><div className="surface rounded-2xl p-5"><p className="mono-label mb-4 text-mist-400">একই বিভাগে আরও</p><div className="divide-y divide-white/8">{rest.map((post) => <Link key={post.slug} href={`/post/${post.slug}`} className="group block py-4 first:pt-0 last:pb-0"><span className="mono-label" style={{ color: "var(--accent)" }}>{post.category}</span><p className="font-display-bn mt-1.5 text-[16px] leading-snug text-mist-100 group-hover:text-white">{post.title}</p></Link>)}</div></div></div></SectionShell>;
+  return <SectionShell density={density}><SectionHead kicker="আপনার জন্য নির্বাচিত" title={<>{b("সম্পাদকীয়", "Editorial")}<span className="text-gradient">{b("সুপারিশ", "recommendation")}</span></>} /><div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]"><Link href={`/post/${first.slug}`} className="group"><article className="surface-hi card-lift h-full rounded-3xl p-7 md:p-10"><Badge tone="hot">প্রধান সুপারিশ · {first.category}</Badge><h3 className="font-display-bn mt-5 text-[clamp(1.6rem,3.5vw,2.6rem)] leading-snug text-mist-100 group-hover:text-white">{first.title}</h3><p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-mist-400">{first.dek}</p><span className="mt-6 inline-flex items-center gap-2 text-[13px] font-semibold" style={{ color: "var(--accent)" }}>{b("প্রতিবেদনটি পড়ুন", "Read the report")}<ArrowUpRight className="h-4 w-4" /></span></article></Link><div className="surface rounded-2xl p-5"><p className="mono-label mb-4 text-mist-400">{b("একই বিভাগে আরও", "More in this desk")}</p><div className="divide-y divide-white/8">{rest.map((post) => <Link key={post.slug} href={`/post/${post.slug}`} className="group block py-4 first:pt-0 last:pb-0"><span className="mono-label" style={{ color: "var(--accent)" }}>{post.category}</span><p className="font-display-bn mt-1.5 text-[16px] leading-snug text-mist-100 group-hover:text-white">{post.title}</p></Link>)}</div></div></div></SectionShell>;
 }
 
 function RelatedGrid({ posts, density }: { posts: PostRecord[]; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell density={density}>
-      <SectionHead kicker="▚ MORE FROM THE DESK" title={<>সম্পর্কিত <span className="text-gradient">প্রতিবেদন</span></>} />
+      <SectionHead kicker="▚ MORE FROM THE DESK" title={<>{b("সম্পর্কিত", "Related")}<span className="text-gradient">{b("প্রতিবেদন", "reports")}</span></>} />
       <Stagger className="grid gap-4 md:grid-cols-3">
         {posts.map((p) => (
           <StaggerItem key={p.slug}>
@@ -862,10 +882,11 @@ function RelatedGrid({ posts, density }: { posts: PostRecord[]; density: "compac
 }
 
 function RelatedRail({ posts, density }: { posts: PostRecord[]; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell density={density} bleed>
       <div className="mx-auto max-w-[1600px] px-5 md:px-8">
-        <SectionHead kicker="▚ SCROLL THE RAIL" title={<>আরও <span className="text-gradient">পড়ুন</span></>} />
+        <SectionHead kicker="▚ SCROLL THE RAIL" title={<>{b("আরও", "More")}<span className="text-gradient">{b("পড়ুন", "to read")}</span></>} />
       </div>
       <div className="flex snap-x gap-4 overflow-x-auto px-5 pb-4 md:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {posts.map((p) => (
@@ -889,9 +910,10 @@ function RelatedRail({ posts, density }: { posts: PostRecord[]; density: "compac
 }
 
 function RelatedStack({ posts, density }: { posts: PostRecord[]; density: "compact" | "comfortable" | "spacious" }) {
+  const b = useBi();
   return (
     <SectionShell density={density}>
-      <SectionHead kicker="▚ STACKED" title={<>সম্পর্কিত <span className="text-gradient">তালিকা</span></>} />
+      <SectionHead kicker="▚ STACKED" title={<>{b("সম্পর্কিত", "Related")}<span className="text-gradient">{b("তালিকা", "list")}</span></>} />
       <div className="mx-auto max-w-3xl border-t border-white/8">
         {posts.map((p, i) => (
           <Reveal key={p.slug} delay={i * 0.06} y={14}>

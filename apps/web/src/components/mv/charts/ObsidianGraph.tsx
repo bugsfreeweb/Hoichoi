@@ -17,6 +17,7 @@ import {
 import clsx from "clsx";
 import { playClick, playNodePing } from "@/lib/mv/sound";
 import { bn } from "@/lib/mv/format";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 export interface GraphNode {
   id: string;
@@ -294,6 +295,7 @@ const isVisible = (n: GraphNode, f: Filter) =>
 const fresh = (): GraphNode[] => INITIAL_NODES.map((n) => ({ ...n, vx: 0, vy: 0 }));
 
 export default function ObsidianGraph({ height = 480 }: { height?: number }) {
+  const b = useBi();
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -562,11 +564,9 @@ export default function ObsidianGraph({ height = 480 }: { height?: number }) {
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-display-bn text-base text-mist-100">অবসিডিয়ান নলেজ গ্রাফ</h3>
+              <h3 className="font-display-bn text-base text-mist-100">{b("অবসিডিয়ান নলেজ গ্রাফ", "Obsidian knowledge graph")}</h3>
               <span className="mono-label flex items-center gap-1 text-mint-400">
-                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-current" />
-                লাইভ নেটওয়ার্ক
-              </span>
+                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-current" />{b("লাইভ নেটওয়ার্ক", "LIVE NETWORK")}</span>
             </div>
             <p className="mono-label text-mist-400">{bn(counts.nodes)} নোড · {bn(counts.edges)} সংযোগ</p>
           </div>
@@ -604,7 +604,7 @@ export default function ObsidianGraph({ height = 480 }: { height?: number }) {
           >
             <Activity className={clsx("h-3.5 w-3.5", !paused && "text-mint-400")} />
           </button>
-          <button onClick={reset} className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-mist-300 hover:bg-white/5" title="গ্রাফ রিসেট করুন" aria-label="গ্রাফ রিসেট করুন">
+          <button onClick={reset} className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-mist-300 hover:bg-white/5" title={b("গ্রাফ রিসেট করুন", "Reset the graph")} aria-label={b("গ্রাফ রিসেট করুন", "Reset the graph")}>
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
           <button
@@ -629,7 +629,7 @@ export default function ObsidianGraph({ height = 480 }: { height?: number }) {
         onPointerCancel={release}
         onPointerLeave={onLeave}
         className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
-        aria-label="সংবাদ ও পাইপলাইনের নলেজ গ্রাফ — নোড টেনে সরানো যায়"
+        aria-label={b("সংবাদ ও পাইপলাইনের নলেজ গ্রাফ — নোড টেনে সরানো যায়", "News and pipeline knowledge graph — nodes can be dragged")}
       />
 
       <AnimatePresence>
@@ -663,8 +663,7 @@ export default function ObsidianGraph({ height = 480 }: { height?: number }) {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {active.slug ? (
-                  <Link href={`/post/${active.slug}`} className="flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold text-ink-950 transition-all hover:brightness-110" style={{ background: "var(--accent)" }}>
-                    প্রতিবেদন দেখুন <ChevronRight className="h-3.5 w-3.5" />
+                  <Link href={`/post/${active.slug}`} className="flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold text-ink-950 transition-all hover:brightness-110" style={{ background: "var(--accent)" }}>{b("প্রতিবেদন দেখুন", "View the report")}<ChevronRight className="h-3.5 w-3.5" />
                   </Link>
                 ) : null}
                 {selected && !hovered ? (
@@ -674,7 +673,7 @@ export default function ObsidianGraph({ height = 480 }: { height?: number }) {
                       setSelected(null);
                     }}
                     className="grid h-8 w-8 place-items-center rounded-lg border border-white/12 text-mist-300 hover:bg-white/5"
-                    aria-label="নির্বাচন সরান"
+                    aria-label={b("নির্বাচন সরান", "Clear selection")}
                   >
                     ✕
                   </button>
