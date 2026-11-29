@@ -6,6 +6,8 @@ import { evaluateReadiness } from "@/lib/setup-readiness";
 import { reapStaleRuns } from "@/lib/reap-runs";
 import { SetupGuide, type SecretView } from "@/components/admin/SetupGuide";
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { Card } from "@/components/admin/ui/Card";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +62,7 @@ export default async function AdminSetupPage() {
 
   const { present, lastRun, preflightBlocked } = evaluateReadiness(runs, { hasCompletedEver });
   const readiness = evaluateSecrets(present, []);
+  const b = biFor(await getLocale());
 
   const secrets: SecretView[] = readiness.map((r) => ({
     ...r.spec,
@@ -74,9 +77,12 @@ export default async function AdminSetupPage() {
       <PageHeading
         emoji="🔑"
         kicker="ONBOARDING"
-        title="সেটআপ গাইড"
-        description="অটোমেশন চালু করতে কোন কোন কী লাগে, কোথায় পাবেন, এবং না দিলে কী ভাঙে — সব এক জায়গায়। কোনো কী চ্যাটে বা ইমেইলে পাঠানোর দরকার নেই।"
-        back={{ href: "/admin", label: "ড্যাশবোর্ড" }}
+        title={b("সেটআপ গাইড", "Setup guide")}
+        description={b(
+          "অটোমেশন চালু করতে কোন কোন কী লাগে, কোথায় পাবেন, এবং না দিলে কী ভাঙে — সব এক জায়গায়। কোনো কী চ্যাটে বা ইমেইলে পাঠানোর দরকার নেই।",
+          "Which credentials the automation needs, where to get each one, and what breaks without it — in one place. No key ever needs to be sent through chat or email.",
+        )}
+        back={{ href: "/admin", label: b("ড্যাশবোর্ড", "Dashboard") }}
       />
 
       <Card>
@@ -92,10 +98,10 @@ export default async function AdminSetupPage() {
       </Card>
 
       <p className="mt-5 text-[12.5px] text-ink-soft">
-        পুরো ডকুমেন্টেশন:{" "}
+        {b("পুরো ডকুমেন্টেশন:", "Full documentation:")}{" "}
         <code className="font-mono-x text-ink">docs/SECRETS.md</code> ·{" "}
         <Link href="/admin" className="underline hover:text-alizarin">
-          ড্যাশবোর্ডে ফিরুন
+          {b("ড্যাশবোর্ডে ফিরুন", "Back to the dashboard")}
         </Link>
       </p>
     </div>

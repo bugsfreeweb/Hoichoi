@@ -1,4 +1,6 @@
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { aiTaskSummary, listAdminActionsPage, listAiTaskRuns, listDeletions, listPipelineRunsPage } from "@hoichoi/db";
 import LoginLogViewer from "@/components/admin/LoginLogViewer";
 import { Paginator } from "@/components/admin/Paginator";
@@ -13,6 +15,7 @@ export default async function AdminLogsPage({
   searchParams: Promise<{ runsPage?: string; actionsPage?: string; action?: string; actor?: string }>;
 }) {
   const { runsPage: runsParam, actionsPage: actionsParam, action: actionFilter, actor: actorFilter } = await searchParams;
+  const b = biFor(await getLocale());
   // Each list paginates on its own `page` param. They used to share one, so
   // paging the run history scrolled the audit log too and the two sections
   // fought over the same number.
@@ -29,10 +32,18 @@ export default async function AdminLogsPage({
 
   return (
     <div>
-      <PageHeading emoji="📜" kicker="AUDIT + RUN HISTORY" title="লগ" description="প্রতিটি অ্যাডমিন কাজ, পাইপলাইন রান ও সোর্স-এরর এক জায়গায় — কে কী করল, কখন, ফলাফল কী।" />
+      <PageHeading
+        emoji="📜"
+        kicker="AUDIT + RUN HISTORY"
+        title={b("লগ", "Logs")}
+        description={b(
+          "প্রতিটি অ্যাডমিন কাজ, পাইপলাইন রান ও সোর্স-এরর এক জায়গায় — কে কী করল, কখন, ফলাফল কী।",
+          "Every admin action, pipeline run and source error in one place — who did what, when, and how it ended.",
+        )}
+      />
       <div className="mt-6 grid gap-10">
         <section>
-          <SectionTitle>পাইপলাইন রান</SectionTitle>
+          <SectionTitle>{b("পাইপলাইন রান", "Pipeline runs")}</SectionTitle>
           <div className="mt-3 space-y-2.5">
             {runs.rows.length === 0 && <Empty />}
             {runs.rows.map((r) => (

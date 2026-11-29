@@ -4,6 +4,8 @@ import { Paginator } from "@/components/admin/Paginator";
 import { ReportRow } from "@/components/admin/ReportRow";
 import { ViewToggle } from "@/components/admin/ui/ViewToggle";
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { SectionTabs, type SectionTab } from "@/components/admin/ui/SectionTabs";
 import { INBOX_SECTION } from "@/components/admin/ui/sections";
 import { Card, CardHead, StatTile } from "@/components/admin/ui/Card";
@@ -36,6 +38,7 @@ export default async function AdminReportsPage({
   const sp = await searchParams;
   const { openPage: openParam, donePage: doneParam } = sp;
   const view = viewFromSearch(sp);
+  const b = biFor(await getLocale());
   const extra = {
     ...(openParam ? { openPage: openParam } : {}),
     ...(doneParam ? { donePage: doneParam } : {}),
@@ -71,8 +74,11 @@ export default async function AdminReportsPage({
       <PageHeading
         emoji="🚩"
         kicker="READER REPORTS QUEUE"
-        title="পাঠকের রিপোর্ট"
-        description="রিপোর্ট করা পোস্টের ছবি ও কারণ দেখে পর্যালোচনা করুন — খোলা আর নিষ্পত্তি, আলাদা কার্ডে।"
+        title={b("পাঠকের রিপোর্ট", "Reader reports")}
+        description={b(
+          "রিপোর্ট করা পোস্টের ছবি ও কারণ দেখে পর্যালোচনা করুন — খোলা আর নিষ্পত্তি, আলাদা কার্ডে।",
+          "Review reported posts with their image and stated reason — open and resolved items on separate cards.",
+        )}
         actions={<ViewToggle labelBn="দেখার ধরন" />}
       />
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,4 +1,6 @@
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import {
   SectionTabs,
   type SectionTab,
@@ -21,6 +23,7 @@ export default async function AdminCategoriesPage({
 }) {
   const { page: pageParam, view } = await searchParams;
   const grid = view === "card";
+  const b = biFor(await getLocale());
 
   const result = await pageRows({
     sql: "SELECT * FROM category_configs",
@@ -41,8 +44,11 @@ export default async function AdminCategoriesPage({
       <PageHeading
         emoji="🗂️"
         kicker="CATEGORY CONFIG"
-        title="বিভাগ"
-        description="সাইটের বিভাগ, ক্রম ও দৃশ্যমানতা চালান — ক্রম বদলালে হোম ও বিভাগ পেজ সঙ্গে সঙ্গে বদলায়।"
+        title={b("বিভাগ", "Categories")}
+        description={b(
+          "সাইটের বিভাগ, ক্রম ও দৃশ্যমানতা চালান — ক্রম বদলালে হোম ও বিভাগ পেজ সঙ্গে সঙ্গে বদলায়।",
+          "Manage the site's desks, their order and visibility — reordering updates the home and category pages immediately.",
+        )}
       />
       <div className="mt-4 flex items-center justify-end">
         <ViewToggle labelBn="দৃশ্য" />

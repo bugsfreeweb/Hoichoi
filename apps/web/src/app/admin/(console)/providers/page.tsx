@@ -1,4 +1,6 @@
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { Card, CardHead, StatTile } from "@/components/admin/ui/Card";
 import { mapProvider, pageRows } from "@hoichoi/db";
 import { ProviderRow } from "@/components/admin/ProviderRow";
@@ -45,6 +47,7 @@ export default async function AdminProvidersPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { page: pageParam } = await searchParams;
+  const b = biFor(await getLocale());
   const page = await pageRows({
     sql: "SELECT * FROM llm_providers",
     order: "priority ASC",
@@ -93,8 +96,11 @@ export default async function AdminProvidersPage({
       <PageHeading
         emoji="🤖"
         kicker="FREE-TIER FIRST RESOLVER"
-        title="AI প্রোভাইডার"
-        description="লেখা ও ছবি তৈরির প্রোভাইডার। বিনামূল্যের চেইন আগে চেষ্টা করা হয়, ব্যর্থ হলে পরেরটি।"
+        title={b("AI প্রোভাইডার", "AI providers")}
+        description={b(
+          "লেখা ও ছবি তৈরির প্রোভাইডার। বিনামূল্যের চেইন আগে চেষ্টা করা হয়, ব্যর্থ হলে পরেরটি।",
+          "The providers that write copy and generate images. The free chain is tried first; if one fails, the next takes over.",
+        )}
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

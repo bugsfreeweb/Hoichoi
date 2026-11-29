@@ -1,5 +1,7 @@
 import { mediaDashboard, type MediaProviderCard } from "@hoichoi/db";
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { MediaReconcilePanel } from "@/components/admin/MediaReconcilePanel";
 import { toBn } from "@/lib/format";
 
@@ -57,14 +59,18 @@ const STATE_BADGE: Record<string, { bn: string; cls: string }> = {
 export default async function AdminMediaPage() {
   const dash = await mediaDashboard();
   const { totals, providers, formats, headline } = dash;
+  const b = biFor(await getLocale());
 
   return (
     <div>
       <PageHeading
         emoji="🗄️"
         kicker="STORAGE & QUOTA"
-        title="মিডিয়া ড্যাশবোর্ড"
-        description="কোন প্রোভাইডারে কত মিডিয়া আছে, কোটা কতটা বাকি আর কোনটি ব্যর্থ হচ্ছে — সবটাই আসল আপলোডের হিসাব থেকে।"
+        title={b("মিডিয়া ড্যাশবোর্ড", "Media dashboard")}
+        description={b(
+          "কোন প্রোভাইডারে কত মিডিয়া আছে, কোটা কতটা বাকি আর কোনটি ব্যর্থ হচ্ছে — সবটাই আসল আপলোডের হিসাব থেকে।",
+          "How much media each provider holds, how much quota is left and which one is failing — all counted from real uploads.",
+        )}
       />
 
       <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">

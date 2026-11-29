@@ -6,6 +6,8 @@ import { bn, bnCompact, bnDateTime, clsx } from "@/lib/live-format";
 import { liveThemeName } from "@/lib/live-themes";
 import { changeLiveEventStatus, featureLiveEvent } from "./actions";
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { SectionTabs, type SectionTab } from "@/components/admin/ui/SectionTabs";
 import { PROGRAM_SECTION } from "@/components/admin/ui/sections";
 import { Card, CardHead, StatTile } from "@/components/admin/ui/Card";
@@ -18,6 +20,7 @@ export default async function AdminLiveEventsPage({
   searchParams: Promise<{ deleted?: string; status?: string; new?: string }>;
 }) {
   const { deleted, status, new: createRequested } = await searchParams;
+  const b = biFor(await getLocale());
   const [events, cards] = await Promise.all([listLiveEvents(), getLiveEventCards()]);
   const activeStatus = status === "live" || status === "scheduled" || status === "ended" ? status : "all";
   const filteredEvents = activeStatus === "all" ? events : events.filter((event) => event.status === activeStatus);
@@ -39,9 +42,12 @@ export default async function AdminLiveEventsPage({
       {deleted && <p role="status" className="mb-5 border border-lime/40 bg-lime/10 px-4 py-3 text-[13px] font-bold text-ink">ইভেন্টটি মুছে ফেলা হয়েছে।</p>}
       <PageHeading
         emoji="📡"
-        kicker="LIVE EVENTS · কন্ট্রোল রুম"
-        title="লাইভ ইভেন্ট"
-        description="শুধু এখানে তৈরি ও সংরক্ষিত আসল ইভেন্ট দেখানো হয়; কোনো নমুনা বা সিমুলেটেড ডেটা নেই।"
+        kicker={b("LIVE EVENTS · কন্ট্রোল রুম", "LIVE EVENTS · control room")}
+        title={b("লাইভ ইভেন্ট", "Live events")}
+        description={b(
+          "শুধু এখানে তৈরি ও সংরক্ষিত আসল ইভেন্ট দেখানো হয়; কোনো নমুনা বা সিমুলেটেড ডেটা নেই।",
+          "Only real events created and stored here are listed; there is no sample or simulated data.",
+        )}
         actions={
           <Link href="/admin/live?new=1#new-live-event" className="flex items-center gap-2 bg-alizarin px-4 py-2.5 text-[13px] font-bold text-on-accent hover:bg-alizarin-deep">
             <Plus size={15} /> নতুন লাইভ ইভেন্ট

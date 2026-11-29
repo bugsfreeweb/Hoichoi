@@ -15,12 +15,15 @@ import { AdsAdminNavigation } from "@/components/admin/ads/AdsAdminNavigation";
 import { AdsOverviewBoard } from "@/components/admin/ads/AdsOverviewBoard";
 import { InvoicePanel } from "@/components/admin/ads/InvoicePanel";
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAdsPage() {
   const user = await requirePageUser();
   const canManageClients = requiresRole(user, "admin");
+  const b = biFor(await getLocale());
   const [slots, creatives, bookings, clients, analytics, invoices] = await Promise.all([
     listAdSlots(),
     listAllAdCreatives(),
@@ -34,9 +37,12 @@ export default async function AdminAdsPage() {
     <div>
       <PageHeading
         emoji="▚"
-        kicker="AD MANAGEMENT · বিজ্ঞাপন ব্যবস্থাপনা"
-        title="বিজ্ঞাপন"
-        description="স্লট দখল, বুকিং আয় ও ডেলিভারি এক নজরে — তারপর ক্রিয়েটিভ ও ক্লায়েন্ট পরিচালনা করুন।"
+        kicker={b("AD MANAGEMENT · বিজ্ঞাপন ব্যবস্থাপনা", "AD MANAGEMENT")}
+        title={b("বিজ্ঞাপন", "Advertising")}
+        description={b(
+          "স্লট দখল, বুকিং আয় ও ডেলিভারি এক নজরে — তারপর ক্রিয়েটিভ ও ক্লায়েন্ট পরিচালনা করুন।",
+          "Slot occupancy, booking revenue and delivery at a glance, then manage creatives and clients.",
+        )}
         actions={
           <Link href="/portal/login" className="border border-ink/20 px-3 py-2 text-[11px] font-bold text-ink hover:border-ink">ক্লায়েন্ট পোর্টাল</Link>
         }

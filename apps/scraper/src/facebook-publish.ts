@@ -104,14 +104,26 @@ function nonNegativeInt(value: string, fallback: number): number {
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+/**
+ * Drop trailing slashes without a backtracking regex.
+ *
+ * `/\/+$/` on attacker-controlled input is a polynomial-ReDoS candidate for
+ * CodeQL even though it is linear here; a loop is unambiguous and free.
+ */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end -= 1;
+  return value.slice(0, end);
+}
+
 /** Normalise an origin, keeping an optional base path but no trailing slash. */
 export function normaliseSiteUrl(raw: string): string | null {
-  const trimmed = raw.trim().replace(/\/+$/, "");
+  const trimmed = stripTrailingSlashes(raw.trim());
   if (!trimmed) return null;
   try {
     const url = new URL(trimmed);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
+    return `${url.origin}${stripTrailingSlashes(url.pathname)}`;
   } catch {
     return null;
   }
@@ -190,7 +202,7 @@ export function facebookPublishConfig(
 
 /** Public link for a published story. */
 export function storyUrl(siteUrl: string, slug: string): string {
-  return `${siteUrl.replace(/\/+$/, "")}/post/${encodeURIComponent(slug)}`;
+  return `${stripTrailingSlashes(siteUrl)}/post/${encodeURIComponent(slug)}`;
 }
 
 /** Truncate on grapheme boundaries so a Bangla conjunct is never split. */

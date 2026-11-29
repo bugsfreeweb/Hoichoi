@@ -25,6 +25,7 @@ import { MailSection } from "./MailSection";
 import { MediaStorageSection } from "./MediaStorageSection";
 import { VariantSwitcher } from "@/components/admin/VariantSwitcher";
 import { TypographySection } from "./TypographySection";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 type Tab =
   | "site"
@@ -106,6 +107,7 @@ export function SettingsConsole({
   // page was reloaded by hand. `router.refresh()` re-renders the current route
   // in place, which is what "apply" has to mean.
   const router = useRouter();
+  const b = useBi();
   const [tab, setTab] = useState<Tab>(() =>
     TABS.some((t) => t.key === initialTab) ? (initialTab as Tab) : "site",
   );
@@ -188,7 +190,10 @@ export function SettingsConsole({
   const resetDefaults = async () => {
     if (
       !window.confirm(
-        "visibility ও maintenance কনফিগ সব ডিফল্টে ফিরে যাবে — Nনিশ্চিত?",
+        b(
+          "visibility ও maintenance কনফিগ সব ডিফল্টে ফিরে যাবে — নিশ্চিত?",
+          "Visibility and maintenance configuration will return to their defaults — continue?",
+        ),
       )
     )
       return;
@@ -230,17 +235,17 @@ export function SettingsConsole({
               }`}
             >
               <span>{t.emoji}</span>
-              <span>{t.bn}</span>
+              <span>{b(t.bn, t.en)}</span>
               {t.key === "maintenance" && cfg.maintenance_mode && (
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-alizarin"
-                  title="মেইনটেন্যান্স চালু"
+                  title={b("মেইনটেন্যান্স চালু", "Maintenance mode on")}
                 />
               )}
               {t.key === "visibility" && dirty && (
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime"
-                  title="অসংরক্ষিত পরিবর্তন"
+                  title={b("অসংরক্ষিত পরিবর্তন", "Unsaved changes")}
                 />
               )}
             </button>
@@ -258,13 +263,13 @@ export function SettingsConsole({
             <div className="border border-ink/15 bg-paper-deep/40 p-2 sm:p-4">
               <div className="mb-4">
                 <h3 className="font-sans-bn text-[17px] font-bold text-ink">
-                  নকশা ও ভ্যারিয়েন্ট
+                  {b("নকশা ও ভ্যারিয়েন্ট", "Design and variants")}
                 </h3>
                 <p className="mt-1 max-w-4xl text-[12.5px] leading-relaxed text-ink-soft">
-                  পুরো সাইটের নকশা এখান থেকেই বাছুন, প্রয়োগের আগে লাইভ প্রিভিউ দেখুন
-                  এবং যেকোনো সময় ডিফল্টে ফিরে যান। এই ট্যাবের পরিবর্তনগুলো আলাদাভাবে
-                  সাথে সাথে সংরক্ষিত হয় — নিচের “সংরক্ষণ করুন” বোতাম এর জন্য প্রয়োজন
-                  নেই।
+                  {b(
+                    "পুরো সাইটের নকশা এখান থেকেই বাছুন, প্রয়োগের আগে লাইভ প্রিভিউ দেখুন এবং যেকোনো সময় ডিফল্টে ফিরে যান। এই ট্যাবের পরিবর্তনগুলো আলাদাভাবে সাথে সাথে সংরক্ষিত হয় — নিচের “সংরক্ষণ করুন” বোতাম এর জন্য প্রয়োজন নেই।",
+                    "Choose the whole site's design here, preview it live before applying, and return to the default at any time. Changes on this tab are saved immediately on their own — the “Save” button below is not needed.",
+                  )}
                 </p>
               </div>
               <VariantSwitcher
@@ -279,14 +284,13 @@ export function SettingsConsole({
             <div className="border border-ink/15 bg-paper-deep/40 p-2 sm:p-4">
               <div className="mb-4">
                 <h3 className="font-sans-bn text-[17px] font-bold text-ink">
-                  ফন্ট স্টুডিও
+                  {b("ফন্ট স্টুডিও", "Font studio")}
                 </h3>
                 <p className="mt-1 max-w-4xl text-[12.5px] leading-relaxed text-ink-soft">
-                  পুরো সাইট, অ্যাডমিন কনসোল ও ডেস্কটপ অ্যাপের টাইপোগ্রাফি এখান থেকেই
-                  নিয়ন্ত্রণ হবে। এখন শিরোনাম, বডি ও ট্যাগ/বিভাগ আলাদা বেছে নেওয়া
-                  যায়; প্রতিটি সেকশনের নিজস্ব ফন্ট এই স্টুডিওতেই যোগ হবে। ফন্টের
-                  পরিবর্তন সঙ্গে সঙ্গে সংরক্ষিত হয় — নিচের “সংরক্ষণ করুন” বোতাম লাগবে
-                  না।
+                  {b(
+                    "পুরো সাইট, অ্যাডমিন কনসোল ও ডেস্কটপ অ্যাপের টাইপোগ্রাফি এখান থেকেই নিয়ন্ত্রণ হবে। এখন শিরোনাম, বডি ও ট্যাগ/বিভাগ আলাদা বেছে নেওয়া যায়; প্রতিটি সেকশনের নিজস্ব ফন্ট এই স্টুডিওতেই যোগ হবে। ফন্টের পরিবর্তন সঙ্গে সঙ্গে সংরক্ষিত হয় — নিচের “সংরক্ষণ করুন” বোতাম লাগবে না।",
+                    "Typography for the whole site, the admin console and the desktop app is controlled from here. Headlines, body text and tags/desks can be chosen separately, and each section's own font is added in this same studio. Font changes save immediately — the “Save” button below is not needed.",
+                  )}
                 </p>
               </div>
               <TypographySection />
@@ -301,7 +305,7 @@ export function SettingsConsole({
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ media_storage_json: json }),
                 });
-                if (!res.ok) throw new Error("সংরক্ষণ ব্যর্থ হয়েছে");
+                if (!res.ok) throw new Error(b("সংরক্ষণ ব্যর্থ হয়েছে", "Saving failed"));
               }}
             />
           )}
@@ -324,28 +328,35 @@ export function SettingsConsole({
               disabled={saving || !dirty}
               className="flex items-center gap-2 border-2 border-ink bg-ink px-6 py-2.5 text-[13px] font-bold text-on-accent transition hover:bg-alizarin disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {saving ? "সংরক্ষণ হচ্ছে…" : dirty ? "সংরক্ষণ করুন →" : "✓ সংরক্ষিত"}
+              {saving
+                ? b("সংরক্ষণ হচ্ছে…", "Saving…")
+                : dirty
+                  ? b("সংরক্ষণ করুন →", "Save →")
+                  : b("✓ সংরক্ষিত", "✓ Saved")}
             </button>
             <button
               onClick={() => void resetDefaults()}
               disabled={saving}
               className="flex items-center gap-2 border-2 border-ink/30 px-5 py-2.5 text-[13px] font-bold text-ink-soft transition hover:border-alizarin hover:text-alizarin disabled:cursor-not-allowed disabled:opacity-40"
             >
-              ⟲ ডিফল্টে রিসেট
+              ⟲ {b("ডিফল্টে রিসেট", "Reset to defaults")}
             </button>
             {status === "ok" && (
               <span className="text-[12.5px] font-bold text-ink">
-                সব সেটিংস সংরক্ষিত — পাবলিক সাইট এখনই নতুন কনফিগ অনুসরণ করবে।
+                {b(
+                  "সব সেটিংস সংরক্ষিত — পাবলিক সাইট এখনই নতুন কনফিগ অনুসরণ করবে।",
+                  "All settings saved — the public site follows the new configuration immediately.",
+                )}
               </span>
             )}
             {status === "err" && (
               <span className="text-[12.5px] font-bold text-alizarin">
-                ব্যর্থ — আবার চেষ্টা করুন।
+                {b("ব্যর্থ — আবার চেষ্টা করুন।", "Failed — please try again.")}
               </span>
             )}
             {status === "denied" && (
               <span className="text-[12.5px] font-bold text-alizarin">
-                অনুমতি নেই — admin প্রয়োজন।
+                {b("অনুমতি নেই — admin প্রয়োজন।", "Not permitted — admin role required.")}
               </span>
             )}
           </div>

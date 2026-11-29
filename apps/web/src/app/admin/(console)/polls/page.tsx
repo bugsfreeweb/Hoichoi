@@ -9,6 +9,8 @@ import { StandalonePollForm } from "@/components/admin/polls/StandalonePollForm"
 import { PollTemplatePicker } from "@/components/admin/polls/PollTemplatePicker";
 import { PollIntegrityPanel } from "@/components/admin/PollIntegrityPanel";
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { SectionTabs, type SectionTab } from "@/components/admin/ui/SectionTabs";
 import { PROGRAM_SECTION } from "@/components/admin/ui/sections";
 import { Card, CardHead, StatTile } from "@/components/admin/ui/Card";
@@ -25,6 +27,7 @@ export default async function AdminPollsPage() {
   const polls = await listPolls();
   const results = await Promise.all(polls.map((poll) => getPollResults(poll.id)));
   const resultMap = new Map(polls.map((poll, index) => [poll.id, results[index]]));
+  const b = biFor(await getLocale());
 
   return (
     <div>
@@ -35,9 +38,12 @@ export default async function AdminPollsPage() {
       />
       <PageHeading
         emoji="🗳️"
-        kicker="LIVE POLLS · পাঠকের মতামত"
-        title="লাইভ পোল"
-        description="বিষয়ভিত্তিক পোল তৈরি, ডিজাইন বদল, ফলাফল ও অংশগ্রহণ — সব এক পাতায়।"
+        kicker={b("LIVE POLLS · পাঠকের মতামত", "LIVE POLLS · reader opinion")}
+        title={b("লাইভ পোল", "Live polls")}
+        description={b(
+          "বিষয়ভিত্তিক পোল তৈরি, ডিজাইন বদল, ফলাফল ও অংশগ্রহণ — সব এক পাতায়।",
+          "Create topic polls, change their design, and read results and turnout — all on one page.",
+        )}
       />
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

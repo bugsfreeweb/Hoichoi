@@ -1,4 +1,6 @@
 import { PageHeading as AdminPageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { ViewToggle } from "@/components/admin/ui/ViewToggle";
 import { viewFromSearch } from "@/lib/view";
 import Link from "next/link";
@@ -41,6 +43,9 @@ export default async function AdminPostsPage({
 }) {
   const sp = await searchParams;
   const view = viewFromSearch(sp);
+  const locale = await getLocale();
+  const b = biFor(locale);
+  const numberLocale = locale === "en" ? "en-US" : "bn-BD";
 
   const result = await pageRows({
     sql: "SELECT * FROM posts",
@@ -55,15 +60,17 @@ export default async function AdminPostsPage({
       <PageHeading />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[12px] text-ink-soft">
-          মোট {result.total.toLocaleString("bn-BD")} পোস্ট · পৃষ্ঠা {result.page}/{Math.max(1, Math.ceil(result.total / result.pageSize))}
-          {" · "}ছবি না থাকলে এক ক্লিকেই AI ছবি তৈরি করুন।
+          {b(
+            `মোট ${result.total.toLocaleString(numberLocale)} পোস্ট · পৃষ্ঠা ${result.page}/${Math.max(1, Math.ceil(result.total / result.pageSize))} · ছবি না থাকলে এক ক্লিকেই AI ছবি তৈরি করুন।`,
+            `${result.total.toLocaleString(numberLocale)} posts in total · page ${result.page}/${Math.max(1, Math.ceil(result.total / result.pageSize))} · generate an AI image in one click when a post has none.`,
+          )}
         </p>
         <ViewToggle labelBn="দেখার ধরন" />
       </div>
 
       {result.rows.length === 0 && (
         <p className="mt-6 border border-dashed border-ink/30 p-6 text-center text-[13px] text-ink-soft">
-          এখনো কোনো পোস্ট নেই। পাইপলাইন চালালে এখানে আসবে।
+          {b("এখনো কোনো পোস্ট নেই। পাইপলাইন চালালে এখানে আসবে।", "No posts yet. They appear here once the pipeline runs.")}
         </p>
       )}
 
@@ -98,7 +105,9 @@ function PageHeading() {
       emoji="✏️"
       kicker="CONTENT MANAGER"
       title="পোস্ট এডিটর"
+      titleEn="Post editor"
       description="যেকোনো পোস্টের শিরোনাম, বিবরণ, সারাংশ, ক্যাটাগরি, কেস-স্ট্যাটাস ও প্রকাশের তারিখ-সময় বদলান; ছবির উৎস দেখুন, এক ক্লিকে AI ছবি তৈরি করুন; দেখান-লুকান বা মুছে ফেলুন। প্রতিটি কাজ লগ-এ রেকর্ড হয়।"
+      descriptionEn="Change any post's title, body, summary, desk, case status and publication time; inspect where its image came from and generate an AI image in one click; hide, show or delete it. Every action is recorded in the log."
     />
   );
 }

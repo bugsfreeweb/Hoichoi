@@ -180,7 +180,10 @@ assert.deepEqual(outcome.postIds, ["post_1", "post_2"]);
 assert.equal(calls.length, 2);
 assert.equal(calls[0]!.url, "https://graph.facebook.com/v21.0/123456789012345/feed");
 assert.equal(calls[0]!.body.get("access_token"), "EAAG-page-token");
-assert.ok(calls[0]!.body.get("message")!.includes(link));
+// Exact equality rather than a substring check: the message is composed by
+// `composeFacebookMessage`, so asserting the whole string also catches a link
+// appended twice or a headline dropped.
+assert.equal(calls[0]!.body.get("message"), message);
 assert.equal(calls[0]!.body.get("link"), link);
 
 // The run cap leaves the rest for a later run instead of flooding the Page.

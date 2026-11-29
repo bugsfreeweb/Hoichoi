@@ -1,4 +1,6 @@
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import {
   SectionTabs,
   type SectionTab,
@@ -27,6 +29,7 @@ export default async function AdminSourcesPage({
 }) {
   const { page: pageParam, view } = await searchParams;
   const grid = view === "card";
+  const b = biFor(await getLocale());
 
   const page = await pageRows<Record<string, unknown>>({
     sql: "SELECT * FROM sources",
@@ -61,8 +64,11 @@ export default async function AdminSourcesPage({
       <PageHeading
         emoji="📡"
         kicker="SOURCE DIRECTORY"
-        title="সোর্স"
-        description="যেসব পাবলিক পেজ/গ্রুপ থেকে খবর আনা হবে তার তালিকা, বিভাগ ও সক্রিয়তা — এখানেই নিয়ন্ত্রণ।"
+        title={b("সোর্স", "Sources")}
+        description={b(
+          "যেসব পাবলিক পেজ/গ্রুপ থেকে খবর আনা হবে তার তালিকা, বিভাগ ও সক্রিয়তা — এখানেই নিয়ন্ত্রণ।",
+          "The public pages and groups news is collected from, with their desk and active state — all controlled here.",
+        )}
       />
       <div className="mt-4 flex items-center justify-end">
         <ViewToggle labelBn="দৃশ্য" />

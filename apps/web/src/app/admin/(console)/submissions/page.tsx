@@ -1,4 +1,6 @@
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { SectionTabs, type SectionTab } from "@/components/admin/ui/SectionTabs";
 import { INBOX_SECTION } from "@/components/admin/ui/sections";
 import { mapSubmittedPage, pageRows } from "@hoichoi/db";
@@ -15,6 +17,7 @@ export default async function AdminSubmissionsPage({
   searchParams: Promise<{ openPage?: string; donePage?: string }>;
 }) {
   const { openPage: openParam, donePage: doneParam } = await searchParams;
+  const b = biFor(await getLocale());
 
   // Paginate in SQL rather than fetching every row and filtering in JS. Both
   // queues page independently so working the "new" list does not jump the
@@ -45,7 +48,15 @@ export default async function AdminSubmissionsPage({
         current="/admin/submissions"
         label={INBOX_SECTION.label}
       />
-      <PageHeading emoji="💡" kicker="PUBLIC SUGGESTIONS" title="সাবমিশন" description="পাঠকের পাঠানো পেজ প্রস্তাব — যাচাই করে সোর্স হিসেবে গ্রহণ করুন বা প্রত্যাখ্যান করুন।" />
+      <PageHeading
+        emoji="💡"
+        kicker="PUBLIC SUGGESTIONS"
+        title={b("সাবমিশন", "Submissions")}
+        description={b(
+          "পাঠকের পাঠানো পেজ প্রস্তাব — যাচাই করে সোর্স হিসেবে গ্রহণ করুন বা প্রত্যাখ্যান করুন।",
+          "Pages suggested by readers — verify, then accept them as a source or reject them.",
+        )}
+      />
       <div className="mt-6 grid gap-10">
         <section>
           <QueueTitle count={open.total} label="নতুন সাবমিশন" />

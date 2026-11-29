@@ -1,4 +1,6 @@
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { getSettings } from "@/lib/settings";
 import { listLiveEvents, listPipelineRunsPage, maintenanceInboxSnapshot, listSections, getSiteVariant } from "@hoichoi/db";
 import { SettingsConsole } from "@/components/admin/settings/SettingsConsole";
@@ -12,6 +14,7 @@ export default async function AdminSettingsPage({
 }) {
   const settings = await getSettings();
   const { tab } = await searchParams;
+  const b = biFor(await getLocale());
   // Manual Run shows recent outcomes inline so an operator can tell
   // "triggered but failed" apart from "trigger never reached GitHub".
   // ManualRun only renders the newest run and the newest finished one, so a
@@ -25,7 +28,15 @@ export default async function AdminSettingsPage({
   ]);
   return (
     <div>
-      <PageHeading emoji="⚙️" kicker="OPERATIONS" title="সেটিংস" description="সাইটের পরিচয়, প্রকাশনা, মিডিয়া স্টোরেজ, রক্ষণাবেক্ষণ ও ব্যাকআপ — সব অপারেশনাল নিয়ন্ত্রণ।" />
+      <PageHeading
+        emoji="⚙️"
+        kicker="OPERATIONS"
+        title={b("সেটিংস", "Settings")}
+        description={b(
+          "সাইটের পরিচয়, প্রকাশনা, মিডিয়া স্টোরেজ, রক্ষণাবেক্ষণ ও ব্যাকআপ — সব অপারেশনাল নিয়ন্ত্রণ।",
+          "Site identity, publishing, media storage, maintenance and backup — every operational control.",
+        )}
+      />
       <SettingsConsole
         initial={settings}
         initialRuns={recent?.rows ?? []}

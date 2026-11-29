@@ -1,4 +1,6 @@
 import { PageHeading } from "@/components/admin/ui/PageHeader";
+import { biFor } from "@hoichoi/i18n";
+import { getLocale } from "@/lib/locale";
 import { SectionTabs, type SectionTab } from "@/components/admin/ui/SectionTabs";
 import { INBOX_SECTION } from "@/components/admin/ui/sections";
 import { getPostById, mapRemovalRequest, pageRows } from "@hoichoi/db";
@@ -21,6 +23,7 @@ export default async function AdminRemovalsPage({
   const sp = await searchParams;
   const { openPage: openParam, donePage: doneParam } = sp;
   const view = viewFromSearch(sp);
+  const b = biFor(await getLocale());
   const extra = {
     ...(openParam ? { openPage: openParam } : {}),
     ...(doneParam ? { donePage: doneParam } : {}),
@@ -72,9 +75,17 @@ export default async function AdminRemovalsPage({
         current="/admin/removals"
         label={INBOX_SECTION.label}
       />
-      <PageHeading emoji="⚠️" kicker="CONTENT TAKEDOWN REQUESTS" title="রিমুভাল রিকোয়েস্ট" description="পাঠক বা কর্তৃপক্ষের সরানোর অনুরোধ — যাচাই করে পোস্ট রাখুন বা সরিয়ে দিন। প্রতিটি সিদ্ধান্ত লগ হয়।" />
+      <PageHeading
+        emoji="⚠️"
+        kicker="CONTENT TAKEDOWN REQUESTS"
+        title={b("রিমুভাল রিকোয়েস্ট", "Removal requests")}
+        description={b(
+          "পাঠক বা কর্তৃপক্ষের সরানোর অনুরোধ — যাচাই করে পোস্ট রাখুন বা সরিয়ে দিন। প্রতিটি সিদ্ধান্ত লগ হয়।",
+          "Reader and authority takedown requests — verify, then keep or remove the post. Every decision is logged.",
+        )}
+      />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12px] text-ink-soft">প্রতিটি অনুরোধে পোস্টের ছবি ও কারণ দেখে সিদ্ধান্ত নিন।</p>
+        <p className="text-[12px] text-ink-soft">{b("প্রতিটি অনুরোধে পোস্টের ছবি ও কারণ দেখে সিদ্ধান্ত নিন।", "Decide each request after looking at the post's image and the stated reason.")}</p>
         <ViewToggle labelBn="দেখার ধরন" />
       </div>
       <div className="mt-6 grid gap-10">
