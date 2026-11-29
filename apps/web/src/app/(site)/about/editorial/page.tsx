@@ -41,7 +41,7 @@ export default async function EditorialPolicyPage() {
         <li>{b("অন্য কারও সম্পূর্ণ প্রতিবেদন আমাদের নিজের লেখা বলে প্রকাশ করি না।", "We don't publish someone else's full report as our own writing.")}</li>
         <li>{b("কোনও ব্যক্তির বিরুদ্ধে প্রমাণ ছাড়া অভিযোগকে তথ্য হিসেবে উপস্থাপন করি না।", "We don't present an allegation against a person as fact without evidence.")}</li>
         <li>{b("শিশু বা নির্যাতনের শিকার ব্যক্তির পরিচয় প্রকাশ করি না।", "We don't reveal the identity of children or of victims of abuse.")}</li>
-        <li>{b("“ফ্যাক্ট-চেকড” ধরণের সিল দিই না — যাচাইয়ের রেকর্ড থাকলে তার ধরন আলাদা করে লেখা হয়।", "We don't hand out \"fact-checked\" style seals — when a verification record exists, its type is stated separately.")}</li>
+        <li>{b("“ফ্যাক্ট-চেকড” ধরণের সিল দিই না — যাচাইয়ের রেকর্ড থাকলে তার ধরন আলাদা করে লেখা হয়।", "We don't put a rubber stamp on a story — when a verification record exists, its type is stated separately.")}</li>
       </ul>
 
       <h2>{b("যাচাই কীভাবে দেখানো হয়", "How verification is shown")}</h2>

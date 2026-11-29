@@ -133,8 +133,9 @@ check("the hourly chart is 24 real buckets, oldest first, zero-filled", () => {
 });
 
 check("the board groups text and images and is rendered on the server", () => {
-  assert.match(board, /title="লেখা \(TEXT\)"/);
-  assert.match(board, /title="ছবি \(IMAGE\)"/);
+  // The titles are bilingual now, so assert the pair, not the old bare string.
+  assert.match(board, /b\("লেখা \(TEXT\)", "Text \(TEXT\)"\)/);
+  assert.match(board, /b\("ছবি \(IMAGE\)", "Image \(IMAGE\)"\)/);
   assert.ok(!/"use client"/.test(board), "a server component: no client fetch, no default-then-swap");
   assert.match(board, /data-provider-status=\{verdict\}/);
 });

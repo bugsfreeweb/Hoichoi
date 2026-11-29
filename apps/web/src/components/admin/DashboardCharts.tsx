@@ -1,4 +1,5 @@
 import type { RadarSnapshot, RunDayPoint } from "@hoichoi/db";
+import { useBi } from "@/components/i18n/LocaleProvider";
 
 /**
  * Server-rendered SVG charts for the admin dashboard.
@@ -39,6 +40,7 @@ const SERIES = [
 ];
 
 export function RunTrendChart({ series }: { series: RunDayPoint[] }) {
+  const b = useBi();
   const W = 760;
   const H = 224;
   const padL = 44;
@@ -64,7 +66,7 @@ export function RunTrendChart({ series }: { series: RunDayPoint[] }) {
   return (
     <section className="rounded-2xl border border-white/10 bg-panel p-6">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h2 className="font-serif-bn text-[17px] font-bold text-white">পাইপলাইন থ্রেন্ড</h2>
+        <h2 className="font-serif-bn text-[17px] font-bold text-white">{b("পাইপলাইন থ্রেন্ড", "PIPELINE TREND")}</h2>
         <p className="font-mono-x text-[9.5px] tracking-[0.2em] text-white/60 uppercase">
           LAST {toBn(series.length)} DAYS · DAILY
         </p>
@@ -79,15 +81,13 @@ export function RunTrendChart({ series }: { series: RunDayPoint[] }) {
       </div>
 
       {!hasData ? (
-        <p className="py-16 text-center text-[12.5px] text-white/60">
-          এই সময়সীমায় কোনো পাইপলাইন রান নেই।
-        </p>
+        <p className="py-16 text-center text-[12.5px] text-white/60">{b("এই সময়সীমায় কোনো পাইপলাইন রান নেই।", "No pipeline run in this window.")}</p>
       ) : (
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="mt-5 w-full"
           role="img"
-          aria-label="দৈনিক সংগৃহীত, প্রকাশিত ও ব্লকড ডুপ্লিকেটের লাইন চার্ট"
+          aria-label={b("দৈনিক সংগৃহীত, প্রকাশিত ও ব্লকড ডুপ্লিকেটের লাইন চার্ট", "Line chart of daily collected, published and blocked duplicates")}
         >
           {ticks.map((t) => (
             <g key={t}>
@@ -178,6 +178,7 @@ export function RunTrendChart({ series }: { series: RunDayPoint[] }) {
 }
 
 export function CategoryFunnel({ radar }: { radar: RadarSnapshot }) {
+  const b = useBi();
   const rows = radar.categories.map((c) => {
     const collected = radar.stages.collected[c.slug] ?? 0;
     const queued = radar.stages.queued[c.slug] ?? 0;
@@ -198,17 +199,16 @@ export function CategoryFunnel({ radar }: { radar: RadarSnapshot }) {
   return (
     <section className="rounded-2xl border border-white/10 bg-panel p-6">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h2 className="font-serif-bn text-[17px] font-bold text-white">ক্যাটাগরি ফানেল</h2>
+        <h2 className="font-serif-bn text-[17px] font-bold text-white">{b("ক্যাটাগরি ফানেল", "CATEGORY FUNNEL")}</h2>
         <p className="font-mono-x text-[9.5px] tracking-[0.2em] text-white/60 uppercase">
           COLLECTED → PUBLISHED
         </p>
-        <p className="ml-auto text-[11.5px] text-white/60">
-          মোট সংগৃহীত <span className="font-mono-x font-bold text-white">{toBn(totalCollected)}</span>
+        <p className="ml-auto text-[11.5px] text-white/60">{b("মোট সংগৃহীত", "Total collected")}<span className="font-mono-x font-bold text-white">{toBn(totalCollected)}</span>
         </p>
       </div>
 
       {totalCollected === 0 ? (
-        <p className="py-12 text-center text-[12.5px] text-white/60">এখনো কোনো রকল পোস্ট সংগৃহীত হয়নি।</p>
+        <p className="py-12 text-center text-[12.5px] text-white/60">{b("এখনো কোনো রকল পোস্ট সংগৃহীত হয়নি।", "No raw post collected yet.")}</p>
       ) : (
         <ul className="mt-5 space-y-4">
           {rows.map((r) => (
@@ -259,9 +259,9 @@ export function CategoryFunnel({ radar }: { radar: RadarSnapshot }) {
       <div className="mt-5 flex flex-wrap gap-4 border-t border-white/8 pt-4">
         {(
           [
-            ["প্রকাশিত", "var(--chart-published)"],
-            ["সারিতে", "var(--chart-collected)"],
-            ["ডুপ্লিকেট", "var(--chart-duplicates)"],
+            [b("প্রকাশিত", "Published"), "var(--chart-published)"],
+            [b("সারিতে", "Collected"), "var(--chart-collected)"],
+            [b("ডুপ্লিকেট", "Duplicates"), "var(--chart-duplicates)"],
           ] as const
         ).map(([label, color]) => (
           <span key={label} className="flex items-center gap-1.5 text-[11px] text-white/60">
@@ -269,9 +269,7 @@ export function CategoryFunnel({ radar }: { radar: RadarSnapshot }) {
             {label}
           </span>
         ))}
-        <span className="ml-auto text-[10.5px] text-white/70">
-          সব বার একই মাপে আঁকা — সবচেয়ে বেশি সংগৃহীত ক্যাটাগরির সমান
-        </span>
+        <span className="ml-auto text-[10.5px] text-white/70">{b("সব বার একই মাপে আঁকা — সবচেয়ে বেশি সংগৃহীত ক্যাটাগরির সমান", "Every bar is drawn to the same scale — that of the most collected desk")}</span>
       </div>
     </section>
   );
