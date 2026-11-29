@@ -6,9 +6,15 @@ import { notFound } from "next/navigation";
 import { bn, bnCompact, bnDateTime, bnTime, clsx } from "@/lib/live-format";
 import { protectLiveEventCard } from "@/lib/live-stream-proxy";
 import { getLocale } from "@/lib/locale";
+import { serverBi } from "@/lib/bi-server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "লাইভ কেন্দ্র" };
+export async function generateMetadata(): Promise<Metadata> {
+  // The tab title is part of what an English reader sees, so it follows
+  // the locale like the page body does.
+  const { b } = await serverBi();
+  return { title: b("লাইভ কেন্দ্র", "Live hub") };
+}
 
 function StatusPill({ status }: { status: "live" | "scheduled" | "ended" }) {
   const styles =

@@ -3,7 +3,12 @@ import Link from "next/link";
 import { PageSection } from "@/components/PageSection";
 import { serverBi } from "@/lib/bi-server";
 
-export const metadata: Metadata = { title: "এআই ব্যবহার নীতি" };
+export async function generateMetadata(): Promise<Metadata> {
+  // The tab title is part of what an English reader sees, so it follows
+  // the locale like the page body does.
+  const { b } = await serverBi();
+  return { title: b("এআই ব্যবহার নীতি", "AI usage policy") };
+}
 
 /**
  * AI policy — describes what the pipeline actually does, not an aspiration.

@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { serverBi } from "@/lib/bi-server";
 
-export const metadata: Metadata = { title: "যোগাযোগ" };
+export async function generateMetadata(): Promise<Metadata> {
+  // The tab title is part of what an English reader sees, so it follows
+  // the locale like the page body does.
+  const { b } = await serverBi();
+  return { title: b("যোগাযোগ", "Contact") };
+}
 
 export default async function ContactPage({
   searchParams,

@@ -5,7 +5,12 @@ import { getSettings } from "@/lib/settings";
 import { toBn } from "@/lib/format";
 import { serverBi } from "@/lib/bi-server";
 
-export const metadata: Metadata = { title: "কত দিন কী থাকে — ধারণ নীতি" };
+export async function generateMetadata(): Promise<Metadata> {
+  // The tab title is part of what an English reader sees, so it follows
+  // the locale like the page body does.
+  const { b } = await serverBi();
+  return { title: b("কত দিন কী থাকে — ধারণ নীতি", "How long what is kept — retention policy") };
+}
 
 export const revalidate = 300;
 
@@ -30,13 +35,13 @@ export default async function RetentionPolicyPage() {
 
       <h2>{b("প্রতিবেদন", "Reports")}</h2>
       <ul>
-        <li>{b("প্রকাশের পর", "after publication")}<strong>{toBn(visible)} দিন</strong>{b("প্রতিবেদনটি সাইটে ও তালিকায় দেখা যায়।", "The report is visible on the site and in the lists.")}</li>
+        <li>{b("প্রকাশের পর", "after publication")}<strong>{toBn(visible)} {b("দিন", "days")}</strong>{b("প্রতিবেদনটি সাইটে ও তালিকায় দেখা যায়।", "The report is visible on the site and in the lists.")}</li>
         <li>
-          এরপর সেটি স্বয়ংক্রিয়ভাবে আর্কাইভে চলে যায় — ঠিকানা আরও{" "}
-          <strong>{toBn(Math.max(0, retention - visible))} দিন</strong>{b("কাজ করে, কিন্তু হোমপেজ ও বিভাগের তালিকা থেকে সরে যায়।", "still works, but it drops out of the homepage and desk lists.")}</li>
-        <li>{b("প্রকাশের", "after publication")}<strong>{toBn(retention)} দিন</strong>{b("পর প্রতিবেদনটি স্থায়ীভাবে মুছে যায়, আর মুছে ফেলার একটি রেকর্ড (কী গেল, কেন, কে বলল) থেকে যায়।", "the report is permanently deleted, and a record of the deletion (what went, why, who asked) stays.")}</li>
+          {b("এরপর সেটি স্বয়ংক্রিয়ভাবে আর্কাইভে চলে যায় — ঠিকানা আরও", "After that it moves to the archive automatically — the address keeps working for a further")}{" "}
+          <strong>{toBn(Math.max(0, retention - visible))} {b("দিন", "days")}</strong>{b("কাজ করে, কিন্তু হোমপেজ ও বিভাগের তালিকা থেকে সরে যায়।", "still works, but it drops out of the homepage and desk lists.")}</li>
+        <li>{b("প্রকাশের", "after publication")}<strong>{toBn(retention)} {b("দিন", "days")}</strong>{b("পর প্রতিবেদনটি স্থায়ীভাবে মুছে যায়, আর মুছে ফেলার একটি রেকর্ড (কী গেল, কেন, কে বলল) থেকে যায়।", "the report is permanently deleted, and a record of the deletion (what went, why, who asked) stays.")}</li>
       </ul>
-      <p className="font-mono-x text-[12px] text-ink-soft">{b("চালায়:", "Run by:")}<code>packages/db/src/archive.ts</code> · মুছে ফেলার খাতা:{" "}
+      <p className="font-mono-x text-[12px] text-ink-soft">{b("চালায়:", "Run by:")}<code>packages/db/src/archive.ts</code> · {b("মুছে ফেলার খাতা:", "deletion log:")}{" "}
         <code>packages/db/src/deletion-log.ts</code>
       </p>
 

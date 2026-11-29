@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { PageSection } from "@/components/PageSection";
 import { serverBi } from "@/lib/bi-server";
 
-export const metadata: Metadata = { title: "সিস্টেম ব্লুপ্রিন্ট" };
+export async function generateMetadata(): Promise<Metadata> {
+  // The tab title is part of what an English reader sees, so it follows
+  // the locale like the page body does.
+  const { b } = await serverBi();
+  return { title: b("সিস্টেম ব্লুপ্রিন্ট", "System blueprint") };
+}
 
 export default async function SystemPage() {
   const { b } = await serverBi();

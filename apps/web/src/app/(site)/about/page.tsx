@@ -6,7 +6,12 @@ import { BRAND } from "@/lib/brand";
 import { toBn } from "@/lib/format";
 import { serverBi } from "@/lib/bi-server";
 
-export const metadata: Metadata = { title: "আমাদের সম্পর্কে" };
+export async function generateMetadata(): Promise<Metadata> {
+  // The tab title is part of what an English reader sees, so it follows
+  // the locale like the page body does.
+  const { b } = await serverBi();
+  return { title: b("আমাদের সম্পর্কে", "About us") };
+}
 
 export const revalidate = 300;
 

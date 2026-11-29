@@ -4,7 +4,12 @@ import { PageSection } from "@/components/PageSection";
 import { BRAND } from "@/lib/brand";
 import { serverBi } from "@/lib/bi-server";
 
-export const metadata: Metadata = { title: "সম্পাদকীয় নীতি" };
+export async function generateMetadata(): Promise<Metadata> {
+  // The tab title is part of what an English reader sees, so it follows
+  // the locale like the page body does.
+  const { b } = await serverBi();
+  return { title: b("সম্পাদকীয় নীতি", "Editorial policy") };
+}
 
 /**
  * Editorial policy — public, and the page the rest of the code must agree with.
