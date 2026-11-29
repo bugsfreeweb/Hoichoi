@@ -475,6 +475,26 @@ const AD_SLOT_INVENTORY: Array<[key: string, name: string, description: string, 
   ["global_mobile_anchor", "মোবাইল অ্যাঙ্কর", "মোবাইলে নিচে আটকে থাকা ইউনিট (শুধু ছোট স্ক্রিনে)।", 1200, "platform"],
 ];
 
+/** English labels for the ad inventory (mirrors `050_ad_slot_names_en.sql`). */
+const AD_SLOT_EN: Record<string, [name: string, description: string]> = {
+  home_leaderboard: ["Home banner", "Platform-sponsored banner before the main content on the homepage."],
+  home_strip: ["Home strip", "Platform-sponsored strip inside the homepage content feed."],
+  article_leaderboard: ["Article banner", "Platform-sponsored banner before the article content."],
+  article_rect: ["Article side card", "An extra platform-sponsored card on the article page."],
+  home_infeed: ["Home in-feed", "Rotating HTML/Google or platform ad placement inside the homepage news grid."],
+  home_lead_sponsor: ["Home lead sponsor", "Native sponsor row directly below the homepage lead story."],
+  home_feed_1: ["Home feed · first", "First in-feed ad in the homepage recent grid."],
+  home_feed_2: ["Home feed · second", "Second in-feed ad in the homepage recent grid."],
+  post_inarticle: ["Article in-body", "In-body unit between the paragraphs of a report."],
+  post_endcap: ["Article end cap", "Billboard unit at the end of a report, before the comments."],
+  post_related_infeed: ["Related · in-feed", "In-feed unit inside the “more from this desk” grid."],
+  post_sidebar_sticky: ["Article sticky side", "Half-page unit that stays alongside the article sidebar while you scroll."],
+  category_top_leaderboard: ["Desk · top banner", "Leaderboard below the heading of a desk page."],
+  category_infeed: ["Desk · in-feed", "In-feed unit in a desk page grid."],
+  global_footer_strip: ["Global footer strip", "Branded strip above the footer on every page."],
+  global_mobile_anchor: ["Mobile anchor", "Unit pinned to the bottom of the screen on mobile (small screens only)."],
+};
+
 export async function ensureAdSlotInventory(client: Client): Promise<void> {
   await client.executeMultiple(`
 CREATE TABLE IF NOT EXISTS ad_slots (
@@ -493,6 +513,15 @@ CREATE TABLE IF NOT EXISTS ad_slots (
   if (!cols.has("delivery_mode")) {
     await client.execute("ALTER TABLE ad_slots ADD COLUMN delivery_mode TEXT NOT NULL DEFAULT 'both'");
   }
+  // English labels for the same inventory (migration 050). The Bangla columns
+  // stay authoritative for `name`/`description`; an English reader gets these
+  // and falls back to Bangla where a slot has no label yet.
+  if (!cols.has("name_en")) {
+    await client.execute("ALTER TABLE ad_slots ADD COLUMN name_en TEXT");
+  }
+  if (!cols.has("description_en")) {
+    await client.execute("ALTER TABLE ad_slots ADD COLUMN description_en TEXT");
+  }
   const now = nowIso();
   for (const [key, name, description, rate, mode] of AD_SLOT_INVENTORY) {
     const args: Array<string | number> = [key, name, description, rate, mode, now];
@@ -501,6 +530,15 @@ CREATE TABLE IF NOT EXISTS ad_slots (
               (slot_key, name, description, enabled, day_rate_bdt, house_html_enabled, delivery_mode, updated_at)
             VALUES (?, ?, ?, 1, ?, 0, ?, ?)`,
       args,
+    });
+  }
+  // Existing databases get the English labels here, not from migration 050:
+  // migrations only run on an empty database, so an already-seeded inventory
+  // would otherwise keep a null name_en and fall back to Bangla forever.
+  for (const [key, [nameEn, descriptionEn]] of Object.entries(AD_SLOT_EN)) {
+    await client.execute({
+      sql: "UPDATE ad_slots SET name_en = COALESCE(name_en, ?), description_en = COALESCE(description_en, ?) WHERE slot_key = ?",
+      args: [nameEn, descriptionEn, key],
     });
   }
 }

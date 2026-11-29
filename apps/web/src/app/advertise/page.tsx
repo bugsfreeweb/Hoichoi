@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "বিজ্ঞাপন দিন · হৈচৈ" };
 
 export default async function AdvertisePage() {
-  const { b } = await serverBi();
+  const { b, locale } = await serverBi();
   const slots = await listAdSlots();
   const bookable = slots.filter((slot) => slot.enabled && slot.deliveryMode !== "house");
 
@@ -66,11 +66,11 @@ export default async function AdvertisePage() {
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-mono-x text-[9px] tracking-[0.16em] text-ink-soft uppercase">SLOT {String(index + 1).padStart(2, "0")}</span>
                     <span className={`px-2 py-1 font-mono-x text-[8px] font-bold tracking-[0.12em] uppercase ${canBook ? "bg-lime/15 text-lime" : "bg-ink/8 text-ink-soft"}`}>
-                      {canBook ? "বুকিং চলছে" : slot.enabled ? "হাউস অ্যাড" : "বন্ধ"}
+                      {canBook ? b("বুকিং চলছে", "BOOKING OPEN") : slot.enabled ? b("হাউস অ্যাড", "HOUSE AD") : b("বন্ধ", "OFF")}
                     </span>
                   </div>
-                  <h3 className="mt-4 font-serif-bn text-[20px] leading-snug font-bold">{slot.name}</h3>
-                  {slot.description && <p className="mt-2 min-h-10 text-[12px] leading-relaxed text-ink-soft">{slot.description}</p>}
+                  <h3 className="mt-4 font-serif-bn text-[20px] leading-snug font-bold">{locale === "en" ? slot.nameEn : slot.name}</h3>
+                  {(locale === "en" ? slot.descriptionEn : slot.description) && <p className="mt-2 min-h-10 text-[12px] leading-relaxed text-ink-soft">{locale === "en" ? slot.descriptionEn : slot.description}</p>}
                   <div className="mt-5 flex items-end justify-between border-t border-ink/10 pt-4">
                     <div>
                       <p className="font-mono-x text-[8px] tracking-[0.15em] text-ink-soft uppercase">{b("দৈনিক রেট", "Daily rate")}</p>
@@ -90,9 +90,9 @@ export default async function AdvertisePage() {
       <section className="border-y border-ink/15 bg-paper-deep/40">
         <div className="mx-auto grid max-w-site gap-8 px-4 py-12 md:grid-cols-3 md:px-8 md:py-14">
           {[
-            ["01", "অ্যাকাউন্ট ও creative", "ইমেইল দিয়ে advertiser account খুলে creative তৈরি ও সংরক্ষণ করুন।"],
-            ["02", "স্লট ও সময় বাছুন", "চালু inventory থেকে slot, start date এবং campaign duration দিন।"],
-            ["03", "পর্যালোচনা ও প্রকাশ", "প্রশাসক account এবং booking যাচাই করে অনুমোদন বা প্রত্যাখ্যান করেন।"],
+            ["01", b("অ্যাকাউন্ট ও creative", "Account and creative"), b("ইমেইল দিয়ে advertiser account খুলে creative তৈরি ও সংরক্ষণ করুন।", "Open an advertiser account with your email and build and save creatives.")],
+            ["02", b("স্লট ও সময় বাছুন", "Pick a slot and a time"), b("চালু inventory থেকে slot, start date এবং campaign duration দিন।", "Give the slot, start date and campaign duration from the live inventory.")],
+            ["03", b("পর্যালোচনা ও প্রকাশ", "Review and publication"), b("প্রশাসক account এবং booking যাচাই করে অনুমোদন বা প্রত্যাখ্যান করেন।", "An admin checks the account and the booking and approves or rejects it.")],
           ].map(([number, title, description]) => (
             <article key={number} className="border-l-2 border-alizarin pl-4">
               <p className="font-mono-x text-[9px] tracking-[0.2em] text-alizarin">{number} / CAMPAIGN FLOW</p>

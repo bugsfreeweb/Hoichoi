@@ -80,6 +80,10 @@ export async function listAdSlots() {
     slotKey: String(row.slot_key),
     name: String(row.name),
     description: row.description ? String(row.description) : null,
+    // The English label is optional; a slot without one keeps the Bangla name
+    // rather than showing a slot key to an English reader.
+    nameEn: row.name_en ? String(row.name_en) : String(row.name),
+    descriptionEn: row.description_en ? String(row.description_en) : row.description ? String(row.description) : null,
     enabled: Number(row.enabled) === 1,
     dayRateBdt: Number(row.day_rate_bdt ?? 0),
     houseHtmlEnabled: Number(row.house_html_enabled) === 1,

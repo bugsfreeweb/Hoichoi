@@ -45,7 +45,7 @@ export default async function AdminAdsSectionPage({
 }: {
   params: Promise<{ section: string }>;
 }) {
-  const { b } = await serverBi();
+  const { b, locale } = await serverBi();
   const { section } = await params;
   const title = SECTION_TITLES[section];
   if (!title) notFound();
@@ -114,7 +114,7 @@ export default async function AdminAdsSectionPage({
                   <input type="hidden" name="slotKey" value={slot.slotKey} />
                   <div className="min-w-[180px] flex-1">
                     <p className="font-mono-x text-[10px] font-bold uppercase text-alizarin">{slot.slotKey}</p>
-                    <p className="mt-1 font-serif-bn text-[14px] font-bold text-ink">{slot.name}</p>
+                    <p className="mt-1 font-serif-bn text-[14px] font-bold text-ink">{locale === "en" ? slot.nameEn : slot.name}</p>
                     {slot.description && <p className="mt-1 text-[10px] text-ink-soft">{slot.description}</p>}
                   </div>
                   <label className="grid gap-1 text-[10px] text-ink-soft">{b("বুকিং", "Bookings")}<select name="enabled" defaultValue={String(slot.enabled)} disabled={!canManage} className={field}>
