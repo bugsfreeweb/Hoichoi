@@ -1127,6 +1127,69 @@ export async function getPostById(id: string): Promise<Post | null> {
   return mapPost(res.rows[0] as Record<string, unknown>);
 }
 
+/**
+ * Stories an editor has selected for our Facebook Page, oldest first.
+ *
+ * The pipeline shares only these. Nothing is shared automatically: publishing a
+ * story and choosing it for a social channel are separate decisions, and the
+ * selection is what keeps the Page readable.
+ */
+export async function listFacebookQueue(limit = 20): Promise<Post[]> {
+  const client = getClient();
+  const res = await client.execute({
+    sql: `SELECT * FROM posts
+          WHERE facebook_share = 'queued' AND status = 'published'
+          ORDER BY published_at ASC LIMIT ?`,
+    args: [limit],
+  });
+  return res.rows.map((r) => mapPost(r as Record<string, unknown>));
+}
+
+/** Shallow row for the queue list: no body, so a long list stays cheap. */
+export async function listFacebookQueueRow(limit = 20): Promise<
+  Array<Pick<Post, "id" | "slug" | "title_bn" | "summary_bn" | "category" | "facebook_share">>
+> {
+  const client = getClient();
+  const res = await client.execute({
+    sql: `SELECT id, slug, title_bn, summary_bn, category, facebook_share
+          FROM posts WHERE facebook_share = 'queued' AND status = 'published'
+          ORDER BY published_at ASC LIMIT ?`,
+    args: [limit],
+  });
+  return res.rows.map((r) => {
+    const row = r as Record<string, unknown>;
+    return {
+      id: String(row.id),
+      slug: String(row.slug),
+      title_bn: String(row.title_bn),
+      summary_bn: (row.summary_bn as string | null) ?? null,
+      category: row.category as CategorySlug,
+      facebook_share: (row.facebook_share as Post["facebook_share"]) ?? "queued",
+    };
+  });
+}
+
+/**
+ * Record the outcome of a Facebook attempt. Called by the pipeline only; the
+ * console uses `updatePost({ facebook_share })` to queue or withdraw.
+ */
+export async function markFacebookShare(
+  id: string,
+  state: "shared" | "failed" | "blocked",
+  detail: { postId?: string | null; note?: string | null } = {},
+): Promise<void> {
+  const client = getClient();
+  const at = nowIso();
+  await client.execute({
+    sql: `UPDATE posts
+          SET facebook_share = ?, facebook_post_id = COALESCE(?, facebook_post_id),
+              facebook_shared_at = CASE WHEN ? = 'shared' THEN ? ELSE facebook_shared_at END,
+              facebook_share_note = ?, updated_at = ?
+          WHERE id = ?`,
+    args: [state, detail.postId ?? null, state, at, detail.note?.slice(0, 300) ?? null, at, id],
+  });
+}
+
 export async function relatedPosts(post: Post, limit = 3): Promise<Post[]> {
   const client = getClient();
   const res = await client.execute({
@@ -2430,6 +2493,12 @@ export interface PostUpdateFields {
    */
   ai_assisted?: boolean;
   ai_prompt_version?: string | null;
+  /**
+   * Editor's Facebook decision: `queued` asks the pipeline to share the story,
+   * `none` withdraws it. `shared`/`failed`/`blocked` are written by the pipeline
+   * itself and are not accepted from the console.
+   */
+  facebook_share?: "none" | "queued";
 }
 
 /**
@@ -2542,6 +2611,12 @@ export async function updatePost(
     sets.push("social_share_aspect = ?");
     args.push(fields.social_share_aspect);
   }
+  if (fields.facebook_share !== undefined) {
+    // Queuing clears a previous failure note so the console does not show a
+    // stale reason next to a story that is waiting to be retried.
+    sets.push("facebook_share = ?", "facebook_share_note = NULL");
+    args.push(fields.facebook_share);
+  }
   if ("social_title" in fields && fields.social_title !== undefined) {
     sets.push("social_title = ?");
     args.push(fields.social_title?.trim() || null);
@@ -2579,8 +2654,7 @@ export async function updatePost(
 
   if (sets.length === 0) return;
   sets.push("updated_at = ?");
-  args.push(nowIso(), id);
-  await client.execute({
+  args.push(nowIso(), id);  await client.execute({
     sql: `UPDATE posts SET ${sets.join(", ")} WHERE id = ?`,
     args,
   });

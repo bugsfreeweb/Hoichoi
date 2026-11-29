@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, RefreshCw, Eye, ExternalLink, CircleCheck, Clock3, Ban, Pencil, Trash2, X, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { Search, RefreshCw, Eye, ExternalLink, CircleCheck, Clock3, Ban, Pencil, Trash2, X, Loader2, ShieldCheck, Sparkles, Share2 } from "lucide-react";
 import { POST_STATUS_LABEL, bnTime, toBn } from "../lib/format";
 import { categoryLabel, categoryTint, bySortOrder, type CatMeta } from "../lib/category-style";
-import { deskQueuePage, deskCategories, deskQueueBulk, deskQueueGenerateImage, deskQueueImagePrompt, deskQueueMediaCandidates, deskQueueRemove, deskQueueSet, deskQueueUpdate, deskImageProviders, deskQueueImages, deskQueueImageAdd, deskQueueImageRemove, deskQueueImagePrimary, openAdmin, isTauri, type DeskCategory, type DeskMediaCandidate, type DeskGalleryImage, type DeskProvider, type DeskQueueRow } from "../lib/tauri";
+import { deskQueuePage, deskCategories, deskQueueBulk, deskQueueGenerateImage, deskQueueImagePrompt, deskQueueMediaCandidates, deskQueueRemove, deskQueueSet, deskQueueUpdate, deskImageProviders, deskQueueImages, deskQueueImageAdd, deskQueueImageRemove, deskQueueImagePrimary, deskQueueFacebook, openAdmin, isTauri, type DeskCategory, type DeskMediaCandidate, type DeskGalleryImage, type DeskProvider, type DeskQueueRow } from "../lib/tauri";
 import { getRunEnv } from "../lib/vault";
 import { toast } from "../lib/toast";
 import { SITE_URL } from "../lib/site";
@@ -656,6 +656,35 @@ export default function Queue({
     }
   }
 
+  /**
+   * Queue (or withdraw) one story for our Facebook Page.
+   *
+   * Only a published story has a public link to share, so the control is
+   * disabled elsewhere; the runner enforces the same rule, which is why the
+   * error is surfaced rather than swallowed.
+   */
+  async function toggleFacebook(r: DeskQueueRow) {
+    const next = r.facebook_share === "queued" ? "none" : "queued";
+    setBusyId(r.id);
+    const id = toast.busy(
+      next === "queued" ? "ফেসবুক পেজের জন্য নির্বাচন করা হচ্ছে…" : "ফেসবুক তালিকা থেকে সরানো হচ্ছে…",
+      r.title_bn.slice(0, 60),
+    );
+    try {
+      await deskQueueFacebook(await getRunEnv(), r.id, next);
+      toast.ok(
+        next === "queued" ? "✓ ফেসবুকের জন্য নির্বাচিত" : "✓ ফেসবুক তালিকা থেকে বাদ",
+        next === "queued" ? "পরের পাইপলাইন রানে পেজে পোস্ট হবে" : "পোস্টটি আর পেজে যাবে না",
+      );
+      await refresh();
+    } catch (e) {
+      toast.err("ফেসবুক নির্বাচন ব্যর্থ", (e as Error).message);
+    } finally {
+      toast.dismiss(id);
+      setBusyId(null);
+    }
+  }
+
   async function bulkAct(status: "approved" | "rejected" | "published" | "remove") {
     if (selected.size === 0) return;
     const ids = [...selected];
@@ -961,6 +990,24 @@ export default function Queue({
                         <ExternalLink size={12} />
                       </button>
                       <button
+                        onClick={() => void toggleFacebook(r)}
+                        disabled={busyId !== null || r.status !== "published"}
+                        className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors disabled:opacity-40 ${
+                          r.facebook_share === "queued"
+                            ? "border-lime/70 text-lime"
+                            : "border-white/10 text-white/70 hover:border-lime/60 hover:text-lime"
+                        }`}
+                        title={
+                          r.status !== "published"
+                            ? "শুধু প্রকাশিত পোস্ট ফেসবুকে যাবে"
+                            : r.facebook_share === "queued"
+                              ? "ফেসবুক তালিকা থেকে বাদ দিন"
+                              : "ফেসবুক পেজে পোস্ট করুন"
+                        }
+                      >
+                        <Share2 size={12} />
+                      </button>
+                      <button
                         onClick={() => void removeRow(r)}
                         disabled={busyId !== null}
                         className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/70 hover:border-rose-400/70 hover:text-rose-300 disabled:opacity-40"
@@ -1098,9 +1145,27 @@ export default function Queue({
                         <Pencil size={12} />
                       </button>
                       <button
+                        onClick={() => void toggleFacebook(r)}
+                        disabled={busyId !== null || r.status !== "published"}
+                        className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors disabled:opacity-40 ${
+                          r.facebook_share === "queued"
+                            ? "border-lime/70 text-lime"
+                            : "border-white/10 text-white/70 hover:border-lime/60 hover:text-lime"
+                        }`}
+                        title={
+                          r.status !== "published"
+                            ? "শুধু প্রকাশিত পোস্ট ফেসবুকে যাবে"
+                            : r.facebook_share === "queued"
+                              ? "ফেসবুক তালিকা থেকে বাদ দিন"
+                              : "ফেসবুক পেজে পোস্ট করুন"
+                        }
+                      >
+                        <Share2 size={12} />
+                      </button>
+                      <button
                         onClick={() => void removeRow(r)}
                         disabled={busyId !== null}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/70 transition-colors hover:border-rose-400/70 hover:text-rose-300 disabled:opacity-40"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/70 hover:border-rose-400/70 hover:text-rose-300 disabled:opacity-40"
                         title="মুছুন"
                       >
                         <Trash2 size={12} />

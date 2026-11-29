@@ -36,6 +36,8 @@ export type FacebookConfigResult =
   | { enabled: false; reason: string };
 
 export interface FacebookCandidate {
+  /** The `posts.id` this candidate came from, so the outcome can be written back. */
+  id?: string;
   slug: string;
   titleBn: string;
   summaryBn?: string | null;
@@ -54,6 +56,21 @@ export interface FacebookPublishResult {
   postIds: string[];
   /** Short, token-free reasons for anything that did not post. */
   errors: string[];
+  /**
+   * One row per candidate that was considered, so the caller can persist the
+   * outcome per post: posted, refused by the guard, or failed.
+   */
+  outcomes: FacebookOutcome[];
+}
+
+export interface FacebookOutcome {
+  id?: string;
+  slug: string;
+  ok: boolean;
+  /** Set when this candidate was never attempted, and why. */
+  blockedReason?: string;
+  facebookPostId?: string;
+  error?: string;
 }
 
 /**
@@ -294,6 +311,7 @@ export async function publishToFacebookPage(
     skipped: 0,
     postIds: [],
     errors: [],
+    outcomes: [],
   };
   if (candidates.length === 0) return result;
 
@@ -302,6 +320,12 @@ export async function publishToFacebookPage(
     const reason = shareBlockReason(candidate, config);
     if (reason) {
       result.skipped++;
+      result.outcomes.push({
+        id: candidate.id,
+        slug: candidate.slug,
+        ok: false,
+        blockedReason: reason,
+      });
       log(`[facebook:out] skip ${candidate.slug}: ${reason}`);
       continue;
     }
@@ -311,9 +335,10 @@ export async function publishToFacebookPage(
   const batch = eligible.slice(0, config.maxPerRun);
   const overflow = eligible.length - batch.length;
   if (overflow > 0) {
-    result.skipped += overflow;
+    // Left in the queue on purpose: the console still shows them as selected and
+    // the next run picks them up, so a busy day never silently loses stories.
     log(
-      `[facebook:out] run cap ${config.maxPerRun}; ${overflow} story/stories left for a later run`,
+      `[facebook:out] run cap ${config.maxPerRun}; ${overflow} story/stories left queued for a later run`,
     );
   }
 
@@ -345,6 +370,12 @@ export async function publishToFacebookPage(
       }
       result.posted++;
       result.postIds.push(payload.id);
+      result.outcomes.push({
+        id: candidate.id,
+        slug: candidate.slug,
+        ok: true,
+        facebookPostId: payload.id,
+      });
       log(`[facebook:out] posted ${candidate.slug} → ${payload.id}`);
     } catch (err) {
       result.failed++;
@@ -353,6 +384,12 @@ export async function publishToFacebookPage(
         config.pageToken,
       );
       result.errors.push(`${candidate.slug}: ${messageText}`);
+      result.outcomes.push({
+        id: candidate.id,
+        slug: candidate.slug,
+        ok: false,
+        error: messageText,
+      });
       log(`[facebook:out] failed ${candidate.slug}: ${messageText}`);
     }
     if (i < batch.length - 1 && config.delayMs > 0) await sleep(config.delayMs);

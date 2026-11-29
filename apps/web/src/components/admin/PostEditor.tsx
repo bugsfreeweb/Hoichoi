@@ -13,6 +13,7 @@ import { PostImageGenerator } from "./PostImageGenerator";
 import VerificationPanel from "@/components/admin/VerificationPanel";
 import ImageReviewPanel from "@/components/admin/ImageReviewPanel";
 import { AiAssistPanel } from "@/components/admin/AiAssistPanel";
+import { FacebookSharePanel } from "@/components/admin/FacebookSharePanel";
 
 const CATEGORY_LABELS: Record<CategorySlug, string> = {
   "child-sexual-abuse": "শিশু যৌন নির্যাতন",
@@ -759,6 +760,15 @@ export function PostEditor({
           }}
         />
       </div>
+
+      <FacebookSharePanel
+        postId={post.id}
+        status={post.status}
+        initial={post.facebook_share ?? "none"}
+        facebookPostId={post.facebook_post_id ?? null}
+        sharedAt={post.facebook_shared_at ?? null}
+        note={post.facebook_share_note ?? null}
+      />
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <button

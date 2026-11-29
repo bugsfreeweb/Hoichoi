@@ -177,6 +177,22 @@ assert.equal(outcome.posted, 2);
 assert.equal(outcome.failed, 0);
 assert.equal(outcome.skipped, 1);
 assert.deepEqual(outcome.postIds, ["post_1", "post_2"]);
+// One outcome per considered candidate, so the caller can write the result back
+// per post: posted, refused by the guard, or failed.
+assert.equal(outcome.outcomes.length, 3);
+// Guard refusals are recorded first (they never reach the network), then the
+// posted ones in send order.
+const blockedOutcome = outcome.outcomes.find((o) => o.slug === "sensitive")!;
+assert.equal(blockedOutcome.ok, false);
+assert.match(blockedOutcome.blockedReason ?? "", /sensitive desk/);
+const sentOutcomes = outcome.outcomes.filter((o) => o.slug !== "sensitive");
+assert.deepEqual(
+  sentOutcomes.map((o) => [o.slug, o.ok, o.facebookPostId]),
+  [
+    ["shonar-golpo", true, "post_1"],
+    ["second", true, "post_2"],
+  ],
+);
 assert.equal(calls.length, 2);
 assert.equal(calls[0]!.url, "https://graph.facebook.com/v21.0/123456789012345/feed");
 assert.equal(calls[0]!.body.get("access_token"), "EAAG-page-token");
@@ -186,7 +202,8 @@ assert.equal(calls[0]!.body.get("access_token"), "EAAG-page-token");
 assert.equal(calls[0]!.body.get("message"), message);
 assert.equal(calls[0]!.body.get("link"), link);
 
-// The run cap leaves the rest for a later run instead of flooding the Page.
+// The run cap leaves the rest queued for a later run instead of flooding the
+// Page, so they are NOT reported as skipped or failed — they stay selected.
 const capped = await publishToFacebookPage(
   [
     candidate,
@@ -197,7 +214,8 @@ const capped = await publishToFacebookPage(
   { fetchImpl: okFetch },
 );
 assert.equal(capped.posted, 1);
-assert.equal(capped.skipped, 2);
+assert.equal(capped.skipped, 0);
+assert.equal(capped.outcomes.length, 1);
 
 // A Graph error is contained, named, and never leaks the token.
 const failFetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
@@ -221,6 +239,8 @@ const failed = await publishToFacebookPage(
 assert.equal(failed.posted, 0);
 assert.equal(failed.failed, 2);
 assert.equal(failed.errors.length, 2);
+assert.equal(failed.outcomes.length, 2);
+assert.ok(failed.outcomes.every((o) => o.ok === false && Boolean(o.error)));
 assert.ok(!failed.errors.join(" ").includes("EAAG-page-token"));
 assert.ok(failed.errors.join(" ").includes("[redacted]"));
 

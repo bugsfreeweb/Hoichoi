@@ -178,6 +178,25 @@ export interface RawPost {
 export type MediaOrigin = "collector" | "ai" | "admin" | "external" | "plate";
 
 /**
+ * An editor's decision about our Facebook Page, tracked separately from `status`.
+ *
+ * `none`     — not selected (default); nothing is shared
+ * `queued`   — selected; the next pipeline run posts it
+ * `shared`   — posted; `facebook_post_id` / `facebook_shared_at` are set
+ * `failed`   — the Graph call failed; the note says why and it can be re-queued
+ * `blocked`  — the share guard refused it (sensitive desk or critical flag)
+ */
+export type FacebookShareState = "none" | "queued" | "shared" | "failed" | "blocked";
+
+export const FACEBOOK_SHARE_STATES: FacebookShareState[] = [
+  "none",
+  "queued",
+  "shared",
+  "failed",
+  "blocked",
+];
+
+/**
  * Human/source verification grade. Deliberately separate from
  * `ai_rewrite_quality_score`: an AI score can never promote a story here.
  *
@@ -228,12 +247,24 @@ export interface Post {
   social_title?: string | null;
   social_description?: string | null;
   /**
+   * Whether an editor chose this story for our Facebook Page.
+   *
+   * Sharing is a separate decision from publishing: `none` (default) shares
+   * nothing, `queued` asks the pipeline to share it, and the pipeline writes
+   * back `shared`, `failed` or `blocked`. See migration 049.
+   */
+  facebook_share?: FacebookShareState;
+  /** Facebook's post id, set when `facebook_share` became `shared`. */
+  facebook_post_id?: string | null;
+  facebook_shared_at?: string | null;
+  /** Why a share failed or was blocked; cleared when re-queued. */
+  facebook_share_note?: string | null;
+  /**
    * Claim grade, backed by the `claims` table and (for `human_verified`) a named
    * editor. See packages/db/src/verification.ts — a badge is only rendered when
    * `showsBadge()` allows it, so absence of evidence means absence of a badge.
    */
-  verification_status?: VerificationStatus | null;
-  verification_note?: string | null;
+  verification_status?: VerificationStatus | null;  verification_note?: string | null;
   /** Evidence URLs/notes an editor attached to the verification. */
   verification_evidence?: string[] | null;
   reviewer_id?: string | null;

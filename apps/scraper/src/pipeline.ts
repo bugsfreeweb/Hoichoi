@@ -9,6 +9,8 @@ import {
   clearSourceErrors,
   replaceCollectorImages,
   reapStalePipelineRuns,
+  listFacebookQueue,
+  markFacebookShare,
 } from "@hoichoi/db";
 import { gatewayProviderFromEnv, newResolver } from "@hoichoi/llm";
 import type {
@@ -372,10 +374,9 @@ export async function runPipeline(
     errors: [],
   };
 
-  // Stories published in this run, collected for outbound sharing after the
-  // scrape loop. Posting inside the loop would interleave a slow Graph call
-  // with a source crawl and could hold a transaction open behind the network.
-  const shareQueue: FacebookCandidate[] = [];
+  // A shared story is only shared when an editor selected it: `shareQueue` is
+  // filled from `posts.facebook_share = 'queued'` in step 6.5, not from the
+  // stories this run happened to publish.
 
   // Run log. Before opening a new run, close out any earlier run this database
   // still believes is in flight: a worker killed mid-run (or a Turso hiccup that
@@ -1288,18 +1289,8 @@ ${outcome.rewritten.body_bn}`,
         await replaceCollectorImages(newPostId, collected).catch(
           () => undefined,
         );
-        if (status === "published") {
-          stats.published++;
-          shareQueue.push({
-            slug,
-            titleBn: outcome.rewritten.title_bn,
-            summaryBn: outcome.rewritten.summary_bn,
-            category: postCategory,
-            categoryNameBn: cats.get(postCategory)?.displayNameBn,
-            verificationStatus,
-            safetyFlags: outcome.flags,
-          });
-        } else stats.pendingReview++;
+        if (status === "published") stats.published++;
+        else stats.pendingReview++;
         stats.rewritten++;
         const prov = outcome.provider;
         if (!stats.providerUsed!.includes(prov)) stats.providerUsed!.push(prov);
@@ -1319,31 +1310,58 @@ ${outcome.rewritten.body_bn}`,
     await clearSourceErrors(source.id).catch(() => undefined);
   }
 
-  // STEP 6.5: share the run's published stories on our own Facebook Page.
-  // Disabled unless both credentials exist; every failure is non-fatal, so a
-  // revoked token or a rate limit is logged and counted but never reddens a run
-  // that in fact published stories.
-  if (shareQueue.length > 0) {
-    const outbound = facebookPublishConfig();
-    if (outbound.enabled) {
-      const shared = await publishToFacebookPage(
-        shareQueue,
-        outbound.config,
-        { log },
-      );
-      stats.facebookPosted = shared.posted;
-      stats.facebookFailed = shared.failed;
-      if (shared.errors.length > 0) {
-        stats.errors.push(
-          ...shared.errors.map((e) => `[facebook:out] ${e}`),
-        );
-      }
-      log(
-        `[facebook:out] posted=${shared.posted} failed=${shared.failed} skipped=${shared.skipped}`,
-      );
-    } else {
-      log(`[facebook:out] ${outbound.reason}`);
+  // STEP 6.5: share the stories an editor selected for our Facebook Page.
+  //
+  // Nothing is shared automatically. The console sets `facebook_share =
+  // 'queued'` on a published story; this step takes that queue, sends what the
+  // guard allows, and writes the outcome back (`shared` / `failed` / `blocked`)
+  // so the console can show exactly what went out and what did not. Disabled
+  // unless both credentials exist; every failure here is non-fatal.
+  const outbound = facebookPublishConfig();
+  const queued = await listFacebookQueue(
+    (outbound.enabled ? outbound.config.maxPerRun : 5) + 5,
+  ).catch(() => []);
+  if (queued.length === 0) {
+    // Nothing selected: stay quiet. A run that shares nothing is normal.
+  } else if (!outbound.enabled) {
+    log(`[facebook:out] ${outbound.reason} — ${queued.length} story/stories waiting`);
+  } else {
+    const candidates: FacebookCandidate[] = queued.map((post) => ({
+      id: post.id,
+      slug: post.slug,
+      titleBn: post.title_bn,
+      summaryBn: post.summary_bn,
+      category: post.category,
+      verificationStatus: post.verification_status,
+      safetyFlags: (post.safety_flags ?? []).map(String),
+    }));
+    const shared = await publishToFacebookPage(candidates, outbound.config, { log });
+    stats.facebookPosted = shared.posted;
+    stats.facebookFailed = shared.failed;
+    if (shared.errors.length > 0) {
+      stats.errors.push(...shared.errors.map((e) => `[facebook:out] ${e}`));
     }
+    for (const outcomeItem of shared.outcomes) {
+      if (!outcomeItem.id) continue;
+      if (outcomeItem.ok) {
+        await markFacebookShare(outcomeItem.id, "shared", {
+          postId: outcomeItem.facebookPostId ?? null,
+        }).catch(() => undefined);
+      } else if (outcomeItem.blockedReason) {
+        await markFacebookShare(outcomeItem.id, "blocked", {
+          note: outcomeItem.blockedReason,
+        }).catch(() => undefined);
+      } else {
+        // Stays retryable: the console shows "failed" with the reason and one
+        // click re-queues it, instead of a silent drop.
+        await markFacebookShare(outcomeItem.id, "failed", {
+          note: outcomeItem.error ?? "unknown error",
+        }).catch(() => undefined);
+      }
+    }
+    log(
+      `[facebook:out] posted=${shared.posted} failed=${shared.failed} skipped=${shared.skipped}`,
+    );
   }
 
   // STEP 7: archive lifecycle (auto_rollover).

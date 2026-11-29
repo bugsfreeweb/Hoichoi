@@ -199,30 +199,59 @@ program
   .description(
     "share published stories on our Facebook Page (needs FACEBOOK_PAGE_ID + FACEBOOK_PAGE_TOKEN)",
   )
-  .option("--slug <slug>", "share one published story by slug")
-  .option("--last <n>", "share the n most recent published stories", "0")
+  .option("--slug <slug>", "share one published story by slug (explicit pick)")
+  .option("--last <n>", "share the n stories at the head of the queue", "0")
+  .option(
+    "--any",
+    "ignore the queue and take the most recent published stories — a manual override, not the normal path",
+  )
   .option("--dry-run", "print the message that would be posted; post nothing")
   .action(
-    async (opts: { slug?: string; last?: string; dryRun?: boolean }) => {
+    async (opts: {
+      slug?: string;
+      last?: string;
+      any?: boolean;
+      dryRun?: boolean;
+    }) => {
       try {
         const client = getClient();
         await ensureSchema(client);
         const limit = Math.min(20, Math.max(0, Number(opts.last ?? 0) || 0));
-        // Without --last, a manual share covers the newest five stories.
+        // Default source of truth is the editor's queue, exactly like the
+        // pipeline: a manual run must not post a story nobody selected.
+        //   --slug <s>  one explicit pick
+        //   --any       the old "newest N published" behaviour, as an override
         const effectiveLimit = opts.slug ? 1 : limit || 5;
         const rows = await client.execute({
           // `SELECT *` on purpose: this command must also run against a database
-          // where the trust columns were never migrated in, and reading a
+          // where the newer columns were never migrated in, and reading a
           // missing column by name would fail the whole share instead of
           // falling back to "unverified".
-          sql: `
-            SELECT *
-            FROM posts
-            WHERE status = 'published' AND (? IS NULL OR slug = ?)
-            ORDER BY published_at DESC
-            LIMIT ?
-          `,
-          args: [opts.slug ?? null, opts.slug ?? null, effectiveLimit],
+          sql: opts.any
+            ? `
+              SELECT *
+              FROM posts
+              WHERE status = 'published' AND (? IS NULL OR slug = ?)
+              ORDER BY published_at DESC
+              LIMIT ?
+            `
+            : `
+              SELECT *
+              FROM posts
+              WHERE status = 'published' AND (? IS NULL OR slug = ?)
+                AND (facebook_share = 'queued' OR (? = 1 AND ? IS NOT NULL))
+              ORDER BY published_at ASC
+              LIMIT ?
+            `,
+          args: opts.any
+            ? [opts.slug ?? null, opts.slug ?? null, effectiveLimit]
+            : [
+                opts.slug ?? null,
+                opts.slug ?? null,
+                opts.slug ? 1 : 0,
+                opts.slug ?? null,
+                effectiveLimit,
+              ],
         });
         const candidates: FacebookCandidate[] = rows.rows.map((row) => {
           const r = row as Record<string, unknown>;
@@ -248,7 +277,9 @@ program
           console.error(
             opts.slug
               ? `[facebook:share] no published post with slug ${opts.slug}`
-              : "[facebook:share] no published posts to share",
+              : opts.any
+                ? "[facebook:share] no published posts to share"
+                : "[facebook:share] nothing is queued for the Page — select a story in the console, or pass --slug/--any",
           );
           process.exitCode = 1;
           return;
@@ -1658,6 +1689,10 @@ function deskQueueRow(row: Record<string, unknown>) {
     media_path: (row.media_path as string) ?? "",
     created_at: String(row.created_at),
     updated_at: String(row.updated_at ?? row.created_at),
+    // The editor's Facebook decision, so the desk can show "queued"/"shared"
+    // next to a row instead of the operator having to open the web console.
+    facebook_share: String(row.facebook_share ?? "none"),
+    facebook_share_note: row.facebook_share_note ? String(row.facebook_share_note) : null,
   };
 }
 
@@ -1680,7 +1715,7 @@ async function listDeskQueue(
 ) {
   const client = getClient();
   const cols =
-    "id, slug, title_bn, summary_bn, body_bn, source_name, source_url, category, status, media_kind, media_path, created_at, updated_at";
+    "id, slug, title_bn, summary_bn, body_bn, source_name, source_url, category, status, media_kind, media_path, created_at, updated_at, facebook_share, facebook_share_note";
   const pageSize = Math.min(200, Math.max(5, Number(opts.pageSize) || 20));
   const page = Math.max(1, Number(opts.page) || 1);
   const where: string[] = [];
@@ -1935,7 +1970,7 @@ function parseBulkIds(raw: string | undefined): string[] {
 program
   .command("queue <action> [id] [status]")
   .description(
-    "desk content queue: list [--status s] / set <id> <approved|rejected|published> / bulk <target> --ids a,b,c / update <id> --title/--body/--summary/--category/--media / media <id> / images --op <list|add|remove|primary> --post <id> [--url u] [--image id]",
+    "desk content queue: list [--status s] / set <id> <approved|rejected|published> / bulk <target> --ids a,b,c / update <id> --title/--body/--summary/--category/--media / media <id> / facebook <id> --share queued|none / images --op <list|add|remove|primary> --post <id> [--url u] [--image id]",
   )
   .option("--status <s>", "filter by post status")
   .option("--page <n>", "1-based page number (list)")
@@ -1958,6 +1993,10 @@ program
   .option("--post <id>", "post id (images)")
   .option("--url <u>", "image URL (images add)")
   .option("--image <id>", "gallery image id (images remove/primary)")
+  .option(
+    "--share <s>",
+    "Facebook decision for a published post: queued | none (facebook)",
+  )
   .action(
     async (
       action: string,
@@ -1977,6 +2016,7 @@ program
         post?: string;
         url?: string;
         image?: string;
+        share?: string;
       },
     ) => {
       try {
@@ -2023,6 +2063,37 @@ program
             );
           }
           await updatePost(id, fields);
+          console.log(
+            JSON.stringify({ ok: true, post: await getPostById(id) }, null, 2),
+          );
+        } else if (action === "facebook") {
+          // Which story goes to our Facebook Page. Nothing is shared
+          // automatically, so this is the one place the decision is made; the
+          // pipeline picks up `queued` rows and writes `shared`/`failed` back.
+          if (!id) throw new Error("id required (queue facebook <id> --share queued|none)");
+          const wanted = (opts.share ?? "").trim();
+          if (wanted !== "queued" && wanted !== "none") {
+            throw new Error("--share must be queued or none");
+          }
+          const existing = await getPostById(id);
+          if (!existing) throw new Error(`post not found: ${id}`);
+          if (wanted === "queued" && existing.status !== "published") {
+            throw new Error("only a published story can be queued for Facebook");
+          }
+          await updatePost(id, { facebook_share: wanted });
+          await getClient().execute({
+            sql: `INSERT INTO admin_actions (id, admin_user_id, action, target_table, target_id, details, created_at)
+                  VALUES (?,?,?,?,?,?,?)`,
+            args: [
+              crypto.randomUUID(),
+              null,
+              "post.facebook_share",
+              "posts",
+              id,
+              JSON.stringify({ to: wanted, from: String(existing.facebook_share ?? "none"), via: "desk" }),
+              nowIso(),
+            ],
+          });
           console.log(
             JSON.stringify({ ok: true, post: await getPostById(id) }, null, 2),
           );
@@ -3233,6 +3304,37 @@ async function dispatchCmd(args: string[]): Promise<void> {
           await updatePostStatus(id, "published", { publishedAt: true });
         }
         console.log(JSON.stringify({ ok: true, status: finalStatus }));
+      } else if (action === "facebook") {
+        // Daemon path for `queue facebook <id> --share queued|none`. The desk's
+        // rows carry `facebook_share`, so the same decision is available there
+        // without opening the web console.
+        const id = args[2];
+        if (!id) throw new Error("id required (queue facebook <id> --share queued|none)");
+        const { flags } = parseArgs(args.slice(3));
+        const wanted = (flags.share ?? "").trim();
+        if (wanted !== "queued" && wanted !== "none") {
+          throw new Error("--share must be queued or none");
+        }
+        const post = await getPostById(id);
+        if (!post) throw new Error(`post not found: ${id}`);
+        if (wanted === "queued" && post.status !== "published") {
+          throw new Error("only a published story can be queued for Facebook");
+        }
+        await updatePost(id, { facebook_share: wanted });
+        await getClient().execute({
+          sql: `INSERT INTO admin_actions (id, admin_user_id, action, target_table, target_id, details, created_at)
+                VALUES (?,?,?,?,?,?,?)`,
+          args: [
+            crypto.randomUUID(),
+            null,
+            "post.facebook_share",
+            "posts",
+            id,
+            JSON.stringify({ to: wanted, from: String(post.facebook_share ?? "none"), via: "desk" }),
+            nowIso(),
+          ],
+        });
+        console.log(JSON.stringify({ ok: true, share: wanted, id }));
       } else if (action === "remove") {
         const id = args[2];
         if (!id) throw new Error("id required (queue remove <id>)");

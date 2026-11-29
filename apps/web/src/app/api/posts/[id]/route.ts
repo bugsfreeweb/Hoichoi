@@ -107,10 +107,30 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   if (typeof body.ai_assisted === "boolean") {
     fields.ai_assisted = body.ai_assisted;
     applied.push("ai_assisted");
-  }
-  if (body.ai_prompt_version === null || typeof body.ai_prompt_version === "string") {
+  }  if (body.ai_prompt_version === null || typeof body.ai_prompt_version === "string") {
     fields.ai_prompt_version = body.ai_prompt_version as string | null;
     applied.push("ai_prompt_version");
+  }
+
+  // The Facebook decision is an editor's explicit choice, never a side effect of
+  // publishing. Only the two directions an editor owns are accepted here;
+  // `shared`/`failed`/`blocked` are written by the pipeline after a Graph call.
+  if (body.facebook_share !== undefined) {
+    if (body.facebook_share !== "queued" && body.facebook_share !== "none") {
+      return NextResponse.json(
+        { error: "facebook_share must be queued or none" },
+        { status: 400 },
+      );
+    }
+    if (body.facebook_share === "queued" && post.status !== "published") {
+      // Only a published story has a public URL to share.
+      return NextResponse.json(
+        { error: "only a published story can be queued for Facebook" },
+        { status: 409 },
+      );
+    }
+    fields.facebook_share = body.facebook_share;
+    applied.push("facebook_share");
   }
 
   try {
@@ -118,7 +138,6 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 400 });
   }
-
   let statusApplied: PostStatus | null = null;
   if (typeof body.status === "string") {
     const status = body.status as PostStatus;

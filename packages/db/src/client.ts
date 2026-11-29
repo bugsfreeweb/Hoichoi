@@ -361,8 +361,7 @@ export async function ensureDefaultVariantColumn(client: Client): Promise<void> 
  * second time, and a half-applied migration cannot be retried. A PRAGMA-guarded
  * helper is idempotent, which is what an upgrade path needs.
  */
-export async function ensureAiProvenanceColumns(client: Client): Promise<void> {
-  const settingsInfo = await client.execute("PRAGMA table_info(settings)");
+export async function ensureAiProvenanceColumns(client: Client): Promise<void> {  const settingsInfo = await client.execute("PRAGMA table_info(settings)");
   const settingsCols = new Set(settingsInfo.rows.map((r) => String((r as Record<string, unknown>).name)));
   if (!settingsCols.has("collection_paused")) {
     await client.execute("ALTER TABLE settings ADD COLUMN collection_paused INTEGER NOT NULL DEFAULT 0");
@@ -379,6 +378,36 @@ export async function ensureAiProvenanceColumns(client: Client): Promise<void> {
   if (!postCols.has("ai_prompt_version")) {
     await client.execute("ALTER TABLE posts ADD COLUMN ai_prompt_version TEXT");
   }
+}
+
+/**
+ * Outbound Facebook selection columns (see `049_facebook_share.sql`).
+ *
+ * `facebook_share` is an editor decision, not a side effect of publishing:
+ *   none | queued | shared | failed | blocked
+ * The pipeline shares only `queued` rows and writes the outcome back, so the
+ * console can show what was posted, what failed and why.
+ */
+export async function ensureFacebookShareColumns(client: Client): Promise<void> {
+  const info = await client.execute("PRAGMA table_info(posts)");
+  const cols = new Set(info.rows.map((r) => String((r as Record<string, unknown>).name)));
+  const add: Array<[string, string]> = [
+    ["facebook_share", "TEXT NOT NULL DEFAULT 'none'"],
+    ["facebook_post_id", "TEXT"],
+    ["facebook_shared_at", "TEXT"],
+    ["facebook_share_note", "TEXT"],
+  ];
+  for (const [name, ddl] of add) {
+    if (!cols.has(name)) {
+      await client.execute(`ALTER TABLE posts ADD COLUMN ${name} ${ddl}`);
+    }
+  }
+  if (cols.has("facebook_share")) return;
+  await client
+    .execute(
+      "CREATE INDEX IF NOT EXISTS idx_posts_facebook_share ON posts(facebook_share, status, published_at)",
+    )
+    .catch(() => undefined);
 }
 
 /** Desk/console watchlist columns added to `sources` for the desktop UI. */
@@ -922,6 +951,7 @@ export async function ensureSchema(client: Client, externalUrl?: string): Promis
   await ensureDefaultVariantColumn(client);
   await ensureLiveEventTables(client);
   await ensureAiProvenanceColumns(client);
+  await ensureFacebookShareColumns(client);
   await seedDefaults(client, nowIso());
   await ensureGeneralCategories(client);
   await ensureCategoryKeywords(client);

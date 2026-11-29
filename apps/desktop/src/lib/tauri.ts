@@ -171,6 +171,10 @@ export interface DeskQueueRow {
   media_path: string;
   /** Present from the runner: sorted by this, matching the web admin's list. */
   updated_at?: string;
+  /** The editor's Facebook decision: none | queued | shared | failed | blocked. */
+  facebook_share?: string;
+  /** Why a share failed or was blocked, when the runner reports it. */
+  facebook_share_note?: string | null;
 }
 
 /** Collector-seen image URLs offered as one-click options in the desk editor. */
@@ -603,6 +607,20 @@ export async function deskQueueSet(
   status: "approved" | "rejected" | "published",
 ): Promise<void> {
   await deskCall(["queue", "set", id, status], env);
+}
+
+/**
+ * Queue (or withdraw) one story for our Facebook Page.
+ *
+ * Nothing is shared automatically — the pipeline posts only stories marked
+ * `queued` here, so this is the desk's counterpart of the web console toggle.
+ */
+export async function deskQueueFacebook(
+  env: Record<string, string>,
+  id: string,
+  share: "queued" | "none",
+): Promise<void> {
+  await deskCall(["queue", "facebook", id, "--share", share], env);
 }
 
 export interface DeskBulkResult {
